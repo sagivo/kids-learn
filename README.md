@@ -8,7 +8,7 @@ An offline Android game for ages 3–6, designed for tablets and also playable o
 
 ## Install on a tablet or phone
 
-1. Use **Android 8.0 or later**. [Build the preview APK](#build-from-source), copy `app/build/outputs/apk/preview/app-preview.apk` to your device and open it in Files. The same APK works on tablets and phones.
+1. Use **Android 8.0 or later**. [Download the 1.4 preview APK](https://github.com/sagivo/kids-learn/releases/download/v1.4-preview/Little-Grove-1.4-preview.apk) or [build it from source](#build-from-source). Open the APK in Files. The same APK works on tablets and phones.
 2. If Android asks, allow this file manager to install the app. Tap **Install**, then **Open**. You can turn that permission off again immediately.
 3. Choose a buddy, enter a first name or nickname (up to 16 characters), select an age and tap **Let’s play!** Set the media volume so you can comfortably hear the letter sounds.
 
@@ -99,6 +99,7 @@ On Windows, use `gradlew.bat`. The package is `dev.littlegrove`. The preview and
 - [GroveModel](app/src/main/java/dev/littlegrove/GroveModel.kt) and [FamilyStore](app/src/main/java/dev/littlegrove/FamilyStore.kt) — navigation, profiles and ordered saves. [Voice](app/src/main/java/dev/littlegrove/Voice.kt) — interruptible local audio.
 - [Language picker](app/src/main/java/dev/littlegrove/ui/LanguagePicker.kt), [translations](app/src/main/java/dev/littlegrove/learn/Language.kt), [lesson text](app/src/main/java/dev/littlegrove/learn/LessonText.kt) and [spoken prompts](app/src/main/java/dev/littlegrove/learn/Narration.kt).
 - [JVM tests](app/src/test/java/dev/littlegrove/) — curriculum reachability, independent and supported practice, handwriting, letter placement, counting, interruptions, serialization and asset coverage.
+- [Homepage](web/) — Cloudflare Pages publishes this directory from `main` with no build step. Open `web/index.html` locally to preview it. The [illustration script](tools/homepage.py) uses the same Python dependencies as the game artwork. When publishing a new APK, update both download links and the version and size in `web/index.html` along with this README.
 
 ### Verification
 

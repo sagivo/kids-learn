@@ -44,7 +44,7 @@
           For ages 3–6
         </span>
         <h1>Learn, <span>play,</span><br>and <strong>grow!</strong></h1>
-        <p>Explore reading, writing, and math in a free, offline Android app. Our forest buddies speak <a href="#buddies">English, Hebrew, and Russian</a>.</p>
+        <p>Explore reading, writing, and math in a free, offline Android app with guidance in <a href="#listen">English, Hebrew, and Russian</a>.</p>
         <div class="actions">
           <a class="button primary" href="https://github.com/sagivo/kids-learn/releases/download/v1.4-preview/Little-Grove-1.4-preview.apk">
             <svg class="line" aria-hidden="true"><use href="#download"/></svg>Download APK
@@ -132,22 +132,23 @@
     <section id="buddies">
       <div class="wrap">
         <h2>Meet the buddies</h2>
-        <p>The app’s menus and spoken guidance work offline in <b>English, Hebrew, and Russian</b>. Reading lessons teach English in all three modes.</p>
-        <div id="listen" hidden>
-          <p>Choose a language, then tap a buddy to hear a greeting!</p>
-          <div class="languages" role="group" aria-label="Greeting language">
-            <button lang="en" aria-pressed="true">English</button>
-            <button lang="he" dir="rtl" aria-pressed="false">עברית</button>
-            <button lang="ru" aria-pressed="false">Русский</button>
-          </div>
-        </div>
+        <p>Kids pick a buddy for their profile. That friend joins them in each lesson to offer hints and cheer them on.</p>
         <div class="guides">
-          <button data-name="ollie" disabled><img loading="lazy" src="assets/ollie.webp" alt="Ollie the owl"><span>Ollie <svg class="line" aria-hidden="true"><use href="#volume"/></svg></span></button>
-          <button data-name="pip" disabled><img loading="lazy" src="assets/pip.webp" alt="Pip the fox"><span>Pip <svg class="line" aria-hidden="true"><use href="#volume"/></svg></span></button>
-          <button data-name="clover" disabled><img loading="lazy" src="assets/clover.webp" alt="Clover the rabbit"><span>Clover <svg class="line" aria-hidden="true"><use href="#volume"/></svg></span></button>
-          <button data-name="maple" disabled><img loading="lazy" src="assets/maple.webp" alt="Maple the bear"><span>Maple <svg class="line" aria-hidden="true"><use href="#volume"/></svg></span></button>
+          <figure><img loading="lazy" src="assets/ollie.webp" alt=""><figcaption>Ollie the owl</figcaption></figure>
+          <figure><img loading="lazy" src="assets/pip.webp" alt=""><figcaption>Pip the fox</figcaption></figure>
+          <figure><img loading="lazy" src="assets/clover.webp" alt=""><figcaption>Clover the rabbit</figcaption></figure>
+          <figure><img loading="lazy" src="assets/maple.webp" alt=""><figcaption>Maple the bear</figcaption></figure>
         </div>
-        <div class="greeting" dir="auto" aria-live="polite"></div>
+        <div id="listen">
+          <h3>One math story, three languages</h3>
+          <p>All four buddies share one narrator per language. <span hidden id="play-hint">Tap a language to listen.</span></p>
+          <div class="languages" role="group" aria-label="Play a math story" hidden>
+            <button lang="en" aria-pressed="false"><svg class="line" aria-hidden="true"><use href="#volume"/></svg>English</button>
+            <button lang="he" dir="rtl" aria-pressed="false"><svg class="line" aria-hidden="true"><use href="#volume"/></svg>עברית</button>
+            <button lang="ru" aria-pressed="false"><svg class="line" aria-hidden="true"><use href="#volume"/></svg>Русский</button>
+          </div>
+          <p class="transcript" aria-live="polite" dir="auto"></p>
+        </div>
       </div>
     </section>
     <section class="wrap" id="parents">

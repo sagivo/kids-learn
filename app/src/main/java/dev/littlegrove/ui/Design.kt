@@ -306,7 +306,7 @@ fun Brand() {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(s.unit(8)),
     ) {
-        Sprout(s.touch * .61f)
+        Image(painterResource(R.drawable.buddies_logo), null, Modifier.size(s.touch * .78f))
         Words("Pip and Maple", s.font(27), Modifier.widthIn(max = s.w * .32f), face = Display, fit = true)
     }
 }

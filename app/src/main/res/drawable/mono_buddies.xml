@@ -1,0 +1,10 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <!-- Negative space separates the faces and keeps eyes and noses visible under tinting. -->
+    <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd"
+        android:pathData="M28,47 Q27,41 30,33 Q33,33 36,35 Q42,32 50,32 Q54,26 58,25 Q61,32 60,40 L64,45 Q61,49 57,50 C50,45 42,50 43,58 Q30,57 25,51 Z
+        M33,45 a3,3 0,1 0,6 0 a3,3 0,1 0,-6 0 M48,42 a3,3 0,1 0,6 0 a3,3 0,1 0,-6 0 M39,48 Q42,46 46,47 L43,51 Z"/>
+    <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd"
+        android:pathData="M48,64 C39,56 50,46 57,54 Q64,52 72,57 C81,52 88,64 80,69 C80,87 43,82 48,64 Z
+        M54,65 a3,3 0,1 0,6 0 a3,3 0,1 0,-6 0 M68,67 a3,3 0,1 0,6 0 a3,3 0,1 0,-6 0 M59,70 Q63,69 67,71 L62,76 Z"/>
+</vector>

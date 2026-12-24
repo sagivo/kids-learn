@@ -1,4 +1,4 @@
-# Pip and Maple 1.5
+# Pip and Maple 1.5.1
 
 [Pip and Maple](https://pipandmaple.com/) is available under the [MIT license](LICENSE). Third-party assets retain their [original licenses](docs/ASSETS.md).
 
@@ -8,7 +8,7 @@ An offline Android game for ages 3–6, designed for tablets and also playable o
 
 ## Install on a tablet or phone
 
-1. Use **Android 8.0 or later**. [Download the 1.5 preview](https://github.com/sagivo/pip-and-maple/releases/download/v1.5-preview/Pip-and-Maple-1.5-preview.apk). Open the APK in Files. The same APK works on tablets and phones.
+1. Use **Android 8.0 or later**. [Download the 1.5.1 preview](https://github.com/sagivo/pip-and-maple/releases/download/v1.5.1-preview/Pip-and-Maple-1.5.1-preview.apk). Open the APK in Files. The same APK works on tablets and phones.
 2. If Android asks, allow this file manager to install the app. Tap **Install**, then **Open**. You can turn that permission off again immediately.
 3. Choose a buddy, enter a first name or nickname (up to 16 characters), select an age and tap **Let’s play!** Set the media volume so you can comfortably hear the letter sounds.
 
@@ -116,7 +116,7 @@ On Windows, use `gradlew.bat`. The package is `dev.littlegrove`. The preview and
 
 ### Verification
 
-The 1.5 preview passed 83 JVM tests, Android lint (three warnings, no errors), APK signature and 16 KB alignment checks, and the bundled media checks for 1,211 audio clips and 99 images. The Android package ID remains `dev.littlegrove` so existing installations can update in place. Earlier owl and rabbit profiles now use Pip and Maple respectively.
+The 1.5.1 preview passed 83 JVM tests, Android lint (three warnings, no errors), APK signature and 16 KB alignment checks, and the bundled media checks for 1,211 audio clips and 99 images. The Android package ID remains `dev.littlegrove` so existing installations can update in place. Earlier owl and rabbit profiles now use Pip and Maple respectively.
 
 Version 1.4 passed 68 JVM tests and Android lint in each of the debug and preview variants. Both APKs passed the media checks for 955 clips, including 251 Hebrew and 251 Russian guide recordings. The preview passed signature and 16 KB alignment checks. On a fresh Android 15 tablet emulator, the update from 1.3 kept a profile and its partly traced A. With the device speech engine disabled, Android reported playback durations matching Hebrew and Russian prompts and the shared English letter name. Mute and language choices survived restarts. The [speech notes](docs/ASSETS.md#hebrew-and-russian) describe automated review and its limits.
 
@@ -144,6 +144,6 @@ python3 tools/test_tablet.py --serial emulator-5554 --apk app/build/outputs/apk/
 
 The script refuses to run if Pip and Maple is already installed. It creates Mia and Sam, switches between their lessons and checks that unfinished work survives a restart. It also creates Jo, undoes an incorrect stroke, finishes a handwritten A after rotating the tablet, changes Jo's age and buddy, then cancels and confirms removal in separate attempts. Mia and Sam remain for inspection.
 
-To test a tablet update, use another empty emulator, pass `--upgrade-from` with the path of the old APK and use a **1.5 APK signed by the same key** for `--apk`.
+To test a tablet update, use another empty emulator, pass `--upgrade-from` with the path of the old APK and use a **1.5.1 APK signed by the same key** for `--apk`.
 
 The emulators ran without audible output. Playback callbacks and file checks cannot establish pronunciation or clarity. Physical device ergonomics, assistive technology and learning outcomes still need [human review](docs/RESEARCH.md#what-to-check-with-a-child).

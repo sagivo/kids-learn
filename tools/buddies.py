@@ -82,10 +82,14 @@ def fox(happy):
     s += mirrored(oval(133, 291, 24, 43, g("tail"), angle=-23))
     s += mirrored(oval(144, 314, 22, 19, g("brown"), angle=-40))
     s += scarf("scarf", -1)
+    return s + fox_head(happy)
+
+
+def fox_head(happy):
     ear = path("M54 161C33 113 46 26 59 21Q79 17 143 90Z", g("orange"))
     ear += path("M62 131Q46 93 64 48Q93 63 113 103Z", "934135")
     ear += path("M65 124Q59 86 67 73Q90 77 100 108Z", "ff9a76")
-    s += mirrored(ear)
+    s = mirrored(ear)
     head = "M57 137Q114 13 251 65Q304 79 342 138L367 160L353 161L373 193L354 190C359 280 38 303 46 190L27 194L47 162L32 163Z"
     s += path(head, g("orange"))
     s += path("M144 68Q151 49 191 40L182 53Q211 34 233 53L215 66Z", "ffb84b")
@@ -105,7 +109,18 @@ def bear(happy):
     s += mirrored(stroke("M120 353Q122 355 123 362M131 352Q133 355 134 361", "9d4e30", 4, .78))
     s += oval(273, 303, 26, 44, g("brown"), angle=31)
     s += scarf("red", -1)
-    s += mirrored(dot(91, 96, 58, g("fur")))
+    s += bear_head(happy)
+    paw = oval(98, 280, 31, 56, g("brown"), angle=-44)
+    paw += oval(73, 249, 41, 44, g("fur"), angle=-20)
+    paw += oval(75, 255, 20, 16, "9b4835", angle=-20)
+    for x, y in [(49, 244), (63, 231), (80, 228), (94, 238)]:
+        paw += dot(x, y, 6.5, "9d4e38")
+    s += paw
+    return s
+
+
+def bear_head(happy):
+    s = mirrored(dot(91, 96, 58, g("fur")))
     s += mirrored(dot(91, 99, 36, "904433"))
     s += mirrored(dot(91, 102, 25, "eb8966"))
     s += path("M52 176C52 76 165 24 264 66Q365 99 348 202C327 290 59 307 52 176", g("fur"))
@@ -115,13 +130,16 @@ def bear(happy):
     s += mirrored(stroke("M114 126Q124 117 137 120", "803734", 7))
     s += eyes(65, 166, 24, happy, "ff9582")
     s += smile(190, 1.22)
-    paw = oval(98, 280, 31, 56, g("brown"), angle=-44)
-    paw += oval(73, 249, 41, 44, g("fur"), angle=-20)
-    paw += oval(75, 255, 20, 16, "9b4835", angle=-20)
-    for x, y in [(49, 244), (63, 231), (80, 228), (94, 238)]:
-        paw += dot(x, y, 6.5, "9d4e38")
-    s += paw
     return s
+
+
+def logo():
+    # Stagger the two faces so both sets of ears stay visible at icon sizes.
+    art = at(group(fox_head(False), "translate(-200 -150)"), 172, 160, .89, -9)
+    art += at(group(bear_head(False), "translate(-200 -156)"), 340, 346, .94, 9)
+    mark = render("buddies_logo", 512, 512, DEFS + art, 1, 0)
+    web = Path(__file__).resolve().parents[1] / "web/art"
+    mark.resize((192, 192), Image.Resampling.LANCZOS).save(web / "logo.png")
 
 
 def stump():
@@ -145,5 +163,5 @@ if __name__ == "__main__":
     for name, draw in [("pip", fox), ("maple", bear)]:
         for happy in [False, True]:
             render(name + ("_happy" if happy else ""), 400, 400, DEFS + draw(happy), 2, 4)
-    render("launcher_pip", 432, 432, DEFS + at(fox(False), 66, 66, .75), 1)
+    logo()
     stump()

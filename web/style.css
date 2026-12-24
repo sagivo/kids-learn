@@ -122,6 +122,7 @@ h1 strong::after {
   font-weight: 700;
   color: #2b5056;
 }
+.intro p a { color: #006d55; font-weight: 850; text-decoration-thickness: 1.5px }
 .actions { gap: clamp(12px, 1.3vw, 20px); margin: clamp(22px, 2vw, 32px) 0 24px }
 .button {
   justify-content: center;
@@ -182,20 +183,55 @@ h2::before, h2::after {
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 44'%3E%3Cpath d='m5 5 17 9M3 24l16-1M10 40l12-8' fill='none' stroke='%23ffb52a' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 h2::after { transform: scaleX(-1) }
-.subjects, .guides { display: grid; gap: 2.2vw; margin-top: clamp(28px, 3vw, 44px) }
-.subjects { grid-template-columns: repeat(3, 1fr) }
+#activities > p, #buddies p { max-width: 670px; margin: 18px auto 0 }
+.subjects, .languages {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 26px;
+}
+.subjects button, .languages button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 20px 7px 8px;
+  gap: 12px;
+  font: 560 clamp(17px, 1.45vw, 21px)/1.15 var(--title);
+  border-radius: 40px;
+  background: white;
+  box-shadow: 0 4px #eae4d1;
+}
+.subjects img { width: 65px; height: 48px; object-fit: cover; border-radius: 28px }
+.languages { margin-top: 16px }
+.languages button { font: 850 18px/1.2 Nunito, sans-serif; padding: 12px 22px; box-shadow: 0 4px #185a4b26 }
+button[aria-pressed="true"] { color: white; background: var(--green); box-shadow: 0 4px #005e4c }
+.examples, .guides { display: grid; gap: min(2.2vw, 32px); margin-top: clamp(28px, 3vw, 44px) }
+.examples { grid-template-columns: repeat(3, 1fr) }
 article {
   border-radius: 32px;
   overflow: hidden;
   background: white;
   box-shadow: 0 6px #f0e8d0, 0 8px 22px #7c542609;
 }
-article img { display: block; width: 100%; height: auto }
+article a { display: block; cursor: zoom-in; position: relative }
+article a:focus-visible { outline-offset: -5px; border-radius: 32px 32px 0 0 }
+article a::after {
+  content: "";
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #fffef7 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%23006551' stroke-width='2.5' fill='none' stroke-linecap='round'%3E%3Ccircle cx='10' cy='10' r='7'/%3E%3Cpath d='m15 15 6 6M7 10h6m-3-3v6'/%3E%3C/svg%3E") center / 21px no-repeat;
+  box-shadow: 0 2px 6px #103e432e;
+}
+article img { display: block; width: 100%; aspect-ratio: 8/5 }
 h3 { font: 600 clamp(25px, 2.1vw, 32px)/1.15 var(--title) }
 article h3 { margin: 24px 10px 10px }
 article p { padding: 0 7% 28px; font-size: clamp(16px, 1.36vw, 19px) }
 #buddies { background: #daf5e4; padding-bottom: 32px }
-#buddies p { margin-top: 18px }
 .guides { grid-template-columns: repeat(4, 1fr); max-width: 1000px; margin-inline: auto }
 .guides img { display: block; width: 100%; aspect-ratio: 1 }
 .guides span {
@@ -257,15 +293,17 @@ html:has(dialog[open]) { overflow: hidden }
   display: block;
   width: 100%;
   height: auto;
-  max-height: calc(90dvh - 140px);
+  max-height: max(150px, calc(90dvh - 222px));
   object-fit: contain;
   border-radius: 12px;
 }
 .controls { justify-content: space-between; gap: 12px; padding-block: 12px }
+.caption { margin: 12px auto 0; text-align: center; max-width: 660px; font-size: clamp(16px, 1.4vw, 19px) }
 
 @media (hover: hover) {
   nav a:hover, footer a:hover, summary:hover { color: var(--green) }
   .button:hover, .github:hover, .controls button:hover { transform: translateY(-3px) }
+  button[aria-pressed="false"]:hover { transform: translateY(-3px) }
   .guides button:enabled:hover img { transform: translateY(-8px) rotate(-5deg) }
 }
 @media (max-width: 1050px) {
@@ -299,7 +337,7 @@ html:has(dialog[open]) { overflow: hidden }
   .hero { padding: 19px 0 22px; text-align: center }
   .intro { width: auto }
   h1 { font-size: clamp(50px, 14.4vw, 82px); margin-block: .2em .32em }
-  .intro p { margin: auto; max-width: 24em }
+  .intro p { margin: auto; max-width: 24em; text-wrap: balance }
   .actions, .meta { justify-content: center }
   .button { font-size: clamp(16px, 4.6vw, 21px) }
   .friends { position: static; display: block; margin: 18px auto 0; width: min(100%, 565px) }
@@ -309,7 +347,13 @@ html:has(dialog[open]) { overflow: hidden }
     background-position: center bottom, -12vw 15%, 111% 35%, 5% 64%, center;
   }
   .wave { height: 34px }
-  .subjects { max-width: 440px; grid-template-columns: 1fr; margin-inline: auto; gap: 28px }
+  .subjects { gap: 8px }
+  .subjects button { flex-direction: column; flex: 1; max-width: 160px; padding: 8px 5px 12px; gap: 7px; border-radius: 22px; font-size: 16px; text-wrap: balance }
+  .subjects img { width: 58px; height: 42px }
+  .examples { max-width: 480px; grid-template-columns: 1fr; margin-inline: auto; gap: 28px }
+  .languages { gap: 8px }
+  .languages button { padding: 12px 15px; font-size: 16px }
+  #activities > p, #buddies p { font-size: 16px }
   .guides { grid-template-columns: repeat(2, 1fr); gap: 24px; max-width: 500px }
   .guides span { font-size: 19px; padding: 8px 16px }
   footer { flex-wrap: wrap; justify-content: center; gap: 16px }

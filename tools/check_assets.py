@@ -1,0 +1,124 @@
+"""Decode Little Grove's local media. Optionally check the APK against its source."""
+
+import argparse
+import io
+import os
+from pathlib import Path
+import re
+import shutil
+from string import ascii_lowercase
+import subprocess
+from zipfile import ZIP_STORED, ZipFile
+
+import numpy as np
+from PIL import Image, ImageFont
+import soundfile
+
+from narration import MAIN, lines
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def resource_files(apk):
+    """Resolve resource names through the compiled table. Preview builds shorten ZIP paths."""
+    sdk = os.getenv("ANDROID_HOME") or os.getenv("ANDROID_SDK_ROOT")
+    aapt = shutil.which("aapt2")
+    if not aapt and sdk:
+        aapt = shutil.which("aapt2", path=str(Path(sdk) / "build-tools/35.0.0"))
+    require(aapt, "Set ANDROID_HOME to the SDK with Build Tools 35.0.0 or put aapt2 on PATH")
+    table = subprocess.check_output([aapt, "dump", "resources", apk.filename], encoding="utf-8")
+    entries = {}
+    key = None
+    for line in table.splitlines():
+        resource = re.match(r"\s*resource \S+ (\S+)", line)
+        if resource:
+            key = resource[1]
+        file = re.match(r"\s*\((?:nodpi)?\) \(file\) (res/\S+)", line)
+        if key and file:
+            entries.setdefault(key, []).append(file[1])
+    return entries
+
+
+def check(apk=None):
+    if apk:
+        require(apk.testzip() is None, "An APK entry failed its CRC check")
+        require(len(apk.namelist()) == len(set(apk.namelist())), "Duplicate APK entries")
+        resources = resource_files(apk)
+
+    def packaged(key):
+        matches = resources.get(key, [])
+        require(len(matches) == 1, f"Missing or duplicate APK resource: {key}")
+        return apk.read(matches[0])
+
+    for name, format_, subtype, names in [
+        ("voice", "OGG", "VORBIS", {f"{key}.ogg" for key in lines}),
+        ("phoneme", "WAV", "PCM_16", {f"{c}.wav" for c in ascii_lowercase}),
+    ]:
+        folder = MAIN / "assets" / name
+        files = {p.name for p in folder.iterdir() if p.is_file() and not p.name.startswith(".")}
+        require(names == files, f"{name} inventory mismatch: {names ^ files}")
+        if apk:
+            entries = {Path(p).name for p in apk.namelist() if p.startswith(f"assets/{name}/")}
+            require(names == entries, f"APK {name} inventory mismatch: {names ^ entries}")
+        seconds = 0.0
+        for filename in sorted(files):
+            src = folder / filename
+            data = src.read_bytes()
+            if apk:
+                key = src.relative_to(MAIN).as_posix()
+                require(apk.getinfo(key).compress_type == ZIP_STORED, f"Can't open with AssetManager.openFd: {key}")
+                require(data == apk.read(key), f"APK audio differs from source: {key}")
+            with soundfile.SoundFile(io.BytesIO(data)) as clip:
+                require((clip.format, clip.subtype, clip.channels, clip.samplerate) ==
+                        (format_, subtype, 1, 24000), f"Unexpected audio format: {src}")
+                samples = clip.read(dtype="float32")
+                require(len(samples) == clip.frames and clip.frames > 1200, f"Incomplete audio: {src}")
+                require(np.isfinite(samples).all() and np.max(np.abs(samples)) > .01, f"Invalid or silent audio: {src}")
+                seconds += len(samples) / clip.samplerate
+        print(f"{name}: {len(files)} complete mono clips, {seconds:.1f} seconds at 24 kHz")
+
+    artwork = [p for p in (MAIN / "res/drawable-nodpi").iterdir() if p.suffix in (".png", ".webp")]
+    vocabulary = {p.stem for p in artwork if p.stem.startswith("pic_")}
+    ui = (MAIN / "java/dev/littlegrove/ui/Choices.kt").read_text()
+    mapping = re.findall(r'"([a-z-]+)" to R\.drawable\.(pic_\w+)', ui)
+    require(len(mapping) == len(vocabulary) == len(dict(mapping)), "Vocabulary and picture counts differ")
+    for word, resource in mapping:
+        require(resource == "pic_" + word.replace("-", "_") and resource in vocabulary, f"Bad picture: {word}")
+        require(f"word_{word}" in lines, f"No spoken word: {word}")
+    for path in artwork:
+        with Image.open(path) as source:
+            image = source.convert("RGBA")
+            require(image.getbbox() is not None, f"Empty image: {path}")
+            if apk:
+                with Image.open(io.BytesIO(packaged(f"drawable/{path.stem}"))) as rendered:
+                    require(image.size == rendered.size and image.tobytes() == rendered.convert("RGBA").tobytes(),
+                            f"APK image differs from source: {path.name}")
+    print(f"images: {len(artwork)} decoded, including {len(vocabulary)} vocabulary pictures")
+
+    for name in ("andika", "fredoka", "nunito"):
+        key = f"res/font/{name}.ttf"
+        data = (MAIN / key).read_bytes()
+        if apk:
+            require(packaged(f"font/{name}") == data, f"APK font differs from source: {key}")
+        font = ImageFont.truetype(io.BytesIO(data), 36)
+        require(font.getlength("Aa 0123456789") > 0, f"Could not render {name}")
+    print("fonts: Andika, Fredoka, Nunito")
+    if apk:
+        for license_file in (MAIN / "assets/licenses").glob("*.txt"):
+            require(license_file.read_bytes() == apk.read(license_file.relative_to(MAIN).as_posix()),
+                    f"APK license differs from source: {license_file.name}")
+        print("APK media and licenses match the project.")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("apk", type=Path, nargs="?")
+    args = parser.parse_args()
+    if args.apk:
+        with ZipFile(args.apk) as package:
+            check(package)
+    else:
+        check()

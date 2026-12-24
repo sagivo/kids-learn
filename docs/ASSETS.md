@@ -1,0 +1,56 @@
+# Little Grove assets
+
+The project includes the rendered artwork, fonts and audio. Gradle packages them directly. Running the optional Python tools, downloading a speech model and connecting to the internet are unnecessary for play. The APK includes [credits and license texts](../app/src/main/assets/licenses/).
+
+## Illustrations and print
+
+- **Original illustrations.** [buddies.py](../tools/buddies.py) draws Ollie, Pip, Clover and Maple in two poses, the stump and the launcher owl. [meadow.py](../tools/meadow.py) draws landscape and portrait backgrounds; [covers.py](../tools/covers.py) draws the two subject covers. [paint.py](../tools/paint.py) renders the vector shapes with a seeded paper texture. These produce 14 WebP files in [drawable-nodpi](../app/src/main/res/drawable-nodpi/). The interface icons, launcher mask and [handwriting paths](../app/src/main/java/dev/littlegrove/learn/Handwriting.kt) were made for the game.
+- **Vocabulary and counting.** The 47 `pic_*.png` files come from Google's [Noto Emoji 2D PNG collection](https://github.com/googlefonts/noto-emoji/tree/main/2D/png/512), copyright 2013 Google LLC. [pictures.py](../tools/pictures.py) maps each English term to its source code point and downloads missing files at 512 × 512. The [upstream README](https://github.com/googlefonts/noto-emoji#license) identifies most image resources as Apache-2.0. The repository's root license contains the SIL Open Font License. Both [Apache-2.0](../app/src/main/assets/licenses/apache-2.0.txt) and the [upstream license](../app/src/main/assets/licenses/noto.txt) are included. The app uses no flags.
+- **Typefaces.** The three bundled font files are from Google Fonts under the SIL Open Font License 1.1. [Fredoka](https://github.com/google/fonts/tree/main/ofl/fredoka) 2.001 is used for large labels ([license](../app/src/main/assets/licenses/fredoka.txt)), [Nunito](https://github.com/google/fonts/tree/main/ofl/nunito) 3.602 for instructions ([license](../app/src/main/assets/licenses/nunito.txt)), and [Andika Bold](https://github.com/google/fonts/tree/main/ofl/andika) 6.101 for reading and number forms ([license](../app/src/main/assets/licenses/andika.txt)). Compose sets the weights of the variable fonts when rendering.
+
+## Speech
+
+The stories and prompts are original. Both audio sets use synthetic US English speech. Listen with a child before relying on a particular pronunciation; the sounds in a family's variety of English may differ.
+
+- **Letter sounds:** [Open Letter Sounds](https://github.com/purplecomputerorg/openlettersounds) by Purple Computer, `en-us/marin`, [CC0 1.0](../app/src/main/assets/licenses/openlettersounds.txt). The 26 mono WAVs in [phoneme](../app/src/main/assets/phoneme/) match the primary `a.wav`–`z.wav` files in the [distribution](https://purplecomputerorg.github.io/openlettersounds/openlettersounds-en-us-marin.zip) byte for byte. The source metadata marks each primary clip as reviewed. The app plays these short sounds separately from spoken letter names.
+- **English narration:** [narration.py](../tools/narration.py) generates 415 Ogg Vorbis clips in [voice](../app/src/main/assets/voice/) at 24 kHz mono. It uses [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) v1.0, the [ONNX Community conversion](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX) and the `af_heart` voice. The model is Apache-2.0 licensed. Only the rendered audio is bundled.
+- **Hebrew and Russian directions:** [OfflineGuide.kt](../app/src/main/java/dev/littlegrove/OfflineGuide.kt) selects an installed Android speech voice that supports the chosen language without a network connection. The engine receives only [predefined prompts](../app/src/main/java/dev/littlegrove/learn/Narration.kt). Missing voices, errors and timeouts fall back to English recordings. English letter names, phonemes, vocabulary and read-along passages always use the bundled recordings.
+- **Playback:** [Voice.kt](../app/src/main/java/dev/littlegrove/Voice.kt) plays uncompressed APK entries through Android `MediaPlayer`. It queues sounds in order and stops on mute, page changes and app pause. The highlighted letter, story word or number follows the playback callback for that clip. The article *a*, the isolated sound of *a* in *apple* and the letter name A each have a separate recording. The app never asks for the child's voice.
+
+## Verify the bundled assets
+
+From the project root, after building the preview, set `ANDROID_HOME` to the SDK with Build Tools 35.0.0 or put `aapt2` on your `PATH`. The checker reads Android's compiled resource table to look up images and fonts, including the shortened filenames in the preview.
+
+```sh
+python -m pip install numpy pillow soundfile
+python tools/check_assets.py app/build/outputs/apk/preview/app-preview.apk
+```
+
+[check_assets.py](../tools/check_assets.py) decodes all 441 audio clips, checks their names against the scripts and alphabet, and looks for missing samples, silence and invalid values. It decodes the 61 images, checks each vocabulary word against its drawable and spoken clip, and loads all three fonts. With the APK argument it also checks ZIP integrity, direct access to audio, identical audio and font bytes, decoded image pixels and bundled license texts. Omit the argument to check just the source assets. The speech model is unnecessary for these checks.
+
+## Optional authoring workflow
+
+The following commands run from the project root in a Python 3.13 environment. The first three drawing commands overwrite the generated art. The pictures tool requires `curl` and internet access. Keep a copy of existing art if you want to compare the results.
+
+```sh
+python -m pip install numpy==2.4.2 pillow==12.2.0 resvg-py==0.5.0
+python tools/buddies.py
+python tools/meadow.py
+python tools/covers.py
+python tools/pictures.py
+```
+
+For new narration, put these inputs **outside** the app directory. The hashes identify the files used for this build.
+
+| Save as | Source | SHA-256 |
+| --- | --- | --- |
+| `kokoro.json` | [Configuration](https://huggingface.co/hexgrad/Kokoro-82M/resolve/main/config.json) | `5abb01e2403b072bf03d04fde160443e209d7a0dad49a423be15196b9b43c17f` |
+| `kokoro.onnx` | [Full model](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/onnx/model.onnx) | `8fbea51ea711f2af382e88c833d9e288c6dc82ce5e98421ea61c058ce21a34cb` |
+| `af_heart.bin` | [Voice](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/voices/af_heart.bin) | `d583ccff3cdca2f7fae535cb998ac07e9fcb90f09737b9a41fa2734ec44a8f0b` |
+
+```sh
+python -m pip install numpy==2.4.2 onnxruntime==1.24.2 soundfile==0.14.0 phonemizer-fork==3.3.2 espeakng-loader==0.2.4
+python tools/narration.py /path/to/kokoro-files
+```
+
+The generator reads vocabulary and passages from [Curriculum.kt](../app/src/main/java/dev/littlegrove/learn/Curriculum.kt) and math stories from [NumberStories.kt](../app/src/main/java/dev/littlegrove/learn/NumberStories.kt). It skips existing audio. To revise a line, move the corresponding old `.ogg` out of the assets folder, regenerate and listen to the result. When adding a story, check its full reading, question and the individual words. Run `./gradlew testDebugUnitTest` and the asset checks after changing content. File and decoding checks cannot determine whether a pronunciation is correct.

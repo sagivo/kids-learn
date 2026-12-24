@@ -1,0 +1,23 @@
+Little Grove — asset credits
+
+Animal guides, landscapes, covers, stroke models, icons, stories and scripts
+were created for Little Grove.
+
+Vocabulary pictures: Noto Emoji, Copyright 2013 Google LLC.
+https://github.com/googlefonts/noto-emoji
+The project's README lists most images under Apache License 2.0.
+See apache-2.0.txt and the repository license in noto.txt.
+
+Letter sounds: Open Letter Sounds by Purple Computer, US English (marin).
+https://github.com/purplecomputerorg/openlettersounds
+CC0 1.0 Universal, see openlettersounds.txt. Synthetic audio.
+
+Directions, letter names, words and stories: synthetic speech rendered
+offline with Kokoro-82M v1.0 (af_heart). The model is licensed under
+Apache License 2.0. The app contains audio clips only.
+https://huggingface.co/hexgrad/Kokoro-82M
+https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX
+
+Fonts: Fredoka (The Fredoka Project Authors), Nunito (The Nunito Project
+Authors) and Andika (SIL International). SIL Open Font License 1.1.
+See fredoka.txt, nunito.txt and andika.txt.

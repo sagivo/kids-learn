@@ -1,0 +1,341 @@
+package dev.littlegrove.learn
+
+import kotlinx.serialization.Serializable
+
+enum class Trail(val title: String) { READING("Reading"), MATH("Math") }
+
+enum class Topic(val trail: Trail, val title: String) {
+    LETTERS(Trail.READING, "Writing letters"),
+    CASES(Trail.READING, "Big & little letters"),
+    SOUNDS(Trail.READING, "Letters & sounds"),
+    WORDS(Trail.READING, "Blending words"),
+    SEGMENTING(Trail.READING, "Sounds in words"),
+    SPELLING(Trail.READING, "Building words"),
+    STORIES(Trail.READING, "Little stories"),
+    NUMERALS(Trail.MATH, "Writing numbers"),
+    COUNTING(Trail.MATH, "Counting & sets"),
+    ORDER(Trail.MATH, "Before & after"),
+    COMPARING(Trail.MATH, "More & fewer"),
+    ADDITION(Trail.MATH, "Adding"),
+    SUBTRACTION(Trail.MATH, "Taking away"),
+    PARTS(Trail.MATH, "Parts of a number"),
+    PROBLEMS(Trail.MATH, "Math stories"),
+}
+
+enum class Kind {
+    TRACE, COPY, MATCH, SOUND, BLEND, GAP, BUILD, STORY,
+    NUMBER, COUNT, QUICK, MAKE, BEFORE, AFTER, MORE, FEWER, ADD, SUBTRACT, PART, PROBLEM,
+}
+
+data class Story(
+    val first: String,
+    val second: String,
+    val question: String,
+    val answer: String,
+    val other: String,
+) {
+    val words get() = "$first $second".split(" ")
+}
+
+fun wordClip(word: String) = "word_${word.trimEnd('.').lowercase()}"
+
+// Stable keys also identify the corresponding spoken questions and passages.
+val stories = linkedMapOf(
+    "nap" to Story("A cat can sit.", "A bat can nap.", "Who can nap?", "bat", "cat"),
+    "lap" to Story("Sam sat.", "A cat sat on Sam.", "Who sat on Sam?", "cat", "bat"),
+    "pat" to Story("Sam can pat a cat.", "Pam can pat a pig.", "Who can Pam pat?", "pig", "cat"),
+    "pot" to Story("A pig sat on a log.", "A cat sat in a pot.", "Who sat in a pot?", "cat", "pig"),
+    "hid" to Story("A hen hid in a hat.", "A dog hid in a bag.", "Where did the hen hide?", "hat", "bag"),
+    "bed" to Story("A dog hid in a bag.", "A cat hid in bed.", "Where did the cat hide?", "bed", "bag"),
+    "ran" to Story("A rat ran.", "A pet dog sat.", "Which animal ran?", "rat", "dog"),
+    "bus" to Story("A bug got on a bus.", "A bug sat on a man.", "What did the bug get on?", "bus", "van"),
+    "sun" to Story("A dog dug in mud.", "A cat sat in hot sun.", "Who dug in mud?", "dog", "cat"),
+    "pit" to Story("A dog dug a pit.", "A rat hid in it.", "Who hid in the pit?", "rat", "dog"),
+    "red" to Story("A red hen can hop.", "A red fox can run.", "Who can run?", "fox", "hen"),
+    "den" to Story("A fox ran to a den.", "A cub hid in a box.", "Where did the cub hide?", "box", "bed"),
+    "wet" to Story("A cap got wet.", "A hat did not.", "What got wet?", "cap", "hat"),
+    "van" to Story("A van hit a bump.", "A pen fell in a cup.", "What fell in a cup?", "pen", "bag"),
+    "jet" to Story("A jet went up.", "A bus went past.", "What went up?", "jet", "bus"),
+    "fix" to Story("A van hit a log.", "Sam can fix it.", "What did the van hit?", "log", "box"),
+)
+
+val examples = ('A'..'Z').zip(
+    listOf(
+        "apple", "ball", "cat", "dog", "egg", "fish", "goat", "hat", "insect",
+        "juice", "kite", "leaf", "moon", "nest", "octopus", "pig", "queen",
+        "rabbit", "sun", "turtle", "umbrella", "violin", "web", "fox", "yo-yo", "zebra",
+    ),
+).toMap()
+
+// Each foil has a different meaning. Many share an onset or a rime with the target.
+val pictures = mapOf(
+    "cat" to listOf("bat", "cap", "dog"),
+    "bat" to listOf("cat", "hat", "bag"),
+    "cab" to listOf("cap", "bus", "cat"),
+    "cap" to listOf("cat", "map", "cab"),
+    "map" to listOf("cap", "bag", "pen"),
+    "ant" to listOf("bat", "pig", "cat"),
+    "pin" to listOf("pen", "pig", "map"),
+    "pig" to listOf("pin", "dog", "pot"),
+    "dog" to listOf("log", "cat", "pig"),
+    "pot" to listOf("log", "pen", "pig"),
+    "bag" to listOf("bat", "bug", "cap"),
+    "log" to listOf("dog", "leg", "pot"),
+    "leg" to listOf("log", "bed", "pen"),
+    "pen" to listOf("pin", "hen", "bed"),
+    "hen" to listOf("pen", "dog", "hat"),
+    "hat" to listOf("bat", "cat", "hen"),
+    "bed" to listOf("bag", "pen", "leg"),
+    "rat" to listOf("cat", "hat", "bat"),
+    "sun" to listOf("nut", "cup", "bug"),
+    "cup" to listOf("cap", "nut", "bus"),
+    "bus" to listOf("bug", "cab", "van"),
+    "bug" to listOf("bag", "bus", "pig"),
+    "nut" to listOf("sun", "cup", "bat"),
+    "fox" to listOf("box", "dog", "bat"),
+    "box" to listOf("fox", "bag", "bus"),
+    "web" to listOf("bed", "leg", "bug"),
+    "van" to listOf("bus", "cab", "jet"),
+    "jet" to listOf("van", "hen", "pen"),
+)
+
+@Serializable
+data class Exercise(val kind: Kind, val value: String) {
+    val id get() = "$kind:$value"
+    val topic get() = when (kind) {
+        Kind.TRACE, Kind.COPY -> if (value.first().isLetter()) Topic.LETTERS else Topic.NUMERALS
+        Kind.MATCH -> Topic.CASES
+        Kind.SOUND -> Topic.SOUNDS
+        Kind.BLEND -> Topic.WORDS
+        Kind.GAP -> Topic.SEGMENTING
+        Kind.BUILD -> Topic.SPELLING
+        Kind.STORY -> Topic.STORIES
+        Kind.NUMBER -> Topic.NUMERALS
+        Kind.COUNT, Kind.MAKE, Kind.QUICK -> Topic.COUNTING
+        Kind.BEFORE, Kind.AFTER -> Topic.ORDER
+        Kind.MORE, Kind.FEWER -> Topic.COMPARING
+        Kind.ADD -> Topic.ADDITION
+        Kind.SUBTRACT -> Topic.SUBTRACTION
+        Kind.PART -> Topic.PARTS
+        Kind.PROBLEM -> Topic.PROBLEMS
+    }
+    val problem get() = numberStories.getValue(value)
+    val operation get() = if (kind == Kind.PROBLEM) problem.operation else kind
+    val a get() = if (kind == Kind.PROBLEM) problem.start else value.substringBefore(':').toInt()
+    val b get() = if (kind == Kind.PROBLEM) problem.change else value.substringAfter(':').toInt()
+    val total get() = a + b
+    val steps get() = when {
+        kind == Kind.AFTER && a >= 2 -> listOf(a - 1, a, result)
+        kind == Kind.BEFORE && a >= 3 -> listOf(a - 2, result, a)
+        else -> listOf(a, result).sorted()
+    }
+    val result get() = when (kind) {
+        Kind.AFTER -> a + 1
+        Kind.BEFORE -> a - 1
+        Kind.ADD -> a + b
+        Kind.SUBTRACT -> a - b
+        Kind.PART -> b
+        Kind.PROBLEM -> if (operation == Kind.ADD) a + b else a - b
+        Kind.MORE -> maxOf(a, b)
+        Kind.FEWER -> minOf(a, b)
+        else -> a
+    }
+    val story get() = stories.getValue(value)
+    val example get() = examples.getValue(value.single())
+    val word get() = value.substringBefore(':')
+    val gap get() = value.substringAfter(':').toInt()
+    val position get() = listOf("first", "middle", "last")[gap]
+    val label get() = Language.EN.label(this)
+}
+
+object Curriculum {
+    val reading = buildList {
+        fun letter(c: Char, copy: Char? = null) {
+            add(Exercise(Kind.TRACE, "$c"))
+            if (copy != null) add(Exercise(Kind.COPY, "$copy"))
+            add(Exercise(Kind.SOUND, "$c"))
+            add(Exercise(Kind.MATCH, "$c"))
+        }
+        fun letters(set: String) = set.forEach { c ->
+            letter(c)
+            add(Exercise(Kind.COPY, "$c"))
+        }
+        fun blend(word: String) = add(Exercise(Kind.BLEND, word))
+        fun spell(word: String) = add(Exercise(Kind.BUILD, word))
+        fun gap(word: String, at: Int) = add(Exercise(Kind.GAP, "$word:$at"))
+        fun words(vararg entries: Pair<String, Int?>) {
+            // Mix decoding a new word with hearing a sound in the previous one.
+            for ((i, entry) in entries.withIndex()) {
+                blend(entry.first)
+                if (i > 0) {
+                    val (previous, at) = entries[i - 1]
+                    if (at != null) gap(previous, at)
+                    spell(previous)
+                }
+            }
+            val (last, at) = entries.last()
+            if (at != null) gap(last, at)
+            spell(last)
+        }
+        fun read(story: String) = add(Exercise(Kind.STORY, story))
+
+        // Model A/a and its sound before asking for an independent copy.
+        // The first three sound correspondences already make a real word.
+        letter('A')
+        letter('T', copy = 'A')
+        letter('C', copy = 'T')
+        blend("cat")
+        add(Exercise(Kind.COPY, "C"))
+        letters("B")
+        blend("bat")
+        gap("cat", 0)
+        spell("cat")
+        blend("cab")
+        gap("bat", 0)
+        spell("bat")
+        gap("cab", 2)
+        spell("cab")
+        letters("SINP")
+        read("nap")
+        gap("cat", 1)
+        letters("M")
+        words("cap" to 2, "map" to 0, "ant" to null, "pin" to 1)
+        letters("O")
+        read("lap")
+        letters("GD")
+        words("pig" to 2, "dog" to 1, "pot" to 0, "bag" to 2)
+        gap("map", 1)
+        read("pat")
+        letters("LEH")
+        words("log" to 0, "leg" to 1, "pen" to 0, "hen" to 1, "hat" to 2, "bed" to 2)
+        gap("pin", 2)
+        read("pot")
+        read("hid")
+        read("bed")
+        letters("RU")
+        words("rat" to 0, "sun" to 1, "cup" to 2, "bus" to 2, "bug" to 0, "nut" to 1)
+        gap("rat", 1)
+        read("ran")
+        read("bus")
+        read("sun")
+        read("pit")
+        letters("FKX")
+        // X represents two sounds. Keep fox and box out of three-sound tasks.
+        words("fox" to null, "box" to null)
+        read("red")
+        read("den")
+        letters("WVJYZQ")
+        words("web" to 1, "van" to 0, "jet" to 2)
+        gap("cup", 1)
+        read("wet")
+        read("van")
+        read("jet")
+        read("fix")
+    }
+
+    val math = buildList {
+        fun card(kind: Kind, a: Int, b: Int? = null) {
+            add(Exercise(kind, if (b == null) "$a" else "$a:$b"))
+        }
+        fun problem(key: String) = add(Exercise(Kind.PROBLEM, key))
+        fun part(start: Int, whole: Int) = card(Kind.PART, start, whole - start)
+        // Meet two different quantities in the first short session. Return to
+        // each symbol after a delay, interleaving formation, recognition and use.
+        card(Kind.TRACE, 1)
+        card(Kind.NUMBER, 1)
+        card(Kind.TRACE, 2)
+        card(Kind.COUNT, 2)
+        card(Kind.COPY, 1)
+        card(Kind.NUMBER, 2)
+        card(Kind.COUNT, 1)
+        card(Kind.AFTER, 1)
+        card(Kind.COPY, 2)
+        card(Kind.MORE, 1, 2)
+        card(Kind.QUICK, 1)
+        card(Kind.MAKE, 1)
+        card(Kind.ADD, 1, 1)
+        card(Kind.BEFORE, 2)
+        for (n in 3..4) {
+            card(Kind.TRACE, n)
+            card(Kind.QUICK, n - 1)
+            card(Kind.NUMBER, n)
+            card(Kind.MAKE, n - 1)
+            card(Kind.COUNT, n)
+            card(Kind.AFTER, n - 1)
+            card(Kind.SUBTRACT, n - 1, 1)
+            card(if (n == 3) Kind.FEWER else Kind.MORE, n, 2)
+            problem(if (n == 3) "play" else "pond")
+            card(Kind.COPY, n)
+            card(Kind.BEFORE, n)
+            card(Kind.ADD, n - 1, 1)
+            part(1, n - 1)
+        }
+        card(Kind.TRACE, 0)
+        card(Kind.SUBTRACT, 3, 2)
+        card(Kind.NUMBER, 0)
+        problem("snack")
+        card(Kind.COUNT, 0)
+        card(Kind.BEFORE, 1)
+        card(Kind.FEWER, 0, 3)
+        card(Kind.COPY, 0)
+        card(Kind.AFTER, 0)
+        card(Kind.ADD, 2, 2)
+        part(2, 3)
+        problem("wind")
+        card(Kind.TRACE, 5)
+        card(Kind.QUICK, 4)
+        card(Kind.NUMBER, 5)
+        card(Kind.MAKE, 0)
+        card(Kind.COUNT, 5)
+        card(Kind.AFTER, 4)
+        card(Kind.MAKE, 4)
+        card(Kind.COPY, 5)
+        card(Kind.BEFORE, 5)
+        part(2, 4)
+        problem("cats")
+        card(Kind.ADD, 3, 2)
+        card(Kind.MAKE, 5)
+        card(Kind.SUBTRACT, 4, 1)
+        part(2, 5)
+        card(Kind.ADD, 4, 1)
+        problem("sky")
+        card(Kind.SUBTRACT, 5, 5)
+        part(3, 5)
+        problem("tea")
+        for (n in 6..10) {
+            card(Kind.TRACE, n)
+            card(Kind.SUBTRACT, n - 1, 1)
+            card(Kind.NUMBER, n)
+            card(Kind.COUNT, n)
+            card(Kind.AFTER, n - 1)
+            card(if (n % 2 == 0) Kind.MORE else Kind.FEWER, n - 2, n)
+            card(Kind.COPY, n)
+            card(Kind.ADD, n - 3, 3)
+            card(Kind.MAKE, n)
+            card(Kind.BEFORE, n)
+            part(listOf(4, 3, 5, 4, 3)[n - 6], n)
+            card(Kind.SUBTRACT, n, 2)
+            when (n) {
+                6 -> problem("nest")
+                7 -> problem("park")
+                8 -> problem("garden")
+                9 -> part(1, 5)
+                10 -> part(4, 5)
+            }
+            card(Kind.ADD, n - 1, 1)
+        }
+        card(Kind.ADD, 0, 4)
+        card(Kind.SUBTRACT, 10, 1)
+        card(Kind.SUBTRACT, 6, 4)
+        card(Kind.ADD, 5, 5)
+        card(Kind.SUBTRACT, 10, 6)
+        problem("party")
+        part(5, 10)
+        problem("picnic")
+        // Complete every positive pair that makes five or ten.
+        for (start in listOf(9, 2, 6, 1, 8, 4, 7)) part(start, 10)
+    }
+
+    fun trail(trail: Trail) = if (trail == Trail.READING) reading else math
+    fun topic(topic: Topic) = trail(topic.trail).filter { it.topic == topic }
+}

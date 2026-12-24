@@ -1,0 +1,121 @@
+# Little Grove 1.3
+
+Little Grove is available under the [MIT license](LICENSE). Third-party assets retain their [original licenses](docs/ASSETS.md).
+
+An offline Android game for ages 3–6, designed for tablets and also playable on phones. Children learn to write letters and numerals, sound out words, read short stories and work with quantities up to 10. Each child chooses Ollie the owl, Pip the fox, Clover the rabbit or Maple the bear as their profile picture and animated guide.
+
+![Four animal guides to choose from in Little Grove](docs/screenshots/buddies.png)
+
+## Install on a tablet or phone
+
+1. Use **Android 8.0 or later**. [Build the preview APK](#build-from-source), copy `app/build/outputs/apk/preview/app-preview.apk` to your device and open it in Files. The same APK works on tablets and phones.
+2. If Android asks, allow this file manager to install the app. Tap **Install**, then **Open**. You can turn that permission off again immediately.
+3. Choose a buddy, enter a first name or nickname (up to 16 characters), select an age and tap **Let’s play!** Set the media volume so you can comfortably hear the letter sounds.
+
+**Updating an existing installation?** Use the same signing key and choose **Update** to preserve profiles and lessons.
+
+The preview is non-debuggable and signed with a local Android debug key for sideloading. A store release requires a publisher's key. Android requires the same signing key to update an installed copy in place. Uninstalling or clearing app storage erases **all** local profiles.
+
+### Language · שפה · Язык
+
+Tap the **globe** on the buddy, profile or home screen to choose **English**, **עברית**, **Русский** or **Device language**. The default follows the first supported language in Android’s preference list, with English as a fallback. On Android 13 and later, you can also use the system’s app language settings. The choice applies to everyone on this device. Switching languages preserves profiles and unfinished activities.
+
+The interface, family guidance, directions, comprehension questions and math stories follow your choice. Hebrew uses a right-to-left layout. Reading teaches **English** in all three modes, so the letters, phonics, words and read-along passages stay in English. Math expressions and English spelling keep their left-to-right order.
+
+For spoken directions in Hebrew or Russian, install an offline voice for that language in Android’s text-to-speech settings. Availability varies by device and speech engine. If the voice is unavailable, Little Grove plays the included English recordings. Only fixed lesson phrases go to the speech engine. Names and profile data stay private.
+
+### Playing on a phone
+
+A tablet gives small hands the most room to write. On a phone, start upright for [handwriting](docs/screenshots/phone-portrait.png). Turn it [sideways](docs/screenshots/phone-landscape.png) to put the controls and buddy beside the board. Lift your finger before turning the device to keep the last stroke. In either orientation, tap the lock on the home screen for **Grown-ups**. When entering a nickname, tap the keyboard's check mark to close it.
+
+Profiles stay on the device where they were created. Installing on a second device starts a separate set of profiles.
+
+## Try the first lesson together
+
+Choose **Reading** to start with A or **Math** to start with 1. Watch the guide, touch the yellow dot and follow the path. Lift a finger between strokes. The dot shows where to start again.
+
+Later, the child can [write on a blank board](docs/screenshots/writing.png) and tap **Check**. If the guide suggests [checking the lines](docs/screenshots/retry.png), the child can add a stroke or tap **Undo** to remove the last one. The circular arrow clears the board. **Show me** brings back the guided path.
+
+| Reading | Numbers and math |
+| --- | --- |
+| ![Pip helping a child trace the next stroke of A](docs/screenshots/tracing.png) | ![Writing 1 beside a single dot](docs/screenshots/numeral.png) |
+| ![Joining the sounds of a and t to make at](docs/screenshots/model.png) | ![Counting two apples and choosing a numeral](docs/screenshots/counting.png) |
+| ![Putting letters in order to build a word](docs/screenshots/building.png) | ![Choosing what happens to the balls in a math story](docs/screenshots/math-story.png) |
+
+Give the child time to try. Tap the animal or speech bubble to hear the directions again. **Show me** helps with the current step. After a hint or two unsuccessful tries, **Try later** moves on and schedules another opportunity. The house returns home. After four activities at ages 3–4 or five at ages 5–6, the guide suggests an [off-screen activity](docs/screenshots/break.png). There is no automatic next lesson, timer, streak, leaderboard or reward shop.
+
+For a quick look at a later skill, open **Grown-ups** on the home screen, answer the addition question and scroll down. Choose **Blending words** to hear *a* and *t* become *at*, or **Math stories** to work out what happens when Ollie brings Pip another ball. The home screen still returns to the child's regular lesson.
+
+## What children practice
+
+**Reading · 206 activities.** Trace and copy capitals A–Z, [match uppercase and lowercase](docs/screenshots/case.png), and connect letters with pictures and sounds. The guide puts *a* and *t* together to make *at*. The child then [sounds out *cat*](docs/screenshots/blending.png) and chooses a picture. Across 28 three-letter words, children practice both decoding and [building words with tiles](docs/screenshots/building-portrait.png). Another 30 activities ask about a [missing first, middle or final sound](docs/screenshots/missing.png). In 16 [short stories](docs/screenshots/story.png), children can tap one word to hear it or follow the highlight with **Read along**. Each story ends with a question about meaning.
+
+**Numbers and math · 157 activities.** Draw and identify numerals 0–10, touch each apple once, recognize small groups at a glance, make sets and compare quantities. Work out the number [just before or after](docs/screenshots/order.png) another number. [Join groups](docs/screenshots/adding.png), [take objects away](docs/screenshots/subtract.png), or [fill a frame](docs/screenshots/frame.png) and decide how many dots were added. The bank includes 18 additions, 18 subtractions, 21 activities about the parts of a number and 12 everyday problems within 10. Try acting out a problem with real objects and asking, “What changed?”
+
+The game adjusts each skill separately. Independent answers can lead to more choices, fewer clues and longer gaps between reviews. A child who misses a harder question can work through it again with individual sounds or countable objects. Skipping a drawing does not prevent a child from learning the sound or quantity.
+
+## Family controls
+
+- Tap the child's portrait on the [home screen](docs/screenshots/home.png) to [switch profiles](docs/screenshots/profiles.png) or choose **Add child**. After restarting, choose the same profile and subject to continue.
+- Open **Grown-ups** and solve the addition question to see [progress and suggestions](docs/screenshots/progress.png). Counts show distinct activities the child has completed at least once without a mistake or hint. Each subject suggests something to try away from the screen and offers **Try this activity** for a single exercise.
+- Scroll down and tap a skill such as **Building words** or **Taking away** to practice it together. Each subject keeps a separate place for its regular lesson, every practice topic and the suggested single activity. Use **Grown-ups** to return to a topic. Practice contributes to the child's learning history.
+- **Edit profile** changes the name, age or buddy. **Remove profile** asks for confirmation and erases that child's local progress. Sound and **Reduce motion** are shared across profiles. The game also respects Android's disabled animation setting.
+
+See [the learning design and research](docs/RESEARCH.md) for examples, evidence, review rules and limitations. [Asset notes](docs/ASSETS.md) cover the artwork, audio, licenses and optional authoring tools.
+
+## Privacy and limits
+
+The app uses no accounts, network or microphone permissions, advertising, analytics, in-app purchases or cloud sync. It stores the nickname, age, avatar, random profile ID, settings, exercise history and current activities in private Android preferences. Android backup is disabled and the preferences are excluded from backup and device transfer. The grown-up question discourages accidental changes; anyone who can answer it can edit profiles.
+
+Creating, editing or deleting a profile keeps the form open until Android confirms the save. During a lesson the app writes changes in order in the background. Guided tracing saves the position on the model after a finger lift. Letter placements, counted objects, dots in a frame and solved turns can also resume. Freehand strokes stay in memory through rotation and are discarded when the child leaves the activity or the process ends.
+
+Drawing checks are approximate. A child may need help with a perfectly reasonable stroke or an unfamiliar picture. The app cannot evaluate spoken reading. The prerecorded US English narration and phonemes are synthetic. Listen together, especially for vowel sounds. The reading path covers introductory letter sounds and short texts. Use it alongside conversation, paper, real objects and shared books.
+
+## Build from source
+
+Open the project root in Android Studio or use the included Gradle wrapper. Install **JDK 17**, **Android SDK Platform 36**, **Build Tools 35.0.0** and **Platform Tools**. Set `JAVA_HOME` and `ANDROID_HOME` or let Android Studio write the local SDK path to `local.properties`. The first build downloads dependencies. All game assets are included.
+
+```sh
+./gradlew clean assembleDebug assemblePreview testDebugUnitTest testPreviewUnitTest lintDebug lintPreview
+adb install -r app/build/outputs/apk/preview/app-preview.apk
+```
+
+On Windows, use `gradlew.bat`. The package is `dev.littlegrove`. The preview and debug builds share the package ID. Gradle uses the current machine's debug keystore for both. A build signed with a different key cannot update the supplied preview; test it on a separate device or emulator. The separate `release` build has no publisher signing configuration or private key.
+
+### Project map
+
+- [Curriculum and teaching rules](app/src/main/java/dev/littlegrove/learn/) — lesson bank, exercise prerequisites, scheduling, progress and stroke geometry.
+- [Compose screens](app/src/main/java/dev/littlegrove/ui/) — profiles, home, guided activities, hints, breaks and grown-up controls.
+- [GroveModel](app/src/main/java/dev/littlegrove/GroveModel.kt) and [FamilyStore](app/src/main/java/dev/littlegrove/FamilyStore.kt) — navigation, profiles and ordered saves. [Voice](app/src/main/java/dev/littlegrove/Voice.kt) — interruptible local audio.
+- [Language picker](app/src/main/java/dev/littlegrove/ui/LanguagePicker.kt), [translations](app/src/main/java/dev/littlegrove/learn/Language.kt), [lesson text](app/src/main/java/dev/littlegrove/learn/LessonText.kt) and [spoken prompts](app/src/main/java/dev/littlegrove/learn/Narration.kt).
+- [JVM tests](app/src/test/java/dev/littlegrove/) — curriculum reachability, independent and supported practice, handwriting, letter placement, counting, interruptions, serialization and asset coverage.
+
+### Verification
+
+Version 1.3 includes four [language tests](app/src/test/java/dev/littlegrove/LanguageTest.kt) covering locale codes, quantities, activity descriptions, feedback, pictures and the choice of local speech or recorded English audio. On an Android 15 tablet emulator, switching languages kept a new profile and its partly traced A through a restart. Hebrew spelling tiles and the grown-up keypad retained their left-to-right order. The checks also covered Russian math stories and a 320 × 568 dp display in both orientations.
+
+The 1.2 build passed all 52 JVM tests in each of the debug and preview variants. Offline Android lint reported no issues in either variant. Simulated paths at ages 3 and 6 reached all 363 activities with independent answers and with a mix of hints, retries and deferrals. Both APKs passed the [asset checks](docs/ASSETS.md#verify-the-bundled-assets): 415 narration clips, 26 isolated letter sounds, 61 images, three fonts and the license texts. The preview also passed signature and 16 KB alignment checks.
+
+The signed APK passed a fresh install on a compact Android 15 phone emulator (320 × 568 dp) and an update from 1.1 on an Android 17 Pixel 10 emulator (1080 × 2424 pixels, density 420). The Pixel resumed a partly traced A after the update. Both phones passed 376 enabled lesson target measurements each, including repeated controls. A separate check of 32 compact lesson views at 200% text found a minimum enabled target of 48 dp. Android 17 logged a null video surface message during audio-only playback. Read-along highlighting advanced and the app reported no playback errors.
+
+The [tablet test](tools/test_tablet.py) checks that Mia can finish a partly traced A, a partly spelled *cat* and a count of two apples. Sam returns to his own question about the numeral 1. The test also checks read-along, addition and subtraction stories, mute, a partially filled frame after a restart, and handwriting in both orientations.
+
+The [phone test](tools/test_phone.py) checks the software keyboard in both orientations, both landscape directions, a partial trace through a restart or update, free writing through rotation, profile editing with 200% text, counting, addition, spelling and read-along. It measures enabled lesson controls against Android's 48 dp touch target recommendation. Use an empty, English-language Pixel 10 emulator with Android 17 and the stock keyboard. With `adb` on `PATH`, substitute the serial from `adb devices`:
+
+```sh
+python3 tools/test_phone.py --serial emulator-5554 --apk app/build/outputs/apk/preview/app-preview.apk --screenshots phone-captures
+```
+
+For an in-place phone update, add `--upgrade-from dist/Little-Grove-1.1-preview.apk`. The test temporarily enables the on-screen keyboard and changes text scale and rotation. It restores these settings on exit.
+
+To repeat the [tablet test](tools/test_tablet.py), start an **empty, disposable Android 15 (API 35) Pixel Tablet emulator** in English at 2560 × 1600, density 320 and default font scale. Put `adb` on your `PATH`. Replace `emulator-5554` with its serial from `adb devices`:
+
+```sh
+python3 tools/test_tablet.py --serial emulator-5554 --apk app/build/outputs/apk/preview/app-preview.apk --screenshots captures
+```
+
+The script refuses to run if Little Grove is already installed. It creates Mia and Sam, switches between their lessons and checks that unfinished work survives a restart. It also creates Jo, undoes an incorrect stroke, finishes a handwritten A after rotating the tablet, changes Jo's age and buddy, then cancels and confirms removal in separate attempts. Mia and Sam remain for inspection.
+
+To test a tablet update, use another empty emulator, pass `--upgrade-from` with the path of the old APK and use a **1.3 APK signed by the same key** for `--apk`. The supplied previews share a key.
+
+The emulators ran without audible output. Playback callbacks and file checks cannot establish pronunciation or clarity. Physical device ergonomics, assistive technology and learning outcomes still need [human review](docs/RESEARCH.md#what-to-check-with-a-child).

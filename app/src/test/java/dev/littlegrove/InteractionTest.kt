@@ -47,12 +47,13 @@ class InteractionTest {
 
     @Test fun movableLettersAreStableSolvableAndShuffled() {
         for (item in Curriculum.topic(Topic.SPELLING)) {
-            val word = item.value.toList()
-            assertEquals(3, word.distinct().size)
+            val word = item.symbols
+            assertEquals(word, word.distinct())
+            assertTrue(word.size in 3..4)
             for (level in 0..3) for (seed in 0..25) {
                 val turn = Turn(item, seed, level, review = level > 1)
                 val tiles = turn.tiles()
-                assertEquals(if (level < 2) 3 else 4, tiles.size)
+                assertEquals(if (level < 2) word.size else 4, tiles.size)
                 assertEquals(tiles, tiles.distinct())
                 assertTrue(tiles.containsAll(word))
                 assertNotEquals(word, tiles.filter { it in word })
@@ -68,20 +69,20 @@ class InteractionTest {
 
     @Test fun wordSurvivesAnInterruptionAndOnlyCountsOnce() {
         val start = Coach.begin(child, Trail.READING, Topic.SPELLING).updateTurn(true) { it.prepareAnswer() }
-        val misstep = Coach.placeLetter(start, true, 't')
+        val misstep = Coach.placeLetter(start, true, "p")
         assertEquals(1, misstep.practice!!.turn.misses)
         assertEquals(0, misstep.practice.turn.letterCount)
-        val first = Coach.placeLetter(misstep, true, 'c')
-        assertEquals(first, Coach.placeLetter(first, true, 'c'))
+        val first = Coach.placeLetter(misstep, true, "m")
+        assertEquals(first, Coach.placeLetter(first, true, "m"))
         val resumed = Coach.begin(child.copy(reading = roundTrip(first)), Trail.READING, Topic.SPELLING)
         assertEquals(first, resumed)
-        val second = Coach.placeLetter(resumed, true, 'a')
+        val second = Coach.placeLetter(resumed, true, "a")
         assertTrue(second.records.isEmpty())
-        val done = Coach.placeLetter(second, true, 't')
+        val done = Coach.placeLetter(second, true, "p")
         assertEquals(3, done.practice!!.turn.letterCount)
         assertTrue(done.practice.turn.solved)
         assertEquals(1, done.steps)
-        assertEquals(0, done.records.getValue("BUILD:cat").independent)
+        assertEquals(0, done.records.getValue("BUILD:map").independent)
         assertEquals(done, Coach.finish(roundTrip(done), true))
     }
 

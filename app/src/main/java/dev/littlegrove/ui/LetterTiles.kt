@@ -20,7 +20,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
-import dev.littlegrove.learn.Kind
 import dev.littlegrove.learn.Language
 import dev.littlegrove.learn.Trail
 
@@ -30,8 +29,8 @@ import dev.littlegrove.learn.Trail
 fun LetterLine(play: Play, modifier: Modifier) {
     val s = LocalStage.current
     val calm = LocalCalm.current
-    val word = play.item.value
-    val building = play.item.kind == Kind.BUILD
+    val word = play.item.symbols
+    val building = play.item.spelled
     val parts = if (building) play.item.letters else play.item.blendParts
     val together = play.solved || (!building && !play.blending)
     val join by animateFloatAsState(
@@ -42,7 +41,7 @@ fun LetterLine(play: Play, modifier: Modifier) {
         val side = minOf((maxWidth - gap * (parts.size - 1)) / parts.size, maxHeight * .87f, s.unit(168))
         val radius = side * .17f
         val multi = !building && play.lang != Language.EN
-        val font = with(LocalDensity.current) { (side * if (multi) .50f else .68f + join * .07f).toSp() }
+        val font = with(LocalDensity.current) { (side * if (multi || parts.any { it.length > 1 }) .50f else .68f + join * .07f).toSp() }
         val ink = if (play.lang == Language.HE) Modifier else Modifier.offset(y = -side * .045f)
         val whole = join == 1f
         val listen = if (whole) Modifier.hear(
@@ -103,7 +102,7 @@ fun LetterLine(play: Play, modifier: Modifier) {
 }
 
 @Composable
-private fun Space(modifier: Modifier, side: Dp, next: Boolean, example: Char?) {
+private fun Space(modifier: Modifier, side: Dp, next: Boolean, example: String?) {
     val shape = RoundedCornerShape(side * .17f)
     val edge = if (next) Purple else Color(0xFFDCD2EA)
     Box(
@@ -111,7 +110,7 @@ private fun Space(modifier: Modifier, side: Dp, next: Boolean, example: Char?) {
             .border(if (next) 3.dp else 2.dp, edge, shape),
         contentAlignment = Alignment.Center,
     ) {
-        if (example != null) Words("$example", with(LocalDensity.current) { (side * .64f).toSp() }, color = Purple, face = Print)
+        if (example != null) Words(example, with(LocalDensity.current) { (side * .64f).toSp() }, color = Purple, face = Print)
         else Box(
             Modifier.align(Alignment.BottomCenter).padding(bottom = side * .2f)
                 .size(side * .42f, side * .045f).background(edge, CircleShape),
@@ -122,7 +121,7 @@ private fun Space(modifier: Modifier, side: Dp, next: Boolean, example: Char?) {
 @Composable
 fun LetterRack(play: Play, modifier: Modifier) {
     val s = LocalStage.current
-    val used = play.item.value.take(play.sounded)
+    val used = play.item.symbols.take(play.sounded)
     BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
         val gap = s.unit(16)
         val count = play.tiles.size
@@ -138,11 +137,11 @@ fun LetterRack(play: Play, modifier: Modifier) {
 }
 
 @Composable
-private fun MovableLetter(play: Play, letter: Char, side: Dp, modifier: Modifier) {
+private fun MovableLetter(play: Play, letter: String, side: Dp, modifier: Modifier) {
     var drag by remember(letter) { mutableStateOf(Offset.Zero) }
     val radius = side * .17f
-    val hint = play.showAnswer && play.item.value.getOrNull(play.sounded) == letter
-    val wrong = play.wrong == "$letter"
+    val hint = play.showAnswer && play.item.symbols.getOrNull(play.sounded) == letter
+    val wrong = play.wrong == letter
     val edge = when {
         hint -> Butter
         wrong -> Orange
@@ -174,7 +173,7 @@ private fun MovableLetter(play: Play, letter: Char, side: Dp, modifier: Modifier
         contentAlignment = Alignment.Center,
     ) {
         Words(
-            "$letter", with(LocalDensity.current) { (side * .69f).toSp() }, Modifier.offset(y = -side * .045f),
+            letter, with(LocalDensity.current) { (side * if (letter.length > 1) .56f else .69f).toSp() }, Modifier.offset(y = -side * .045f),
             if (wrong) Ink else Color.White, Print,
         )
     }

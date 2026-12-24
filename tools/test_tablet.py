@@ -123,22 +123,30 @@ class Tablet:
 
     def practice(self, topic):
         self.click("Save and go home")
-        parent = self.grownups()
-        if topic not in parent or parent[topic][3] - parent[topic][1] < 30:
-            self.shell("input", "swipe", 1990, 1420, 1990, 285, 450)
-        self.click(topic)
+        self.open_topic(topic, self.grownups())
+
+    def open_topic(self, topic, page):
+        # Move in small steps so a row can't pass by between two looks.
+        for _ in range(8):
+            if topic in page and page[topic][1] > 200 and page[topic][3] - page[topic][1] >= 30:
+                self.tap(page[topic])
+                return
+            self.shell("input", "swipe", 1990, 1200, 1990, 700, 450)
+            page = self.view()
+        raise AssertionError(f"Could not reach {topic}")
 
 
-def finish_a_through_t(d, capture):
+def finish_a(d, capture):
     # Only two more strokes should be needed after the first diagonal.
     d.stroke(1670, 526, 1994, 1298)
     d.stroke(1478, 972, 1864, 972)
     d.click("Next", "Aa", "Next")
+    d.view("Listen for a word", "Which picture is it?")
+    d.click("sun")
+    d.view("You heard the word!")
+    d.click("Next")
     d.view("Make a pair", save=capture)
-    d.click("a", "Next")
-    d.view("Trace T")
-    d.stroke(1670, 526, 1670, 1298)
-    d.stroke(1346, 526, 1994, 526)
+    d.click("a")
 
 
 def writing_and_profiles(d):
@@ -153,7 +161,7 @@ def writing_and_profiles(d):
     d.click("Jo", "Reading")
     d.view("Trace A", "Start at the dot.")
     d.stroke(1670, 526, 1346, 1298)
-    finish_a_through_t(d, "case-Jo")
+    finish_a(d, "case-Jo")
     d.click("Next")
 
     def draw(rect, start, end):
@@ -217,10 +225,13 @@ def exercise(device, apk, upgrade_from):
     d.view("Trace A", save="before-trace")
     d.practice("Building words")
     if not upgrade_from:
-        d.view("Hear each sound", "at", save="spelling-model")
+        d.view("Hear each sound", "am", save="spelling-model")
+    # Version 1.0 had no example. The first word was "cat" up to 1.5.
+    if "Try it" in d.view():
         d.click("Try it")
-    d.click("Place c")
-    rack = ("Sound c", "Place a", "Place t")
+    first, *rest = "cat" if upgrade_from else "map"
+    d.click(f"Place {first}")
+    rack = (f"Hear {first}", *(f"Place {letter}" for letter in rest))
     old = d.view(*rack, save="before-word")
     d.practice("Counting & sets")
     d.click("Apple 2")
@@ -245,7 +256,7 @@ def exercise(device, apk, upgrade_from):
     d.view("Mute", "Back to lesson", save="buddy-story")
     d.click("Back to lesson")
     d.view("Trace A", "Continue at the dot.")
-    finish_a_through_t(d, "case")
+    finish_a(d, "case")
     d.click("Finish")
     d.view("Time for a break", save="break")
     d.click("All done", "Reading")
@@ -253,7 +264,7 @@ def exercise(device, apk, upgrade_from):
     new = d.view(*rack, save="after-word")
     if any(old[key] != new[key] for key in rack):
         raise AssertionError("Letter tiles changed positions after restart")
-    d.click("Place a", "Place t")
+    d.click(*rack[1:])
     d.view("You built a word!", save="built")
     d.practice("Counting & sets")
     d.view("Apple 1", "1", save="after-count")
@@ -262,18 +273,28 @@ def exercise(device, apk, upgrade_from):
     d.click("2")
     d.view("2 apples", "Next")
     d.practice("Blending words")
-    d.view("Join the sounds", "at", save="model")
-    d.click("Try it", "Sound c", "Sound a")
-    d.view("Sound t", save="blending")
-    d.click("Sound t", "cat")
+    d.view("Join the sounds", "am", save="model")
+    d.click("Try it", "Sound m", "Sound a")
+    d.view("Sound p", save="blending")
+    d.click("Sound p", "map")
     d.view("You read a word!")
     d.practice("Sounds in words")
     d.view("Missing sound", "Find the first sound.", save="missing")
-    d.click("c")
+    d.click("m")
     d.view("You found the sound!")
+    d.practice("Listening for words")
+    d.view("Listen for a word", "Which picture is it?", save="listening")
+    d.practice("Changing a letter")
+    d.view("Change a letter", "Choose the new letter.", "cap", "Hear m", save="changing")
+    d.click("c")
+    d.view("cap", "One letter made a new word!")
+    d.practice("Tricky words")
+    d.view("Learn “is”", "The orange part is tricky.", save="tricky")
+    d.click("Try it", "Place i", "Place s")
+    d.view("You spelled it!")
     d.practice("Little stories")
     d.shell("wm", "user-rotation", "lock", 1)
-    d.view("Who can nap?", "Read along", save="story")
+    d.view("Who can tap?", "Read along", save="story")
     d.click("Read along")
     reading = d.view("Stop", "Try later", save="reading")
     d.tap(reading["Stop"])
@@ -316,7 +337,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--serial", required=True)
     parser.add_argument("--apk", type=Path, required=True)
-    parser.add_argument("--upgrade-from", type=Path, help="Optional signed 1.0 preview")
+    parser.add_argument("--upgrade-from", type=Path, help="Optional signed preview, 1.0 to 1.5")
     parser.add_argument("--screenshots", type=Path)
     args = parser.parse_args()
     for path in (args.apk, args.upgrade_from):

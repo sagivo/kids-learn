@@ -25,9 +25,9 @@ class AdaptationTest {
         }
         val done = when {
             help == Support.LATER -> Coach.next(update(trail, tried), trail, false, deferred = true)
-            item.kind == Kind.BUILD -> {
+            item.spelled -> {
                 val ready = tried.updateTurn(false) { it.prepareAnswer() }
-                item.value.fold(ready) { p, letter -> Coach.placeLetter(p, false, letter) }
+                item.symbols.fold(ready) { p, letter -> Coach.placeLetter(p, false, letter) }
             }
             else -> Coach.finish(tried.updateTurn(false) { it.prepareAnswer() }, false)
         }
@@ -155,7 +155,7 @@ class AdaptationTest {
     @Test fun aChildWhoAlwaysNeedsHelpGetsAFewFamiliarSymbolsAndCanRecover() {
         for (trail in Trail.entries) {
             var kid = beginner
-            val symbols = if (trail == Trail.READING) setOf("A", "T", "C") else setOf("1", "2", "3")
+            val symbols = if (trail == Trail.READING) setOf("A", "M", "P", "sun", "map") else setOf("1", "2", "3")
             var previous: String? = null
             repeat(60) { index ->
                 val turn = Coach.begin(kid, trail).session!!.turn
@@ -167,7 +167,7 @@ class AdaptationTest {
             }
             assertTrue(kid.progress(trail).records.values.all { it.independent == 0 })
             repeat(35) { kid = kid.play(trail) }
-            assertTrue(kid.progress(trail).records.containsKey(if (trail == Trail.READING) "BLEND:cat" else "ADD:1:1"))
+            assertTrue(kid.progress(trail).records.containsKey(if (trail == Trail.READING) "BLEND:map" else "ADD:1:1"))
         }
     }
 
@@ -186,7 +186,7 @@ class AdaptationTest {
                 if (firstTransfer == 0 && (item.kind == Kind.STORY || item.kind == Kind.PROBLEM)) firstTransfer = i + 1
                 kid = kid.play(trail, if (item.kind == Kind.TRACE) Support.LATER else null)
             }
-            val goal = if (trail == Trail.READING) "STORY:nap" else "PROBLEM:pond"
+            val goal = if (trail == Trail.READING) "STORY:tap" else "PROBLEM:pond"
             assertTrue(goal, (kid.progress(trail).records[goal]?.independent ?: 0) > 0)
             println("$trail with all tracing deferred: first story on turn $firstTransfer")
         }
@@ -232,7 +232,7 @@ class AdaptationTest {
         val regular = Coach.begin(beginner, Trail.READING).updateTurn(false) { it.copy(trace = TracePosition(1, 0)) }
         val kid = beginner.copy(reading = regular)
         val rack = Coach.begin(kid, Trail.READING, Topic.SPELLING).updateTurn(true) { it.prepareAnswer() }
-        val spelling = Coach.placeLetter(rack, true, 'c')
+        val spelling = Coach.placeLetter(rack, true, "m")
         val first = Exercise(Kind.GAP, "bed:2")
         val single = Coach.begin(kid.copy(reading = spelling), Trail.READING, first.topic, first)
             .updateTurn(true) { it.copy(hints = 1) }

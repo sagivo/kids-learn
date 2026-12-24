@@ -188,7 +188,8 @@ class GroveModel(application: Application) : AndroidViewModel(application) {
     fun tryIt() = interact { it.copy(modeling = false) }
     fun miss() = interact { it.copy(misses = it.misses + 1) }
     fun soundLetter() = interact { it.copy(letterCount = it.letterCount + 1) }
-    fun placeLetter(letter: Char) = change { progress, focused -> Coach.placeLetter(progress, focused, letter) }
+    fun placeLetter(letter: String) = change { progress, focused -> Coach.placeLetter(progress, focused, letter) }
+    fun locate(index: Int) = interact { it.locate(index) }
     fun pick(index: Int) = interact { it.pick(index) }
     fun chooseOperation(choice: Kind) = interact { it.chooseOperation(choice) }
     fun checkPart() = interact { it.checkPart() }

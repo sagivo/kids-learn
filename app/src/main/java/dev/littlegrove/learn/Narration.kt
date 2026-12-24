@@ -3,6 +3,7 @@ package dev.littlegrove.learn
 private val readingPrompts = setOf(
     "home", "game_home", "blend", "join_sounds", "split_sounds", "next_tile",
     "initial", "ending", "inside", "hard", "soft", "gap_0", "gap_1", "gap_2", "match", "pair",
+    "hear", "this_says", "swap", "swap_find",
 )
 
 private fun readingFile(key: String) = buildString {

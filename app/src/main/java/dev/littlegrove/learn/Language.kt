@@ -84,12 +84,15 @@ enum class Language(val tag: String, val nativeName: String) {
         Trail.MATH -> text(trail.title, "חשבון", "Математика")
     }
     fun title(topic: Topic) = when (topic) {
+        Topic.LISTENING -> text(topic.title, "מקשיבים למילים", "Слушаем слова")
         Topic.LETTERS -> text(topic.title, "כתיבת אותיות", "Пишем буквы")
         Topic.CASES -> text(topic.title, "אותיות סופיות", "Большие и маленькие буквы")
         Topic.SOUNDS -> text(topic.title, "אותיות וצלילים", "Буквы и звуки")
         Topic.WORDS -> text(topic.title, "קריאת מילים", "Читаем слова")
         Topic.SEGMENTING -> text(topic.title, "אותיות במילים", "Буквы в словах")
         Topic.SPELLING -> text(topic.title, "בניית מילים", "Составляем слова")
+        Topic.CHANGING -> text(topic.title, "מחליפים אות", "Меняем букву")
+        Topic.TRICKY -> text(topic.title, "מילים מיוחדות", "Особые слова")
         Topic.STORIES -> text(topic.title, "סיפורים קצרים", "Короткие рассказы")
         Topic.NUMERALS -> text(topic.title, "כתיבת מספרים", "Пишем числа")
         Topic.COUNTING -> text(topic.title, "ספירה וקבוצות", "Счёт и группы")
@@ -129,6 +132,12 @@ enum class Language(val tag: String, val nativeName: String) {
         "The guide uses prerecorded synthetic speech. Try the sounds and stories together. Drawing checks are approximate; use Show me or Try later if needed.",
         "ההדרכה בעברית הוקלטה מראש בקול שנוצר בבינה מלאכותית. קראו יחד מימין לשמאל. בדיקת הכתיבה משוערת. אפשר לבחור ב״הדגמה״ או ב״אחר כך״.",
         "Подсказки на русском заранее озвучены с помощью ИИ. Слушайте звуки и рассказы вместе. Проверка письма приблизительная. Можно нажать «Покажи» или «Позже».",
+    )
+    val bookTitle get() = text("Share a real book", "קראו יחד ספר", "Почитайте вместе книгу")
+    val bookHelp get() = text(
+        "This app practices letters and words. Stories and conversation build the language your child will read. Pick any book. Ask an open question, such as “What’s happening here?” Repeat the answer and add a word or two. Then ask your child to say the longer sentence, or link it to something you’ve done together.",
+        "האפליקציה מתרגלת אותיות ומילים. סיפורים ושיחה מעשירים את השפה שהילד או הילדה יפגשו בקריאה. בחרו ספר ושאלו שאלה פתוחה, למשל: ״מה קורה כאן?״ חזרו על התשובה והוסיפו מילה או שתיים. בקשו לומר את המשפט הארוך יותר, או קשרו אותו למשהו שעשיתם יחד.",
+        "Приложение тренирует буквы и слова. Истории и разговоры развивают речь, которую ребёнок потом встретит в книгах. Возьмите любую книгу и задайте открытый вопрос: «Что здесь происходит?» Повторите ответ, добавив одно-два слова. Попросите сказать фразу целиком или вспомните похожий случай из жизни.",
     )
     val reduceMotion get() = text("Reduce motion", "הפחתת תנועה", "Меньше анимации")
     val next get() = text("Next", "הבא", "Дальше")

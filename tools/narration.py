@@ -9,6 +9,8 @@ from pathlib import Path
 import re
 import sys
 
+from phonics import RATE, level, opening, soften_ending, stretch, trim
+
 MAIN = Path(__file__).resolve().parents[1] / "app/src/main"
 lines = {
     "buddy": "Pick a buddy to learn with you!",
@@ -50,7 +52,18 @@ lines = {
     "blend": "Tap the letters from left to right. Say each sound.",
     "join_sounds": "Listen. I'll put two sounds together to read a word.",
     "split_sounds": "Listen to the word. I'll say each sound and show its letter.",
-    "word_at": "{ˈæt}.",
+    "hear": "Listen to the sounds. What word do they make?",
+    "this_says": "This says...",
+    "swap": "Change one letter to make...",
+    "swap_find": "Which letter needs to change?",
+    "letters_sound": "Which letters make this sound?",
+    "sh_pair": "S and H together can say...",
+    "ch_pair": "C and H together can say...",
+    "th_pair": "T and H together can say...",
+    "ck_pair": "C and K together can say...",
+    "end_sound": "Listen to the last sound in...",
+    "tricky": "This word has a tricky part. Let's learn it by heart.",
+    "spell": "Let's spell...",
     "listen_for": "Listen for...",
     "picture_a": "That picture shows a...",
     "together": "Put the sounds together. Which picture matches?",
@@ -113,6 +126,7 @@ lines = {
     "wrote": "You wrote it!",
     "rest_letters": "Time for a break. Can you write this letter in the air?",
     "rest_words": "Time for a break. Tell someone a story about this picture!",
+    "rest_spell": "Time for a break. Can you write this word in the air?",
     "rest_numbers": "Time for a break. Can you show this number with your fingers?",
     "rest_math": "Time for a break. Find two spoons. Add one more. How many now?",
 }
@@ -157,10 +171,22 @@ for key, first, second, question in re.findall(r'"(\w+)" to Story\("(.+?)", "(.+
     words.update(re.findall(r"\w+", f"{first} {second}".lower()))
 for word in words:
     lines[f"word_{word}"] = f"{word.capitalize()}."
-lines["word_a"] = "{ə}."
+# "a" is unstressed in a sentence. "am" and "an" need their full vowel alone.
+lines |= {"word_a": "{ə}.", "word_am": "{ˈæm}.", "word_an": "{ˈæn}."}
+
+# Hear these words stretched before reading or recognizing them: "mmmaaap".
+pictured = re.findall(r'^    "([a-z]+)" to listOf', book.split("val pictures")[1].split("@Serializable")[0], re.M)
+clips = lines | {f"slow_{word}": lines[f"word_{word}"] for word in [*pictured, "am"]}
+# The letter recordings don't include these. Cut them from the guide's words.
+digraphs = {"sh": ("sheep", .5, .088), "ch": ("chick", None, .06), "th": ("thumb", .5, .07)}
+
+# (ending, speed, voice style) for words that are clearer in another take.
+takes = {word: ("!", 1.1, 2) for word in "fish fix fox cheese kite got it he juice".split()}
+takes |= {word: ("", 1.1, 2) for word in "ball bump pit thumb you ant".split()}
+takes |= {"sat": ("!", 1.1, 24), "jet": ("!", 1.0, 24), "cup": ("!", .9, 6), "name_t": ("!", 1.1, 2)}
 
 
-def generate(folder, script=lines, output=MAIN / 'assets/voice'):
+def generate(folder, script=clips, output=MAIN / 'assets/voice'):
     import espeakng_loader
     import numpy as np
     import onnxruntime as ort
@@ -176,10 +202,8 @@ def generate(folder, script=lines, output=MAIN / 'assets/voice'):
     session = ort.InferenceSession(folder / "kokoro.onnx", options, providers=["CPUExecutionProvider"])
     vocab = json.loads((folder / "kokoro.json").read_text())["vocab"]
     speaker = np.fromfile(folder / "af_heart.bin", dtype=np.float32).reshape(-1, 1, 256)
-    for key, text in sorted(script.items()):
-        dest = output / f"{key}.ogg"
-        if dest.exists():
-            continue
+
+    def phonemes(text):
         if "{" in text:
             prefix, _, suffix = text.partition("{")
             ipa = (engine.phonemize([prefix], strip=True)[0] + " " if prefix else "") + suffix.replace("}", "")
@@ -190,18 +214,49 @@ def generate(folder, script=lines, output=MAIN / 'assets/voice'):
             "əʊ": "O", "ɚɹ": "ɚ", "r": "ɹ", "ː": "", "ɐ": "ə", "-": " ",
         }.items():
             ipa = ipa.replace(raw, rep)
+        return ipa
+
+    def speak(ipa, speed, style=None):
         ids = [vocab[i] for i in ipa]
-        audio = session.run(None, dict(
+        return session.run(None, dict(
             input_ids=np.array([[0, *ids, 0]], dtype=np.int64),
-            style=speaker[len(ids)],
-            speed=np.array([0.88 if len(ids) > 10 else 0.82], dtype=np.float32),
+            style=speaker[len(ids) if style is None else style],
+            speed=np.array([speed], dtype=np.float32),
         ))[0].ravel()
-        # Leave room for the release of quiet final consonants.
-        active = np.flatnonzero(abs(audio) > 0.003)
-        audio = audio[max(0, active[0] - 1100):active[-1] + 2850]
-        audio *= min(0.92 / np.max(np.abs(audio)), 0.091 / np.sqrt(np.mean(audio ** 2)))
-        soundfile.write(dest, audio, 24000, format="OGG", subtype="VORBIS")
-        print(key, ipa, round(len(audio) / 24000, 2))
+
+    def say(key, text):
+        ipa = phonemes(text)
+        if not key.startswith(("word_", "name_")):
+            return trim(speak(ipa, 0.88 if len(ipa) > 10 else 0.82))
+        # Slower speech puts a hum before a lone word: "a sun". The voice style
+        # for very short text keeps vowels and endings clear.
+        ending, speed, style = takes.get(key.removeprefix("word_"), (".", 1.0, 2))
+        ipa = ipa.rstrip(".")
+        audio = trim(speak(ipa + ending, speed, style))
+        most = {"p": .15, "b": .15, "t": .4, "d": .4, "k": .4, "ɡ": .4}.get(ipa[-1])
+        return trim(soften_ending(audio, most)) if most and key.startswith("word_") else audio
+
+    for key, text in sorted(script.items()):
+        dest = output / f"{key}.ogg"
+        if dest.exists():
+            continue
+        if key.startswith("slow_"):
+            word = key.removeprefix("slow_")
+            stop = word[0] in "bcdgkpt" and not word.startswith("th")
+            audio = trim(stretch(say(f"word_{word}", text), stop_first=stop))
+        else:
+            audio = say(key, text)
+        soundfile.write(dest, level(audio), RATE, format="OGG", subtype="VORBIS")
+        print(key, text, round(len(audio) / RATE, 2))
+
+    for part, (word, hold, loudness) in digraphs.items():
+        dest = MAIN / f"assets/phoneme/{part}.wav"
+        if script is clips and not dest.exists():
+            audio = opening(trim(speak(phonemes(lines[f"word_{word}"]), 1.0, 2)), hold)
+            active = audio[np.abs(audio) > .003]
+            audio *= min(.92 / np.max(np.abs(audio)), loudness / np.sqrt(np.mean(active ** 2)))
+            soundfile.write(dest, audio, RATE, subtype="PCM_16")
+            print(dest.name, round(len(audio) / RATE, 2))
 
 
 if __name__ == "__main__":

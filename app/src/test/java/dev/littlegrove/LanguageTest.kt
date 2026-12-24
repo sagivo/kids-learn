@@ -48,7 +48,7 @@ class LanguageTest {
                     Kind.ADD, Kind.SUBTRACT, Kind.PART -> assertEquals(lang.formula(item.label), lang.label(item))
                     else -> check(lang.label(item))
                 }
-                val turn = Turn(item, 1, 3, false, choiceVersion = 2).prepareAnswer()
+                val turn = Turn(item, 1, 3, false, choiceVersion = 3).prepareAnswer()
                 for (option in turn.options().filter { it != turn.answer }) {
                     val correction = requireNotNull(turn.correction(option, lang))
                     check(correction.instruction)
@@ -87,8 +87,11 @@ class LanguageTest {
                     Kind.GAP -> listOf("gap_${item.gapPosition}", wordClip(item.word))
                     Kind.BUILD, Kind.BLEND -> {
                         val example = Turn(item, 1, 0, false, modeling = true).wordExample!!
-                        example.clips + item.word.map(item::letterClip) + item.blendClips
+                        example.clips + item.symbols.map(item::letterClip) + item.blendClips
                     }
+                    Kind.HEAR -> listOf("hear", wordClip(item.word)) + item.listenClips
+                    Kind.SWAP -> listOf("this_says", "swap", "swap_find", "gap_${item.gapPosition}", wordClip(item.word), wordClip(item.from)) +
+                        (item.symbols + item.fromLetters.map { it.filter(Char::isLetter) }).map(item::letterClip)
                     else -> error(item.id)
                 }
                 checkClips(lang, clips)
@@ -110,7 +113,7 @@ class LanguageTest {
             val next = Coach.next(child.update(trail, Coach.finish(start, false)), trail, false, lang = lang)
             child = child.update(trail, next)
             val spell = Coach.begin(child, trail, Topic.SPELLING, lang = lang).updateTurn(true) { it.copy(modeling = false) }
-            child = child.update(trail, Coach.placeLetter(spell, true, spell.practice!!.turn.item.value.first()))
+            child = child.update(trail, Coach.placeLetter(spell, true, spell.practice!!.turn.item.symbols.first()))
         }
         val saved = Json.decodeFromString<Child>(Json.encodeToString(child))
         assertEquals(english, Coach.begin(saved, trail))
@@ -149,8 +152,8 @@ class LanguageTest {
                 if (item.kind == Kind.BLEND) assertEquals(item.printedWord, item.blendParts.joinToString(""))
                 val ready = p.updateTurn(false) { it.prepareAnswer() }
                 val solved = if (item.kind == Kind.BUILD) {
-                    assertTrue(turn.tiles().containsAll(item.word.toList()))
-                    item.word.fold(ready) { state, c -> Coach.placeLetter(state, false, c) }
+                    assertTrue(turn.tiles().containsAll(item.symbols))
+                    item.symbols.fold(ready) { state, c -> Coach.placeLetter(state, false, c) }
                 } else {
                     if (item.kind != Kind.TRACE && item.kind != Kind.COPY) {
                         assertEquals(1, turn.options().count { it == turn.answer })

@@ -6,9 +6,11 @@ internal data class WordExample(
     val first: List<String>,
     val second: List<String>,
 ) {
+    // Stretch the word after its sounds, then say it at a natural speed.
+    val finish = if (first.size > 1 && second.single() == "am") listOf("word_am") else emptyList()
     val clips = (first + second).map {
         when {
-            it.length > 1 -> wordClip(it)
+            it.length > 1 -> if (finish.isEmpty()) wordClip(it) else "slow_$it"
             it.single() in 'a'..'z' -> "@$it"
             else -> "name_$it"
         }
@@ -18,9 +20,10 @@ internal data class WordExample(
 internal val Turn.wordExample: WordExample?
     get() {
         if (!modeling || item.kind !in listOf(Kind.BLEND, Kind.BUILD)) return null
-        val word = item.language.text("at", "אב", "от")
+        // English opens with two sounds that can be held: "aaammm".
+        val word = item.language.text("am", "אב", "от")
         val parts = word.map { "$it" }
-        val whole = listOf(item.language.text("at", "אָב", "от"))
+        val whole = listOf(item.language.text("am", "אָב", "от"))
         return if (item.kind == Kind.BLEND) WordExample("join_sounds", parts, whole)
         else WordExample("split_sounds", whole, parts)
     }
@@ -43,6 +46,16 @@ internal val Exercise.exampleInstruction get() = when (value) {
     else -> language.findLetter(examplePosition)
 }
 
+/** Name a letter or a pair, then give its sound. */
+internal fun String.soundIntroduction(): List<String> {
+    val part = lowercase()
+    return when {
+        this == "Q" -> listOf("qu_pair")
+        this in digraphs -> listOf("${part}_pair")
+        else -> listOf("name_$part", "says")
+    } + soundClip(part)
+}
+
 internal data class Correction(val instruction: String, val audio: List<String>)
 
 /** Draw attention to the chosen sound, the clue in the text, or a way to
@@ -56,21 +69,25 @@ internal fun Turn.correction(option: String, lang: Language = item.language): Co
             if (lang == Language.HE) "חפשו את הצורה הסופית של ${item.pairStart}." else "Найди маленькую ${item.value.lowercase()}.",
             listOf("name_$lower", "match", "name_${item.pairStart.lowercase()}"),
         )
-        Kind.GAP -> return Correction(lang.findLetter(item.gapPosition),
+        Kind.GAP, Kind.SWAP -> return Correction(lang.findLetter(item.gapPosition),
             listOf("name_$lower", "gap_${item.gapPosition}", wordClip(item.word)))
+        Kind.HEAR -> return Correction(lang.text("", "הקשיבו שוב להתחלה.", "Послушай начало ещё раз."),
+            listOf(wordClip(option), "hear") + item.listenClips)
         else -> Unit
     }
     return when (item.kind) {
-        Kind.SOUND, Kind.GAP -> {
-            val sound = if (option == "Q") listOf("qu_pair", "@q") else listOf("name_$lower", "says", "@$lower")
-            if (item.kind == Kind.GAP) Correction(
-                lang.text("Check the ${item.position} sound.", "בדקו את הצליל ${lang.soundPosition(item.gap)}.", "Проверь ${lang.soundPosition(item.gap)} звук."),
-                sound + "gap_${item.gap}" + "word_${item.word}",
+        Kind.HEAR -> Correction("Listen to every sound.", listOf("word_$option", "listen") + item.listenClips + item.smoothClips)
+        Kind.SOUND, Kind.GAP, Kind.SWAP -> {
+            val sound = option.soundIntroduction()
+            if (item.kind != Kind.SOUND) Correction(
+                lang.text("Check the ${item.position} sound.", "בדקו את הצליל ${lang.soundPosition(item.gapPosition)}.", "Проверь ${lang.soundPosition(item.gapPosition)} звук."),
+                sound + "gap_${item.gapPosition}" + "word_${item.word}",
             ) else when (item.value) {
                 // Contrast the sound they picked with the sound being sought.
                 // Keep the written clue about the picture that is still on screen.
                 "X" -> Correction(lang.text("Check the end of fox.", "בדקו את סוף המילה fox.", "Послушай конец слова fox."), sound + listOf("last_sound", "word_fox", "@x"))
                 "Q" -> Correction(lang.text("What goes with u in queen?", "מה בא לפני u במילה queen?", "Какая буква перед u в слове queen?"), sound + listOf("qu", "@q", "word_queen"))
+                "CK" -> Correction("How does duck end?", sound + listOf("listen_for", soundClip("ck"), "end_sound", "word_duck"))
                 else -> Correction(
                     lang.text("How does ${item.example} start?", "איך מתחילה המילה ${item.example}?", "С чего начинается ${item.example}?"),
                     sound + listOf("listen_for", "@${answer.lowercase()}", "word_${item.example}"),
@@ -99,6 +116,6 @@ internal fun Turn.correction(option: String, lang: Language = item.language): Co
         Kind.BRIDGE_SUBTRACT -> Correction(lang.text("Count only dots without a cross.", "ספרו רק נקודות בלי איקס.", "Считай только незачёркнутые точки."), listOf("check_left"))
         Kind.GROUPS -> Correction(lang.text("Add ${item.b} for each group.", "הוסיפו ${item.b} לכל קבוצה.", "Прибавляй по ${item.b} за каждую группу."), listOf("count_objects", "total"))
         Kind.SHARE -> Correction(lang.text("Count just one group.", "ספרו קבוצה אחת בלבד.", "Сосчитай точки в одной группе."), listOf("count_objects"))
-        Kind.TRACE, Kind.COPY, Kind.BUILD, Kind.MAKE -> null
+        Kind.TRACE, Kind.COPY, Kind.BUILD, Kind.HEART, Kind.MAKE -> null
     }
 }

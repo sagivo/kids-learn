@@ -8,6 +8,15 @@ internal data class ReaderWord(val print: String, val picture: String, val gap: 
     val spelling = print.filter(Char::isLetter)
     // Keep niqqud on the letter it belongs to, including during highlighting.
     val letters = Regex("\\p{L}\\p{M}*").findAll(print).map { it.value }.toList()
+
+    // How the word starts when spoken. Several letters and vowel signs share
+    // a sound, so differently spelled words can have the same opening.
+    internal val opening = letters.take(2).joinToString("").let { text ->
+        val hebrewVowel = text.find { it in "\u05B2\u05B7\u05B8" }?.let { 'a' } ?: text.find { it in "\u05B1\u05B5\u05B6" }?.let { 'e' }
+        val first = mapOf('\u05E2' to '\u05D0', '\u05E7' to '\u05DB', '\u05D8' to '\u05EA')[text.first()] ?: text.first()
+        val hard = mapOf('\u044F' to '\u0430', '\u0451' to '\u043E', '\u044E' to '\u0443', '\u0438' to '\u044B', '\u0435' to '\u044D')
+        first to (hebrewVowel ?: hard[text.last()] ?: text.last())
+    }
 }
 
 internal class Primer(
@@ -16,18 +25,25 @@ internal class Primer(
     val examples: Map<Char, String>,
     vocabulary: List<ReaderWord>,
     val stories: Map<String, Story>,
+    // Words to hear before reading, and pairs that differ by one letter.
+    listening: String,
+    changes: List<Pair<String, String>>,
 ) {
     val words = vocabulary.associateBy { it.spelling }
     val practice = vocabulary.filter { it.gap != null }
-    fun alternatives(item: Exercise, answer: String, random: Random): List<String>? {
+    fun alternatives(item: Exercise, answer: String, random: Random, sameStart: Boolean): List<String>? {
         if (item.kind == Kind.BLEND) return practice.map { it.spelling }.filterNot { it == answer }.shuffled(random)
-        if (item.kind !in listOf(Kind.SOUND, Kind.MATCH, Kind.GAP)) return null
+            .sortedByDescending { sameStart && it.first() == answer.first() }
+        if (item.kind == Kind.HEAR) return practice.filterNot { it.opening == words.getValue(answer).opening }
+            .map { it.spelling }.shuffled(random)
+        if (item.kind !in listOf(Kind.SOUND, Kind.MATCH, Kind.GAP, Kind.SWAP)) return null
+        val inWord = item.kind == Kind.GAP || item.kind == Kind.SWAP
         val taught = lessons.takeWhile { it != item }.filter { it.kind == Kind.SOUND }.map { it.value }
         val pool = when {
             language == Language.HE && answer.single() in finals -> finals.keys.toList()
             language == Language.HE -> order.filterNot { it in finals }.toList()
-            item.kind == Kind.GAP && answer.single() in "АЕЁИОУЫЭЮЯ" -> "АЕЁИОУЫЭЮЯ".toList()
-            item.kind == Kind.GAP -> "БВГДЖЗКЛМНПРСТФХЦЧШЩ".toList()
+            inWord && answer.single() in "АЕЁИОУЫЭЮЯ" -> "АЕЁИОУЫЭЮЯ".toList()
+            inWord -> "БВГДЖЗКЛМНПРСТФХЦЧШЩ".toList()
             else -> order.toList()
         }
         // A spoken word alone may not distinguish these spellings, especially
@@ -35,7 +51,7 @@ internal class Primer(
         val confusable = when {
             item.kind == Kind.MATCH -> emptyList()
             language == Language.HE -> listOf("אעה", "בו", "כק", "כח", "טת", "סש")
-            item.kind == Kind.GAP && item.gap == item.word.lastIndex ->
+            inWord && item.gap == item.word.lastIndex ->
                 listOf("БП", "ВФ", "ГК", "ДТ", "ЖШ", "ЗС", "АО")
             else -> emptyList()
         }
@@ -47,10 +63,13 @@ internal class Primer(
         val known = mutableSetOf<Char>()
         val read = mutableSetOf<String>()
         val passages = stories.toMutableMap()
+        val pairs = changes.toMutableList()
+        val spoken = listening.split(" ").iterator()
         for (letter in order) {
             known.add(letter)
             add(Kind.TRACE, "$letter")
             add(Kind.SOUND, "$letter")
+            if (spoken.hasNext()) add(Kind.HEAR, spoken.next())
             if (language == Language.RU || letter in finals) add(Kind.MATCH, "$letter")
             add(Kind.COPY, "$letter")
             for (word in practice) {
@@ -60,6 +79,11 @@ internal class Primer(
                 add(Kind.BLEND, text)
                 add(Kind.GAP, "$text:${word.gap}")
                 add(Kind.BUILD, text)
+            }
+            pairs.removeAll { (from, to) ->
+                val ready = from in read && to in read
+                if (ready) add(Kind.SWAP, "$to:$from")
+                ready
             }
             passages.entries.removeAll { (key, story) ->
                 val ready = story.answer in read && story.other in read &&
@@ -123,6 +147,8 @@ private val hebrew by lazy { Primer(
         "wave" to Story("דָּג שָׂחָה.", "דֶּגֶל עָף בָּרוּחַ.", "מה עף ברוח?", "דגל", "דג"),
         "night" to Story("יָרֵחַ עָלָה.", "כֶּלֶב נָבַח.", "מי נבח?", "כלב", "ירח"),
     ),
+    "דג גמל לב ים מלך צב נר הר פרח רגל",
+    listOf("עץ" to "עט", "עט" to "עז", "עז" to "עץ"),
 ) }
 
 private val russian by lazy { Primer(
@@ -177,4 +203,6 @@ private val russian by lazy { Primer(
         "play" to Story("У Кати шар.", "У Вовы мяч.", "Что у Вовы?", "мяч", "шар"),
         "sleep" to Story("Луна взошла.", "Лиса уснула.", "Кто уснул?", "лиса", "луна"),
     ),
+    "мак нос сок луна рыба жук шар дом кит рак",
+    listOf("мак" to "рак", "кот" to "кит", "кот" to "рот", "лук" to "жук"),
 ) }

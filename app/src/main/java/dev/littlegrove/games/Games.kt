@@ -46,8 +46,13 @@ enum class Game(val activity: String) {
                     5 -> "SSNNS"
                     else -> listOf("SNSNNS", "NSSNSN", "SNSSNS").random(random)
                 }
+                // Even when the rule repeats, a new sample makes a successful
+                // choice visible without a sound effect or reward animation.
+                var previous: Figure? = null
                 RuleMatch(rules.map { rule ->
-                    val (shape, other, third) = Figure.entries.shuffled(random)
+                    val shape = Figure.entries.filterNot { it == previous }.random(random)
+                    previous = shape
+                    val (other, third) = (Figure.entries - shape).shuffled(random)
                     val (count, different, extra) = (1..3).shuffled(random)
                     val choices = buildList {
                         add(Symbols(shape, if (age == 3) 1 else different))

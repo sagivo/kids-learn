@@ -83,6 +83,7 @@ class GamesTest {
         for (age in 3..6) repeat(50) {
             var board = Game.RULES.round(age) as RuleMatch
             assertEquals(age, board.turns.size)
+            assertTrue(board.turns.zipWithNext().all { (a, b) -> a.sample != b.sample })
             val changes = board.turns.zipWithNext().count { (a, b) -> a.byShape != b.byShape }
             assertEquals(listOf(0, 1, 2, 4)[age - 3], changes)
             for (match in board.turns) {

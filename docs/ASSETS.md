@@ -17,9 +17,21 @@ The stories and prompts are original. The guide uses prerecorded synthetic speec
 - **Hebrew and Russian:** [guide.py](../tools/guide.py) uses [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2) (Apache-2.0) to design an original teacher voice for each language. Audio is generated at 48 kHz and mastered to 24 kHz mono Ogg Vorbis. [Narration.kt](../app/src/main/java/dev/littlegrove/learn/Narration.kt) selects the local guide and reading recordings. [primer.py](../tools/primer.py) extracts words, stories and comprehension questions from [Primers.kt](../app/src/main/java/dev/littlegrove/learn/Primers.kt) and supplies the letter names and prompts. Each reading passage has a complete recording and separate word clips for highlighting and replay. No device speech engine, model download or voice pack is required.
 - **Playback:** [Voice.kt](../app/src/main/java/dev/littlegrove/Voice.kt) plays uncompressed APK entries through Android `MediaPlayer`. It queues sounds in order and stops on mute, page changes and app pause. The highlighted letter, story word or number follows the playback callback for that clip. The article *a*, the isolated sound of *a* in *apple* and the letter name A each have a separate recording. The app never asks for the child's voice.
 
+## Animated story tutorials
+
+[BuddyStory.kt](../app/src/main/java/dev/littlegrove/learn/BuddyStory.kt) contains the scripts, captions and rules for offering a story. The [eight original shorts](../app/src/main/assets/movies/) reuse the buddy and meadow artwork, vocabulary pictures and fonts described above. Each 10.8-second MP4 has three equal scenes, H.264 baseline video at 768 × 432 and mono AAC speech in one of the three guide voices. The word tiles use the selected alphabet and reading direction. [StoryPlayer.kt](../app/src/main/java/dev/littlegrove/ui/StoryPlayer.kt) follows the playback position for captions and uses WebP stills for reduced motion or a decoder failure.
+
+To rebuild, use the English and Hebrew/Russian environments described below for the first and second commands respectively. Use a fresh scratch directory, or remove any changed speech takes from it first. The third command needs Pillow and FFmpeg with libx264, not a speech model. Check each take against the caption and listen for clarity before shipping.
+
+```sh
+python3 tools/movie_voice.py /path/to/scratch --kokoro /path/to/kokoro-files
+python3 tools/movie_voice.py /path/to/scratch --vox /path/to/VoxCPM2-bf16 --references /path/to/voice-work
+python3 tools/movies.py /path/to/scratch
+```
+
 ## Verify the bundled assets
 
-From the project root, after building the preview, set `ANDROID_HOME` to the SDK with Build Tools 35.0.0 or put `aapt2` on your `PATH`. The checker reads Android's compiled resource table to look up images and fonts, including the shortened filenames in the preview.
+Install `ffmpeg` and `ffprobe` on your `PATH` to decode the movies and check both tracks, timing and speech in every scene. From the project root, after building the preview, set `ANDROID_HOME` to the SDK with Build Tools 35.0.0 or put `aapt2` on your `PATH`. The checker reads Android's compiled resource table to look up images and fonts, including the shortened filenames in the preview.
 
 ```sh
 python -m pip install numpy pillow soundfile

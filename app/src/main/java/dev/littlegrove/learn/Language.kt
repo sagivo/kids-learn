@@ -115,6 +115,16 @@ enum class Language(val tag: String, val nativeName: String) {
         "המספרים מציינים כמה פעילויות הושלמו לפחות פעם אחת בניסיון הראשון וללא רמז. לחצו על נושא כדי לתרגל יחד. המיקום בכל שיעור נשמר.",
         "Здесь указано, сколько заданий удалось выполнить хотя бы раз с первой попытки без подсказки. Выберите тему, чтобы позаниматься вместе. Место в каждом уроке сохраняется.",
     )
+    val researchLink get() = text(
+        "Research behind the lessons · Opens in your browser",
+        "המחקר שמאחורי השיעורים · נפתח בדפדפן באנגלית",
+        "Исследования в основе уроков · Откроется в браузере на английском языке",
+    )
+    val browserUnavailable get() = text(
+        "Couldn’t open the browser. Visit:",
+        "לא ניתן לפתוח את הדפדפן. הכתובת היא:",
+        "Не удалось открыть браузер. Адрес страницы:",
+    )
     val guideHelp get() = text(
         "The guide uses prerecorded synthetic speech. Try the sounds and stories together. Drawing checks are approximate; use Show me or Try later if needed.",
         "ההדרכה בעברית הוקלטה מראש בקול שנוצר בבינה מלאכותית. קראו יחד מימין לשמאל. בדיקת הכתיבה משוערת. אפשר לבחור ב״הדגמה״ או ב״אחר כך״.",

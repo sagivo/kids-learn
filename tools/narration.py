@@ -160,7 +160,7 @@ for word in words:
 lines["word_a"] = "{ə}."
 
 
-def generate(folder):
+def generate(folder, script=lines, output=MAIN / 'assets/voice'):
     import espeakng_loader
     import numpy as np
     import onnxruntime as ort
@@ -176,8 +176,8 @@ def generate(folder):
     session = ort.InferenceSession(folder / "kokoro.onnx", options, providers=["CPUExecutionProvider"])
     vocab = json.loads((folder / "kokoro.json").read_text())["vocab"]
     speaker = np.fromfile(folder / "af_heart.bin", dtype=np.float32).reshape(-1, 1, 256)
-    for key, text in sorted(lines.items()):
-        dest = MAIN / f"assets/voice/{key}.ogg"
+    for key, text in sorted(script.items()):
+        dest = output / f"{key}.ogg"
         if dest.exists():
             continue
         if "{" in text:

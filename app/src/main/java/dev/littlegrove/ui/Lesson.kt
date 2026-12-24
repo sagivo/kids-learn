@@ -6,6 +6,7 @@ import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -27,72 +28,87 @@ fun Lesson(model: GroveModel, page: Page.Lesson) {
     val kid = model.current ?: return
     val session = kid.progress(page.trail, page.lang).active(page.focused) ?: return
     val voice = LocalVoice.current
-    val s = LocalStage.current
     val lang = strings
     key(kid.id, session.turn.seed, session.turn.item, lang) {
         val play = remember { Play(model, voice, page, session.turn, kid.age, lang) }
-        LaunchedEffect(Unit) { play.replay() }
-        Box(Modifier.fillMaxSize().background(Color(0x32FFFAE6))) {
-            val navigation: @Composable RowScope.() -> Unit = {
-                CircleAction(Mark.HOME, lang.text("Save and go home", "שמירה וחזרה הביתה", "Сохранить и вернуться домой")) { model.back() }
-                Spacer(Modifier.weight(1f))
-                StepBar(session, page.trail)
-                Spacer(Modifier.weight(1f))
-                SoundButton(model, play::replay)
+        val story = session.turn.offeredStory
+        var watching by rememberSaveable { mutableStateOf(false) }
+        if (watching && story != null) {
+            StoryPlayer(model, story) { watching = false }
+        } else {
+            LessonBoard(model, play, session, kid.buddy) {
+                voice.stop()
+                watching = true
             }
-            if (!s.sideNavigation) TopRow(content = navigation)
-            val margin = if (s.wide && !s.small) s.unit(60) else s.margin
-            val body = Modifier.fillMaxSize().padding(
-                start = margin,
-                end = margin,
-                top = if (s.sideNavigation) s.top else s.touch + s.top + s.unit(22),
-                bottom = s.unit(when { s.short -> 29; s.wide -> 50; else -> 38 }),
-            )
-            if (s.wide) {
-                val guideWidth = when {
-                    s.sideNavigation -> (s.w * .32f).coerceIn(192.dp, s.unit(520))
-                    s.small -> minOf(s.w * .31f, s.unit(500))
-                    else -> s.unit(322)
-                }
-                Row(
-                    body, verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(s.unit(if (s.short) 30 else 45), Alignment.CenterHorizontally),
-                ) {
-                    Column(
-                        Modifier.width(guideWidth).fillMaxHeight(),
-                        verticalArrangement = Arrangement.Center,
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
-                        if (s.sideNavigation) {
-                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, content = navigation)
-                            Spacer(Modifier.height(s.unit(22)))
-                        }
-                        SpeechBubble(play)
-                        GuideOnStump(kid.buddy, play, Modifier.weight(1f, false))
-                        Controls(play, session.last)
-                    }
-                    val board = Modifier.weight(1f, false).fillMaxHeight()
-                    Board(play, if (s.sideNavigation) board else board.widthIn(max = s.unit(if (s.short) 865 else 770)))
-                }
-            } else {
+        }
+    }
+}
+
+@Composable
+private fun LessonBoard(model: GroveModel, play: Play, session: Session, buddy: Buddy, watch: () -> Unit) {
+    val s = LocalStage.current
+    val lang = play.lang
+    LaunchedEffect(Unit) { play.replay() }
+    Box(Modifier.fillMaxSize().background(Color(0x32FFFAE6))) {
+        val navigation: @Composable RowScope.() -> Unit = {
+            CircleAction(Mark.HOME, lang.text("Save and go home", "שמירה וחזרה הביתה", "Сохранить и вернуться домой")) { model.back() }
+            Spacer(Modifier.weight(1f))
+            StepBar(session, play.page.trail)
+            Spacer(Modifier.weight(1f))
+            SoundButton(model, play::replay)
+        }
+        if (!s.sideNavigation) TopRow(content = navigation)
+        val margin = if (s.wide && !s.small) s.unit(60) else s.margin
+        val body = Modifier.fillMaxSize().padding(
+            start = margin,
+            end = margin,
+            top = if (s.sideNavigation) s.top else s.touch + s.top + s.unit(22),
+            bottom = s.unit(when { s.short -> 29; s.wide -> 50; else -> 38 }),
+        )
+        if (s.wide) {
+            val guideWidth = when {
+                s.sideNavigation -> (s.w * .32f).coerceIn(192.dp, s.unit(520))
+                s.small -> minOf(s.w * .31f, s.unit(500))
+                else -> s.unit(322)
+            }
+            Row(
+                body, verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(s.unit(if (s.short) 30 else 45), Alignment.CenterHorizontally),
+            ) {
                 Column(
-                    body,
+                    Modifier.width(guideWidth).fillMaxHeight(),
+                    verticalArrangement = Arrangement.Center,
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(s.unit(22)),
                 ) {
-                    Row(
-                        Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(s.unit(18)),
-                    ) {
-                        BuddyImage(
-                            kid.buddy, Modifier.size(minOf(s.w * .24f, s.h * .142f)).hear(lang.hearDirections, play::replay),
-                            happy = play.solved, talking = voice.speaking,
-                        )
-                        SpeechBubble(play)
+                    if (s.sideNavigation) {
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, content = navigation)
+                        Spacer(Modifier.height(s.unit(22)))
                     }
-                    Board(play, Modifier.weight(1f).fillMaxWidth())
-                    Controls(play, session.last)
+                    SpeechBubble(play)
+                    GuideOnStump(buddy, play, Modifier.weight(1f, false))
+                    Controls(play, session.last, watch)
                 }
+                val board = Modifier.weight(1f, false).fillMaxHeight()
+                Board(play, if (s.sideNavigation) board else board.widthIn(max = s.unit(if (s.short) 865 else 770)))
+            }
+        } else {
+            Column(
+                body,
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(s.unit(22)),
+            ) {
+                Row(
+                    Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(s.unit(18)),
+                ) {
+                    BuddyImage(
+                        buddy, Modifier.size(minOf(s.w * .24f, s.h * .142f)).hear(lang.hearDirections, play::replay),
+                        happy = play.solved, talking = play.voice.speaking,
+                    )
+                    SpeechBubble(play)
+                }
+                Board(play, Modifier.weight(1f).fillMaxWidth())
+                Controls(play, session.last, watch)
             }
         }
     }
@@ -194,23 +210,24 @@ private fun GuideOnStump(buddy: Buddy, play: Play, modifier: Modifier) {
 }
 
 @Composable
-private fun Controls(play: Play, last: Boolean) {
+private fun Controls(play: Play, last: Boolean, watch: () -> Unit) {
     val s = LocalStage.current
     val later = play.offerLater
-    if (play.turn.modeling) {
-        Action(strings.text("Try it", "ננסה", "Попробовать"), icon = Mark.ARROW, primary = true, iconEnd = true, onClick = play::tryIt)
-    } else if (play.solved) {
-        Pop {
-            Action(
-                if (last) strings.text("Finish", "סיום", "Закончить") else strings.next, Modifier.widthIn(min = s.unit(195)),
-                icon = if (last) Mark.CHECK else Mark.ARROW, primary = true, iconEnd = true, onClick = play::next,
-            )
-        }
-    } else {
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(s.unit(12), Alignment.CenterHorizontally),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(s.unit(12), Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (play.turn.offeredStory != null) StoryButton(compact = s.wide && (later || s.small), watch = watch)
+        if (play.turn.modeling) {
+            Action(strings.text("Try it", "ננסה", "Попробовать"), Modifier.weight(1f, false), icon = Mark.ARROW, primary = true, iconEnd = true, onClick = play::tryIt)
+        } else if (play.solved) {
+            Pop(Modifier.weight(1f, false)) {
+                Action(
+                    if (last) strings.text("Finish", "סיום", "Закончить") else strings.next, Modifier.widthIn(min = s.unit(195)),
+                    icon = if (last) Mark.CHECK else Mark.ARROW, primary = true, iconEnd = true, onClick = play::next,
+                )
+            }
+        } else {
             val show = strings.text("Show me", "הדגמה", "Покажи")
             if (later) Action(strings.text("Try later", "אחר כך", "Позже"), Modifier.weight(1f, false), icon = Mark.CLOCK, onClick = play::later)
             if (later && s.wide) CircleAction(Mark.LIGHT, show, onClick = play::help)

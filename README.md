@@ -46,6 +46,12 @@ Give the child time to try. Tap the animal or speech bubble to hear the directio
 
 For a quick look at a later skill, open **Grown-ups** on the home screen, answer the addition question and scroll down. Choose **Blending words** to try reading a word, or **Math stories** to work out what happens when Maple brings Pip another ball. The home screen still returns to the child's regular lesson.
 
+### Watch a story together
+
+Tap the **yellow play button** beside the lesson controls for an optional 11-second Pip and Maple story. Try it while tracing the first letter: follow the yellow dot to draw a path between the friends. Other stories show how to put letters in order, recall a detail, count, compare, add, take away and share equally.
+
+The button appears on relevant activities. During independent reviews or when a story would give away the answer, it waits until a hint, a mistake or a solution. Pause, mute, replay or tap **Back to lesson** at any time. Watching doesn’t change the child’s work or score. The stories play offline with narration and captions in the selected language. **Reduce motion** replaces the animation with three still pictures.
+
 ## What children practice
 
 **Reading.** Every language has 16 [short stories](docs/screenshots/story.png). Tap a word to hear it or follow the highlight with **Read along**. Each story ends with a question about meaning.

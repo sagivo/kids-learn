@@ -3,6 +3,7 @@
 import argparse
 import csv
 import io
+import json
 import os
 from pathlib import Path
 import re
@@ -15,6 +16,7 @@ import numpy as np
 from PIL import Image, ImageFont
 import soundfile
 
+from movie_voice import LANGUAGES, SECONDS, STORIES
 from narration import MAIN, lines
 from primer import reading_lines
 
@@ -44,11 +46,45 @@ def resource_files(apk):
     return entries
 
 
+def check_movies(apk):
+    folder = MAIN / 'assets/movies'
+    movies = {f'{name.lower()}-{lang}.mp4' for name in STORIES for lang in LANGUAGES}
+    require(movies and movies == {p.name for p in folder.glob('*.mp4')}, 'Movie inventory mismatch')
+    for file in folder.iterdir():
+        if file.suffix not in {'.mp4', '.webp'}:
+            continue
+        if apk:
+            path = file.relative_to(MAIN).as_posix()
+            require(apk.read(path) == file.read_bytes(), f'APK movie asset differs: {path}')
+            if file.suffix == '.mp4':
+                require(apk.getinfo(path).compress_type == ZIP_STORED, f'Cannot open movie: {path}')
+        if file.suffix == '.webp':
+            with Image.open(file) as still:
+                still.load()
+                require(still.size == (480, 270), f'Invalid story illustration: {file}')
+            continue
+        info = subprocess.check_output(['ffprobe', '-v', 'error', '-show_streams', '-of', 'json', file])
+        video, audio = json.loads(info)['streams']
+        require(video['codec_name'] == 'h264' and audio['codec_name'] == 'aac', f'Wrong codecs: {file}')
+        for track in (video, audio):
+            require(abs(float(track['duration']) - SECONDS * 3) < .05, f'Wrong duration: {file}')
+        # Decode both streams and check for speech in each scene, not just the opening.
+        data = subprocess.check_output(['ffmpeg', '-v', 'error', '-xerror', '-i', file, '-map', '0:v',
+                                        '-f', 'null', '-', '-map', '0:a', '-ar', '24000', '-ac', '1', '-f', 'f32le', '-'])
+        samples = np.frombuffer(data, dtype='<f4')
+        span = round(SECONDS * 24000)
+        for i in range(3):
+            require(np.max(np.abs(samples[i*span:(i+1)*span])) > .01, f'Silent scene {i}: {file}')
+    print(f'movies: {len(movies)} narrated shorts and their reduced-motion illustrations')
+
+
 def check(apk=None):
     if apk:
         require(apk.testzip() is None, "An APK entry failed its CRC check")
         require(len(apk.namelist()) == len(set(apk.namelist())), "Duplicate APK entries")
         resources = resource_files(apk)
+
+    check_movies(apk)
 
     def packaged(key):
         matches = resources.get(key, [])

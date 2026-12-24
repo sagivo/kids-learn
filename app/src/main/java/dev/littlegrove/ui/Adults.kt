@@ -14,6 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -122,6 +123,7 @@ fun ParentView(model: GroveModel) {
                 strings.progressHelp,
                 16.sp, color = Muted, align = TextAlign.Start, lines = Int.MAX_VALUE,
             )
+            ResearchLink()
         }
         if (s.wide && s.w >= (if (largePrint) 1000.dp else 720.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(s.unit(22))) {
@@ -134,6 +136,35 @@ fun ParentView(model: GroveModel) {
             color = Muted, align = TextAlign.Start, lines = Int.MAX_VALUE,
         )
     }
+}
+
+private const val RESEARCH_URL = "https://pipandmaple.com/research"
+
+@Composable
+private fun ResearchLink() {
+    val browser = LocalUriHandler.current
+    var unavailable by remember { mutableStateOf(false) }
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 48.dp).tap {
+            try {
+                browser.openUri(RESEARCH_URL)
+                unavailable = false
+            } catch (_: IllegalArgumentException) {
+                unavailable = true // No app can open web links.
+            } catch (_: SecurityException) {
+                unavailable = true // Browsing may be restricted on a child's device.
+            }
+        },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Icon(Mark.GLOBE, 22.dp, DarkTeal)
+        Words(strings.researchLink, 16.sp, color = DarkTeal, align = TextAlign.Start, lines = Int.MAX_VALUE)
+    }
+    if (unavailable) Words(
+        "${strings.browserUnavailable}\n$RESEARCH_URL",
+        15.sp, color = Muted, align = TextAlign.Start, lines = Int.MAX_VALUE,
+    )
 }
 
 @Composable

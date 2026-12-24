@@ -172,7 +172,7 @@ class MathTest {
         }
     }
 
-    @Test fun allNumericalChoicesAreUniqueStableAndWithinTen() {
+    @Test fun allNumericalChoicesAreUniqueStableAndWithinTheTaughtRange() {
         for (item in Curriculum.math) for (seed in 0..12) for (level in 0..3) {
             val turn = Turn(item, seed, level, false, choiceVersion = 2)
             val options = turn.options()
@@ -181,7 +181,12 @@ class MathTest {
             } else {
                 assertTrue(options.size in 2..4)
                 assertEquals(options.distinct(), options)
-                assertTrue(options.all { it.toInt() in 0..10 })
+                val range = when (item.kind) {
+                    Kind.TENS, Kind.BRIDGE_ADD -> 10..20
+                    Kind.GROUPS -> 1..20
+                    else -> 0..10
+                }
+                assertTrue(item.id, options.all { it.toInt() in range })
                 assertEquals(1, options.count { it == turn.answer })
                 assertEquals(options, turn.prepareAnswer().copy(hints = 1, misses = 1).options())
             }

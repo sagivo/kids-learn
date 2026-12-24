@@ -162,14 +162,18 @@ class GroveModel(application: Application) : AndroidViewModel(application) {
         current?.let { replace(it.record(clock.game, clock.used(SystemClock.elapsedRealtime()))) }
     }
 
-    fun gameTap(index: Int) {
+    fun gameTap(index: Int) = move { it.tap(index) }
+
+    fun editDrawing(edit: (Drawing) -> Drawing) = move { if (it is Drawing) edit(it) else it }
+
+    private fun move(change: (Round) -> Round) {
         val playing = page as? Page.Playing ?: return
         val clock = window ?: return
         if (saveFailed || clock.left(SystemClock.elapsedRealtime()) == 0L) {
             go(Page.GameBreak(playing.game))
             return
         }
-        playing.board = playing.board.tap(index)
+        playing.board = change(playing.board)
         if (playing.board.solved) stopClock()
     }
 

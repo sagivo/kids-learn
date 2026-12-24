@@ -2,6 +2,7 @@ package dev.littlegrove
 
 import dev.littlegrove.games.*
 import dev.littlegrove.learn.Language
+import dev.littlegrove.learn.Point
 import dev.littlegrove.learn.picture
 import org.junit.Assert.*
 import org.junit.Test
@@ -20,9 +21,57 @@ class GamesTest {
                 assertTrue("$game $age $seed", ++moves <= 16)
                 val next = board.hint().first()
                 board = board.tap(next)
+                if (board is Drawing && board.hint().isEmpty()) board = board.finish()
             }
             assertTrue(board.hint().isEmpty())
             assertEquals(board, board.tap(0))
+        }
+    }
+
+    @Test fun drawingIsOpenEndedAndKeepsUndoAndClearLocalToEachSheet() {
+        for (age in 3..6) {
+            val start = Game.DRAWING.round(age) as Drawing
+            assertEquals(age * 2, start.colorCount)
+            assertFalse(start.finish().solved)
+            if (age < 6) assertEquals(start, start.choose(Paint.SKY))
+            val red = start.tap(0)
+            assertEquals(red, red.tap(0))
+            val blue = red.choose(Paint.BLUE).tap(0)
+            assertEquals(Paint.BLUE, blue.picture.fills[0])
+            assertEquals(red.picture, blue.undo().picture)
+            val blank = blue.open(Sheet.BLANK)
+            assertFalse(blank.canUndo)
+            assertEquals(blank, blank.tap(0))
+            assertEquals(blank, blank.draw(emptyList()))
+            assertEquals(blank, blank.draw(listOf(Point(Float.NaN, 30f))))
+            val dot = blank.draw(listOf(Point(20f, 30f)))
+            val marks = dot.draw(listOf(Point(0f, 0f), Point(80f, 100f)))
+            assertEquals(Paint.BLUE, marks.picture.strokes.last().paint)
+            assertTrue(marks.clear().picture.empty)
+            assertEquals(marks, marks.clear().undo())
+            assertEquals(dot, marks.undo())
+            assertEquals(blue.picture, marks.open(start.sheet).picture)
+            assertEquals(marks, marks.open(start.sheet).open(Sheet.BLANK))
+            val done = marks.finish()
+            assertTrue(done.solved)
+            assertEquals(done, done.clear().undo().open(Sheet.FISH).choose(Paint.GREEN).draw(listOf(Point(8f, 9f))))
+        }
+    }
+
+    @Test fun coloringEveryRegionIsOptionalAndUndoNeverDropsOlderMarks() {
+        for (sheet in Sheet.entries - Sheet.BLANK) {
+            var drawing = Drawing(6, sheet)
+            for (index in sheet.areas.indices) {
+                assertEquals(setOf(index), drawing.hint())
+                drawing = drawing.tap(index)
+                assertTrue(drawing.finish().solved)
+            }
+            assertTrue(drawing.hint().isEmpty())
+            assertFalse(drawing.solved)
+            repeat(50) { drawing = drawing.draw(listOf(Point(it.toFloat(), 50f))) }
+            repeat(40) { drawing = drawing.undo() }
+            assertFalse(drawing.canUndo)
+            assertEquals(10, drawing.picture.strokes.size)
         }
     }
 
@@ -109,7 +158,7 @@ class GamesTest {
                 is Memory -> pictures += board.cards
                 is Pattern -> pictures += board.options
                 is RuleMatch -> board.turns.forEachIndexed { i, _ -> cues += board.copy(step = i).cue }
-                is Puzzle -> Unit
+                is Drawing, is Puzzle -> Unit
             }
             for (lang in Language.entries) {
                 assertTrue(lang.gameName(game).isNotBlank())

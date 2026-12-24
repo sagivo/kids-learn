@@ -4,12 +4,13 @@ import dev.littlegrove.learn.Buddy
 import kotlin.random.Random
 
 enum class Game(val activity: String) {
-    MEMORY("game_socks"), PUZZLE("game_draw"), PATTERN("game_clap"), RULES("game_sort");
+    MEMORY("game_socks"), PUZZLE("game_draw"), PATTERN("game_clap"), RULES("game_sort"), DRAWING("game_draw");
 
     fun round(age: Int, random: Random = Random.Default): Round {
         require(age in 3..6)
         val pictures = listOf("apple", "cat", "fish", "kite", "moon", "leaf", "sun", "turtle", "ball", "bus")
         return when (this) {
+            DRAWING -> Drawing(age * 2)
             MEMORY -> {
                 val pairs = if (age == 6) 6 else age - 1
                 val faces = pictures.shuffled(random).take(pairs)
@@ -77,6 +78,7 @@ sealed interface Round {
 fun Round.hint(): Set<Int> {
     if (solved) return emptySet()
     return when (this) {
+        is Drawing -> sheet.areas.indices.firstOrNull { it !in picture.fills }?.let(::setOf) ?: emptySet()
         is Memory -> {
             val picked = open.singleOrNull()
             val first = picked ?: cards.indices.first { it !in matched }

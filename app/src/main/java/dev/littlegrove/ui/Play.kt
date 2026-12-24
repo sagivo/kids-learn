@@ -170,6 +170,25 @@ class Play(
             Kind.MORE -> Cue(lang.text("Which has more?", "איפה יש יותר?", "Где больше?"), lang.chooseGroup, listOf("more"))
             Kind.FEWER -> Cue(lang.text("Which has fewer?", "איפה יש פחות?", "Где меньше?"), lang.chooseGroup, listOf("fewer"))
             Kind.ADD, Kind.SUBTRACT, Kind.PROBLEM -> calculation()
+            Kind.TENS, Kind.BRIDGE_ADD, Kind.BRIDGE_SUBTRACT, Kind.GROUPS, Kind.SHARE -> extendedCue()
+        }
+    }
+
+    private fun extendedCue(): Cue {
+        val title = lang.title(item.topic)
+        val total = lang.text("How many in all?", "כמה בסך הכול?", "Сколько всего?")
+        if (abstractMath) return Cue(title, lang.tapNumber, item.mathPrompt())
+        return when (item.kind) {
+            Kind.TENS -> Cue(total, lang.text("Start at ten. Count on.", "התחילו מעשר וספרו הלאה.", "Считай дальше от десяти."), item.mathPrompt())
+            Kind.BRIDGE_ADD -> Cue(total, lang.text("Make ten first.", "השלימו קודם לעשר.", "Сначала собери десяток."), item.mathPrompt())
+            Kind.BRIDGE_SUBTRACT -> Cue(lang.text("How many left?", "כמה נשארו?", "Сколько осталось?"),
+                lang.text("Go back to ten first.", "חזרו קודם לעשר.", "Сначала вернись к десяти."), item.mathPrompt())
+            Kind.GROUPS -> if (counting) Cue(title,
+                lang.text("Tap each group once.", "לחצו פעם אחת על כל קבוצה.", "Нажми на каждую группу один раз."), listOf("join_touch"))
+                else Cue(total, lang.tapNumber, item.mathPrompt())
+            else -> if (counting) Cue(title,
+                lang.text("Give one to each group.", "תנו אחת לכל קבוצה.", "Дай каждой группе по одной точке."), listOf("count_objects"))
+                else Cue(lang.text("How many each?", "כמה בכל קבוצה?", "Сколько в каждой?"), lang.tapNumber, item.mathPrompt())
         }
     }
 
@@ -196,6 +215,9 @@ class Play(
                 listOf("n${item.a}", if (add) "plus" else "minus", "n${item.b}", "equals", "n$result"),
             )
         }
+        Kind.TENS, Kind.BRIDGE_ADD, Kind.BRIDGE_SUBTRACT, Kind.GROUPS, Kind.SHARE -> Cue(
+            lang.formula("${item.equation} = ${item.result}"), lang.correct, item.mathSuccess(),
+        )
         Kind.MORE, Kind.FEWER -> {
             val other = item.a + item.b - item.result
             val more = item.kind == Kind.MORE
@@ -244,6 +266,8 @@ class Play(
                 counting -> listOf("count_hint")
                 else -> (1..item.a).map { "n$it" }
             }
+            Kind.TENS, Kind.BRIDGE_ADD, Kind.BRIDGE_SUBTRACT, Kind.GROUPS, Kind.SHARE ->
+                if (counting) cue.audio else item.mathPrompt(hint = true)
             Kind.MAKE -> when {
                 picked.size > item.a -> listOf("make_$value", "put_back")
                 item.a == 0 -> listOf("none")
@@ -355,6 +379,11 @@ class Play(
                 val count = if (item.operation == Kind.ADD) item.a + picked.size else picked.size
                 voice.append("n$count")
                 if (!counting) voice.append(if (item.kind == Kind.COUNT || item.kind == Kind.QUICK) "how_many" else question)
+            }
+            Kind.GROUPS, Kind.SHARE -> {
+                if (!counting) replay()
+                else if (item.kind == Kind.GROUPS) voice.say("n${item.b}")
+                else voice.say("n${picked.size}")
             }
             Kind.MAKE -> voice.say("n${picked.size}")
             Kind.PART -> voice.say("n${item.a + picked.size}")

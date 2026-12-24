@@ -17,7 +17,7 @@ val Language.choosePicture get() = text("Choose the picture.", "בחרו תמו�
 val Language.chooseGroup get() = text("Choose a group.", "בחרו קבוצה.", "Выбери группу.")
 val Language.correct get() = text("That’s it!", "נכון!", "Верно!")
 
-// All exercise quantities are in 0..10.
+// Apple activities use quantities up to ten.
 fun Language.apples(n: Int) = when (n) {
     1 -> text("1 apple", "תפוח אחד", "1 яблоко")
     in 2..4 -> text("$n apples", "$n תפוחים", "$n яблока")
@@ -73,6 +73,8 @@ fun Language.label(item: Exercise): String = with(item) {
         Kind.SUBTRACT -> formula("$a − $b")
         Kind.PART -> formula("$a + ? = $total")
         Kind.PROBLEM -> problemText(value).first
+        Kind.TENS, Kind.BRIDGE_ADD, Kind.BRIDGE_SUBTRACT, Kind.GROUPS, Kind.SHARE ->
+            "${title(topic)}: ${formula(equation)}"
     }
 }
 

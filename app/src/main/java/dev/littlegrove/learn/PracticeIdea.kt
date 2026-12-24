@@ -121,6 +121,31 @@ internal fun Exercise.suggestion(lang: Language = Language.EN): String = when (k
     Kind.PART -> lang.text("Show ${lang.spoons(total)}. Hide $b under a towel, leaving $a in view. Ask how many are hidden. Check together.",
         "הראו ${lang.spoons(total)}. החביאו $b מתחת למגבת כך שיישארו $a גלויות. שאלו כמה מוסתרות ובדקו יחד.",
         "Покажите ${lang.spoons(total)}. Спрячьте $b под полотенцем, оставив на виду $a. Сколько спрятано? Проверьте вместе.")
+    Kind.TENS -> lang.text(
+        "Line up ten blocks. Put $b more beside them. Count on from ten, then write $result together.",
+        "סדרו עשר קוביות בשורה. הוסיפו עוד $b בצד. ספרו מעשר וכתבו יחד $result.",
+        "Выложите десять кубиков в ряд. Добавьте ещё $b. Считайте дальше от десяти и вместе напишите $result.",
+    )
+    Kind.BRIDGE_ADD -> lang.text(
+        "Put $a blocks in one row and $b in another. Move ${10 - a} to finish the first ten. How many more are there?",
+        "סדרו $a קוביות בשורה ועוד $b בשורה אחרת. העבירו ${10 - a} כדי להשלים לעשר. כמה נשארו בשורה השנייה?",
+        "Положите $a кубиков в один ряд и $b в другой. Переложите ${10 - a}, чтобы получить десяток. Сколько ещё осталось?",
+    )
+    Kind.BRIDGE_SUBTRACT -> lang.text(
+        "Start with $a blocks. Take away ${a - 10} to leave ten, then take away ${10 - result} more. How many are left?",
+        "התחילו עם $a קוביות. הורידו ${a - 10} כדי שיישארו עשר, ואז הורידו עוד ${10 - result}. כמה נשארו?",
+        "Возьмите $a кубиков. Уберите ${a - 10}, чтобы осталось десять, затем ещё ${10 - result}. Сколько осталось?",
+    )
+    Kind.GROUPS -> lang.text(
+        "Put $b blocks on each of $a plates. Count by groups of $b. How many blocks altogether?",
+        "הניחו $b קוביות על כל אחת מ־$a צלחות. ספרו בקבוצות של $b. כמה קוביות יש בסך הכול?",
+        "Возьмите $a тарелки. Разложите на них кубики, по $b на каждую. Сколько всего кубиков?",
+    )
+    Kind.SHARE -> lang.text(
+        "Share $a blocks among $b plates, one per plate each round. Check that every plate has the same number.",
+        "חלקו $a קוביות בין $b צלחות, אחת לכל צלחת בכל סבב. בדקו שיש כמות שווה בכל צלחת.",
+        "Разложите $a кубиков поровну на $b тарелки, по одному за круг. Проверьте, везде ли поровну.",
+    )
     Kind.PROBLEM -> {
         val (first, second) = lang.problemText(value)
         lang.text("Act it out with toys: “$first $second” Ask what changed and how many there are now.",

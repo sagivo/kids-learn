@@ -118,6 +118,22 @@ data class Turn(
             Kind.BLEND -> pictures.getValue(answer)
             Kind.STORY -> listOf(item.story.other)
             Kind.MORE, Kind.FEWER -> listOf("${item.a + item.b - item.result}")
+            Kind.TENS, Kind.BRIDGE_ADD, Kind.BRIDGE_SUBTRACT, Kind.GROUPS, Kind.SHARE -> {
+                val range = when (item.kind) {
+                    Kind.TENS, Kind.BRIDGE_ADD -> 10..20
+                    Kind.BRIDGE_SUBTRACT -> 1..10
+                    Kind.SHARE -> 1..6
+                    else -> 1..20
+                }
+                val n = item.result
+                val slips = when (item.kind) {
+                    Kind.GROUPS -> listOf(n - item.b, n + item.b, item.a + item.b)
+                    Kind.SHARE -> listOf(item.b, n - 1, n + 1)
+                    else -> listOf(n - 1, n + 1, n - 2, n + 2)
+                }
+                (slips.shuffled(random) + range.shuffled(random)).distinct()
+                    .filter { it in range && it != n }.map { "$it" }
+            }
             else -> {
                 val n = item.result
                 val early = item.kind in listOf(Kind.NUMBER, Kind.COUNT, Kind.QUICK) ||
@@ -161,13 +177,14 @@ data class Turn(
     }
 
     val abstractMath get() = review && level >= 2 && !supported &&
-        item.kind in listOf(Kind.ADD, Kind.SUBTRACT, Kind.PROBLEM, Kind.BEFORE, Kind.AFTER)
+        (item.kind.extendedMath || item.kind in listOf(Kind.ADD, Kind.SUBTRACT, Kind.PROBLEM, Kind.BEFORE, Kind.AFTER))
     val choosingOperation get() = item.kind == Kind.PROBLEM && !solved && !operationChosen
     val composing get() = item.kind == Kind.PART && !solved && !partChecked
     val counting get() = !solved && !choosingOperation && when (item.operation) {
         Kind.COUNT -> picked.size < item.a
         Kind.QUICK -> misses > 0 && picked.size < item.a
         Kind.ADD, Kind.SUBTRACT -> !abstractMath && picked.size < item.b
+        Kind.GROUPS, Kind.SHARE -> !abstractMath && picked.size < slots
         else -> false
     }
     // A familiar quantity can look different on a later visit. Keep the
@@ -185,6 +202,8 @@ data class Turn(
         Kind.MAKE -> if (item.a < 5) 5 else 10
         Kind.PART -> if (item.total <= 5) 5 else 10
         Kind.ADD -> item.b
+        Kind.GROUPS -> item.a
+        Kind.SHARE -> item.result // One round deals one to every group.
         Kind.SUBTRACT, Kind.COUNT, Kind.QUICK -> item.a
         else -> 0
     }
@@ -197,6 +216,7 @@ data class Turn(
             composing -> item.b
             item.kind == Kind.MAKE -> item.a
             counting && (item.kind == Kind.COUNT || item.kind == Kind.QUICK) -> item.a
+            counting && item.kind == Kind.GROUPS -> slots
             counting -> item.b
             else -> return emptyList()
         }
@@ -209,6 +229,7 @@ data class Turn(
         val reversible = item.kind == Kind.MAKE || composing
         if (solved || (!counting && !reversible) || index !in 0 until slots) return this
         if (composing && index < item.a) return this
+        if (item.kind == Kind.SHARE && index != picked.size) return this
         if (index in picked) return if (reversible) copy(picked = picked - index) else this
         return copy(picked = picked + index)
     }
@@ -298,6 +319,8 @@ object Coach {
             Kind.PART -> listOf(item.a, item.b, item.total).all { known(Kind.COUNT, "$it") }
             Kind.PROBLEM -> known(item.operation, item.problem.fact.value) && ready(item.problem.fact, progress)
             Kind.MORE, Kind.FEWER -> known(Kind.COUNT, "${item.a}") && known(Kind.COUNT, "${item.b}")
+            Kind.TENS, Kind.BRIDGE_ADD, Kind.BRIDGE_SUBTRACT, Kind.GROUPS, Kind.SHARE ->
+                item.foundation.all { known(it.kind, it.value) }
             else -> true
         }
     }
@@ -307,6 +330,12 @@ object Coach {
     private fun available(trail: Trail, progress: Progress): List<Exercise> {
         val records = progress.records
         val bank = Curriculum.trail(trail, progress.language)
+        val stage = if (trail == Trail.MATH) progress.mathStage() else null
+        // After two different examples need support, consolidate that skill
+        // instead of piling on more unfamiliar examples of the same kind.
+        val pauseNew = if (stage == null) emptySet() else bank.asSequence()
+            .filter { it.mathStage <= stage && records[it.id]?.strength == 0 }
+            .groupingBy { it.kind }.eachCount().filterValues { it >= 2 }.keys
         val checks = if (trail == Trail.READING) recognition else setOf(Kind.COUNT, Kind.NUMBER)
         val symbols = bank.filter { it.kind == Kind.TRACE }.map { it.value }
         val familiar = symbols.filter { symbol ->
@@ -321,7 +350,9 @@ object Coach {
         val restHand = writing.isNotEmpty() && progress.steps - writing.first().last < 3 &&
             (writing.first().lastSupport == Support.LATER || writing.size == 2 && writing.all { it.strength == 0 })
         return bank.filter { item ->
+            if (stage != null && item.mathStage > stage) return@filter false
             val motor = item.kind == Kind.TRACE || item.kind == Kind.COPY
+            if (!motor && item.kind !in checks && item.kind in pauseNew && item.id !in records) return@filter false
             val introduction = item.kind in checks || motor
             !(motor && restHand) && (!introduction || item.value in open || item.id in records) && ready(item, progress)
         }
@@ -340,6 +371,7 @@ object Coach {
             listOf(item.result, item.a).map { Exercise(Kind.COUNT, "$it") }
         Kind.PART -> listOf(Exercise(Kind.COUNT, "${item.total}"))
         Kind.PROBLEM -> listOf(item.problem.fact)
+        Kind.TENS, Kind.BRIDGE_ADD, Kind.BRIDGE_SUBTRACT, Kind.GROUPS, Kind.SHARE -> item.foundation
         else -> emptyList()
     }.map { it.copy(language = item.language) }
 
@@ -354,7 +386,13 @@ object Coach {
             else -> Curriculum.topic(focus, progress.language)
         }
         val seen = bank.filter { it.id in records }
-        val fresh = bank.firstOrNull { it.id !in records }
+        // Confident learners can sample the next unlocked skill without
+        // exhausting every variant of an earlier one. Keep the rest interleaved.
+        val stretch = trail == Trail.MATH && focus == null && progress.steps % 4 == 2 &&
+            records.values.count { progress.steps - it.last in 0..2 && it.strength > 0 } == 3
+        val stage = if (stretch) progress.mathStage() else null
+        val fresh = bank.firstOrNull { it.id !in records && (stage == null || it.mathStage == stage) }
+            ?: bank.firstOrNull { it.id !in records }
         fun score(item: Exercise) = records.getValue(item.id)
         if (focus == null) {
             val recent = seen.find { score(it).last == progress.steps && score(it).strength == 0 }
@@ -396,7 +434,7 @@ object Coach {
         val recent = Curriculum.topic(item.topic, item.language).filter { it.kind == item.kind }
             .mapNotNull { progress.records[it.id] }.sortedByDescending { it.last }.take(3)
         val adjustment = if (recent.isEmpty()) 0 else recent.takeWhile { it.strength > 0 }.size - 1
-        val base = if (age >= 5) 1 else 0
+        val base = if (age >= 5 && !item.kind.extendedMath) 1 else 0
         val strength = record?.strength ?: 0
         // Success on other letters alone shouldn't remove this letter's clues.
         val ceiling = if (item.kind in recognition || item.topic == Topic.LETTERS) strength else 3
@@ -411,7 +449,7 @@ object Coach {
         // Usually the tracing success screen already taught the symbol. Give
         // a child who skipped drawing the same introduction before the quiz.
         fun met(kind: Kind) = (progress.records["$kind:${item.value}"]?.independent ?: 0) > 0
-        val remind = item.kind in recognition && strength == 0
+        val remind = (item.kind in recognition || item.kind == Kind.NUMBER) && strength == 0
         val model = remind || !met(item.kind) && !met(Kind.TRACE) && when (item.kind) {
             Kind.SOUND, Kind.NUMBER -> true
             Kind.MATCH -> !met(Kind.SOUND)

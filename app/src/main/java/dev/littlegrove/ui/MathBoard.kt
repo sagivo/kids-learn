@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import dev.littlegrove.learn.Kind
 import dev.littlegrove.learn.Trail
 import dev.littlegrove.learn.apples
+import dev.littlegrove.learn.extendedMath
 import dev.littlegrove.learn.picture
 import dev.littlegrove.learn.pick
 
@@ -39,6 +40,10 @@ fun MathBoard(play: Play) {
         verticalArrangement = Arrangement.spacedBy(s.unit(if (s.short) 14 else 19), Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
+        if (item.kind.extendedMath) {
+            ExtendedMathBoard(play)
+            return@Column
+        }
         if (item.kind == Kind.MORE || item.kind == Kind.FEWER) {
             Compare(play, showNumbers)
             return@Column

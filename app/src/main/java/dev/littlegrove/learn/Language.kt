@@ -103,6 +103,10 @@ enum class Language(val tag: String, val nativeName: String) {
         Topic.SUBTRACTION -> text(topic.title, "חיסור", "Вычитание")
         Topic.PARTS -> text(topic.title, "חלקי המספר", "Состав числа")
         Topic.PROBLEMS -> text(topic.title, "סיפורי חשבון", "Задачи в историях")
+        Topic.TENS -> text(topic.title, "עשר ועוד", "Десять и ещё")
+        Topic.BRIDGING -> text(topic.title, "מעבר לעשר", "Переход через десяток")
+        Topic.GROUPS -> text(topic.title, "קבוצות שוות", "Равные группы")
+        Topic.SHARING -> text(topic.title, "חלוקה שווה", "Делим поровну")
     }
 
     val gate get() = text("For grown-ups", "למבוגרים", "Для взрослых")

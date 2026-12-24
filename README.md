@@ -58,11 +58,13 @@ For a quick look at a later skill, open **Grown-ups** on the home screen, answer
 
 New letter questions start with two choices. The guide brings the letter back after a few other activities, shows the example again if the child needed help, and checks each sound and letter pair twice before using them in a word. Independent answers can lead to more choices, fewer clues and longer gaps between reviews. A child can keep learning to read even while drawing still takes practice.
 
-## Thinking games
+## Thinking and drawing games
 
 **Games start off for every child.** Choose a profile, open **Grown-ups → Game limits** and switch on the games you want. You can also tap the locked **Games** card and answer the grown-up question. Set each daily limit with **− / +** (1–30 minutes, initially 5). **By age** follows the profile; choose 3, 4, 5 or 6 to use that level for just one game. Tap **Save changes**, then go back to the home screen.
 
 Open **Games** to try **Memory pairs** (find matching pictures), **Picture puzzle** (tap two pieces to swap them), **Patterns** (continue a repeating sequence) or **Shape or number** (match the requested feature). Tap the light bulb for a hint. Each board ends with an idea to try away from the screen. [Age-by-age examples and sources](docs/RESEARCH.md#thinking-games-by-age) explain the choices.
+
+**[Draw & Color](docs/screenshots/drawing.png)** has a butterfly, a fish, a flower and a blank page. Pick a color, then tap a shape to fill it or drag a finger to draw. The pencil opens the blank page. Switch between pictures without losing your work. **Undo** reverses the last change, even after **Clear**. Tap the check mark when you’re done. There’s no right answer. The level sets the palette size, from six colors at age 3 to twelve at age 6. Pictures stay in memory only until the round ends.
 
 The limit counts time on an unfinished board while the app is in the foreground, including thinking time. Menus, finished boards, background time, reading and math are excluded. Leaving a game ends its board. Rotation keeps it. **Game limits** shows today's use in minutes and seconds. Reducing a limit, switching a game off and on, or changing its level preserves time spent. At the limit, the board closes and that game stays unavailable until local midnight. A grown-up can change the limit.
 

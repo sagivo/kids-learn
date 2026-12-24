@@ -20,11 +20,16 @@ enum class Topic(val trail: Trail, val title: String) {
     SUBTRACTION(Trail.MATH, "Taking away"),
     PARTS(Trail.MATH, "Parts of a number"),
     PROBLEMS(Trail.MATH, "Math stories"),
+    TENS(Trail.MATH, "Ten and more"),
+    BRIDGING(Trail.MATH, "Across ten"),
+    GROUPS(Trail.MATH, "Equal groups"),
+    SHARING(Trail.MATH, "Sharing equally"),
 }
 
 enum class Kind {
     TRACE, COPY, MATCH, SOUND, BLEND, GAP, BUILD, STORY,
     NUMBER, COUNT, QUICK, MAKE, BEFORE, AFTER, MORE, FEWER, ADD, SUBTRACT, PART, PROBLEM,
+    TENS, BRIDGE_ADD, BRIDGE_SUBTRACT, GROUPS, SHARE,
 }
 
 data class Story(
@@ -118,6 +123,10 @@ data class Exercise(val kind: Kind, val value: String, val language: Language = 
         Kind.SUBTRACT -> Topic.SUBTRACTION
         Kind.PART -> Topic.PARTS
         Kind.PROBLEM -> Topic.PROBLEMS
+        Kind.TENS -> Topic.TENS
+        Kind.BRIDGE_ADD, Kind.BRIDGE_SUBTRACT -> Topic.BRIDGING
+        Kind.GROUPS -> Topic.GROUPS
+        Kind.SHARE -> Topic.SHARING
     }
     val problem get() = numberStories.getValue(value)
     val operation get() = if (kind == Kind.PROBLEM) problem.operation else kind
@@ -132,8 +141,10 @@ data class Exercise(val kind: Kind, val value: String, val language: Language = 
     val result get() = when (kind) {
         Kind.AFTER -> a + 1
         Kind.BEFORE -> a - 1
-        Kind.ADD -> a + b
-        Kind.SUBTRACT -> a - b
+        Kind.ADD, Kind.TENS, Kind.BRIDGE_ADD -> a + b
+        Kind.SUBTRACT, Kind.BRIDGE_SUBTRACT -> a - b
+        Kind.GROUPS -> a * b
+        Kind.SHARE -> a / b
         Kind.PART -> b
         Kind.PROBLEM -> if (operation == Kind.ADD) a + b else a - b
         Kind.MORE -> maxOf(a, b)
@@ -355,6 +366,15 @@ object Curriculum {
         problem("picnic")
         // Complete every positive pair that makes five or ten.
         for (start in listOf(9, 2, 6, 1, 8, 4, 7)) part(start, 10)
+
+        // Read a full ten and a second frame, then use ten as a stepping stone.
+        for (ones in 1..10) card(Kind.TENS, 10, ones)
+        val bridges = listOf(9 to 2, 8 to 3, 9 to 4, 7 to 5, 8 to 6, 6 to 5,
+            9 to 7, 7 to 8, 8 to 9, 6 to 7, 9 to 9, 7 to 7)
+        for ((a, b) in bridges) card(Kind.BRIDGE_ADD, a, b)
+        for ((a, b) in bridges) card(Kind.BRIDGE_SUBTRACT, a + b, b)
+        for (groups in 2..4) for (each in 2..5) card(Kind.GROUPS, groups, each)
+        for (groups in 2..4) for (each in 2..5) card(Kind.SHARE, groups * each, groups)
     }
 
     fun trail(trail: Trail, lang: Language = Language.EN) =

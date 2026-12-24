@@ -25,10 +25,16 @@ fun GameBoard(model: GroveModel, page: Page.Playing) {
     val speak = {
         if (board.solved) voice.say("yes", page.game.activity) else voice.say(board.cue)
     }
-    LaunchedEffect(board.cue, board.solved, lang) { speak() }
+    // The open-ended drawing has no spoken task. Don't ask the child to
+    // press the check mark as soon as they open an empty sketchbook.
+    LaunchedEffect(board.cue, board.solved, lang) { if (board !is Drawing || board.solved) speak() }
     val gap = s.unit(24).coerceAtLeast(12.dp)
     val show = lang.text("Show me", "הדגמה", "Покажи")
     Box(Modifier.fillMaxSize().background(Color(0x32FFFAE6))) {
+        if (board is Drawing && !board.solved) {
+            DrawingBoard(model, board, speak)
+            return@Box
+        }
         TopRow {
             if (!board.solved) CircleAction(Mark.BACK, lang.back) { model.back() }
             Words(lang.gameName(page.game), s.font(40), Modifier.weight(1f), face = Display, fit = true)
@@ -84,6 +90,7 @@ fun GameBoard(model: GroveModel, page: Page.Playing) {
                 contentAlignment = Alignment.Center,
             ) {
                 when (board) {
+                    is Drawing -> DrawingPaper(board)
                     is Memory -> MemoryBoard(board, hints, model::gameTap)
                     is Puzzle -> LeftToRight { PuzzleBoard(board, hints, model::gameTap) }
                     is Pattern -> PatternBoard(board, hints, model::gameTap)

@@ -54,6 +54,16 @@ For a quick look at a later skill, open **Grown-ups** on the home screen, answer
 
 The game adjusts each skill separately. Independent answers can lead to more choices, fewer clues and longer gaps between reviews. A child who misses a harder question can work through it again with individual sounds or countable objects. Skipping a drawing does not prevent a child from learning the sound or quantity.
 
+## Thinking games
+
+**Games start off for every child.** Choose a profile, open **Grown-ups → Game limits** and switch on the games you want. You can also tap the locked **Games** card and answer the grown-up question. Set each daily limit with **− / +** (1–30 minutes, initially 5). **By age** follows the profile; choose 3, 4, 5 or 6 to use that level for just one game. Tap **Save changes**, then go back to the home screen.
+
+Open **Games** to try **Memory pairs** (find matching pictures), **Picture puzzle** (tap two pieces to swap them), **Patterns** (continue a repeating sequence) or **Shape or number** (match the requested feature). Tap the light bulb for a hint. Each board ends with an idea to try away from the screen. [Age-by-age examples and sources](docs/RESEARCH.md#thinking-games-by-age) explain the choices.
+
+The limit counts time on an unfinished board while the app is in the foreground, including thinking time. Menus, finished boards, background time, reading and math are excluded. Leaving a game ends its board. Rotation keeps it. **Game limits** shows today's use in minutes and seconds. Reducing a limit, switching a game off and on, or changing its level preserves time spent. At the limit, the board closes and that game stays unavailable until local midnight. A grown-up can change the limit.
+
+Settings and daily use stay with each profile on this device. The app reserves up to five seconds at a time and returns the unused portion on pause, exit or completion. A forced shutdown can count that last portion. The controls rely on the device date and the selected profile. Anyone who can answer the grown-up question can change settings, and children can select another existing profile. New profiles start with all games off.
+
 ## Family controls
 
 - Tap the child's portrait on the [home screen](docs/screenshots/home.png) to [switch profiles](docs/screenshots/profiles.png) or choose **Add child**. After restarting, choose the same profile and subject to continue.

@@ -21,6 +21,27 @@ These are observations from the publishers' product descriptions. They informed 
 - [Teach Your Monster to Read](https://www.teachyourmonster.org/teach-your-monster-to-read-overview/) describes moving from letter–sound matching through blending, segmenting and sentence comprehension. In Little Grove the child can read `cat` before finishing the alphabet. Tapping or sliding `c`, `a`, `t` into place later asks the child to work in the opposite direction, from the spoken word to its letters.
 - [Teach Your Monster Number Skills](https://www.teachyourmonster.org/number-skills-overview/) describes one-to-one counting, recognizing small groups at a glance, and visual representations of number relationships. Little Grove starts with small sets, offers untimed groups of 1–4 apples, represents neighboring numbers with dots and explores ways to make 5 and 10.
 
+## Thinking games by age
+
+These four activities let children practice a specific skill in a short, self-paced round. The sources describe activities for age ranges. They don't rank apps or prescribe a number of cards, pieces or minutes for each birthday. The settings below are starting points for playing together. A grown-up can change any game's level independently.
+
+| Age | Memory pairs | Picture puzzle | Patterns | Shape or number |
+| --- | --- | --- | --- | --- |
+| 3 | 2 picture pairs | 4 pieces, one already placed | Extend AB by two pictures, with two choices | Match by shape for three turns |
+| 4 | 3 pairs | 4 shuffled pieces | Extend AB by three pictures, with a distractor | Match shape, then quantity |
+| 5 | 4 pairs | 6 pieces | Extend AAB, ABB or ABC | Switch the matching rule twice |
+| 6 | 6 pairs | 9 pieces | Extend a four-picture unit such as ABAC | Follow changing rules with three choices |
+
+**Memory pairs.** [Sesame Workshop](https://sesameworkshop.org/resources/counting-outdoors-memory-match) offers a preschool memory activity. [EDC's Young Mathematicians](https://youngmathematicians.edc.org/wp-content/uploads/2021/03/All_Dot-Card-Games.pdf) suggests three pairs for Dot Memory at 4+ and adding pairs as children are ready. [Harvard's Center on the Developing Child, ages 5–7](https://developingchild.harvard.edu/wp-content/uploads/2024/10/Executive-Function-Activities-for-5-to-7-year-olds.pdf) describes remembering hidden card locations as working-memory practice. Here the two faces are identical, and a mismatch stays visible until the next choice. Ask, “Where did we see the other turtle?” Try pairing socks afterward.
+
+**Picture puzzle.** [Harvard's guide for ages 3–5](https://developingchild.harvard.edu/wp-content/uploads/2024/10/Executive-Function-Activities-for-3-to-5-year-olds.pdf) recommends progressively more complex puzzles for visual working memory and planning. [Levine et al. (2012)](https://pmc.ncbi.nlm.nih.gov/articles/PMC3289766/) observed an association between early physical puzzle play and later spatial performance in 53 children. This study cannot establish that screen puzzles cause that improvement. Compare the example and the pieces, predict which edges meet and tap two pieces to exchange them. Try cutting a child's drawing into large pieces together.
+
+**Patterns.** [IES, Teaching Math to Young Children](https://ies.ed.gov/ncee/wwc/PracticeGuide/18), recommendation 2 and example 5, describes identifying and extending repeating patterns for ages 3–6. IES rates the supporting evidence for this recommendation as minimal. Here A and B stand for distinct pictures. Two complete repetitions stay visible. Ask which part repeats, then try the same sequence with claps and taps.
+
+**Shape or number.** Harvard's guides above suggest changing matching rules to practice cognitive flexibility. [EDC's shape cards](https://youngmathematicians.edc.org/wp-content/uploads/2021/04/YM_Inst_Snap_EN.pdf) give a concrete example at 4+. A card with two triangles can match three triangles by shape or two circles by quantity. Ask which rule was used. Try sorting toys by size and then by color.
+
+**Stopping.** The [American Academy of Pediatrics' family media plan](https://www.healthychildren.org/English/family-life/Media/Pages/How-to-Make-a-Family-Media-Use-Plan.aspx) encourages shared choices, room for other activities and turning off autoplay. Each game ends with an off-screen idea and a way home. There are no scores, speed targets, streaks, rewards or automatic next boards. Games start disabled. The five-minute preset is an editable ceiling per enabled game, with no expectation that a child use it all. Consider total time across activities, sleep, physical play and the child's response. These activities have not been shown to improve general intelligence or to produce lasting developmental gains in this app.
+
 ## Two examples of a lesson
 
 **Reading: from A to a story.** A beginning reader meets A, T and C early. After tracing a capital, the child hears its name, a sound and a word, sees both letter forms, and practices matching them. If the child skips drawing, the guide can still introduce the symbol before the question. The first blending demonstration joins *a* and *t* into *at*. For the child's turn the word changes to *cat*. Each letter sounds when tapped from left to right, then the letters slide together. The child chooses a picture. Choosing the bat prompts the guide to name that picture and invite another look at the print.

@@ -1,4 +1,4 @@
-"""Illustrated reading and math covers. The large type is drawn as paths."""
+"""Illustrated reading, math and thinking game covers."""
 from paint import *
 
 DEFS = "<defs>" + "".join([
@@ -117,6 +117,37 @@ def cover(reading):
     render("reading" if reading else "math", 540, 370, s, 2, 3.8, True)
 
 
+def games():
+    s = DEFS + "<defs>" + grad("sky", "73d5bf", "afecda", "e3f7cb") + "</defs>"
+    s += rect(0, 0, 540, 370, 0, g("sky"))
+    s += dot(265, 203, 194, "ffffff", .18) + dot(265, 203, 160, "ffffff", .2)
+    for direction in [1, -1]:
+        clouds = path("M-10 139Q31 104 58 147Q86 132 113 171H-10", "ffffff", .44)
+        clouds += path("M-10 277Q42 219 83 277Q146 251 180 289Q263 259 321 338V399H-10", "50bbaa", .44)
+        s += clouds if direction == 1 else group(clouds, "translate(540 23) scale(-1 1)")
+    s += oval(264, 327, 173, 21, "318c87", .26)
+    # Each edge follows the neighboring piece. Lift one corner out of the frame.
+    pieces = [
+        ("M-6 -128H-100Q-128 -128 -128 -100V-6H-85C-50 -6 -107 -49 -64 -49C-21 -49 -78 -6 -43 -6H-6V-43C-6 -78 37 -21 37 -64C37 -107 -6 -50 -6 -85Z",
+         "blue", "345ba9", "M-114 -88V-99Q-114 -114 -97 -114H-78"),
+        ("M-128 3V97Q-128 125 -100 125H-6V82C-6 47 -49 104 -49 61C-49 18 -6 75 -6 40V3H-43C-78 3 -21 -40 -64 -40C-107 -40 -50 3 -85 3Z",
+         "gold", "d58632", "M-114 22V51M-77 -16Q-78 -27 -65 -28"),
+        ("M3 125H97Q125 125 125 97V3H82C47 3 104 46 61 46C18 46 75 3 40 3H3V40C3 75 -40 18 -40 61C-40 104 3 47 3 82Z",
+         "mint", "10897e", "M-29 65Q-34 51 -19 51M17 20H31"),
+        ("M3 -128H97Q125 -128 125 -100V-6H82C47 -6 104 37 61 37C18 37 75 -6 40 -6H3V-43C3 -78 46 -21 46 -64C46 -107 3 -50 3 -85Z",
+         "pink", "bc4a48", "M18 -114H42M57 -114H65"),
+    ]
+    for i, (d, fill, edge, shine) in enumerate(pieces):
+        piece = group(path(d, edge), "translate(0 9)") + path(d, g(fill))
+        piece += stroke(shine, "ffffff", 7, .66)
+        s += at(piece, 306, 138, .94, 8) if i == 3 else at(piece, 254, 195, .98, -7)
+    for x, y, r in [(83, 55, 5), (61, 209, 6), (451, 189, 4), (463, 55, 6)]:
+        s += dot(x, y, r, "ffffff", .9)
+    s += flower(80, 107, 26, angle=10) + flower(454, 243, 32, angle=21)
+    render("games", 540, 370, s, 2, 3.8, True)
+
+
 if __name__ == "__main__":
     cover(True)
     cover(False)
+    games()

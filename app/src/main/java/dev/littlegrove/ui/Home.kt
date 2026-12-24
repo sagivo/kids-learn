@@ -1,7 +1,6 @@
 package dev.littlegrove.ui
 
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.*
@@ -19,6 +18,7 @@ import androidx.compose.ui.unit.sp
 import dev.littlegrove.GroveModel
 import dev.littlegrove.Page
 import dev.littlegrove.R
+import dev.littlegrove.games.gamesTitle
 import dev.littlegrove.learn.Child
 import dev.littlegrove.learn.Trail
 
@@ -28,7 +28,9 @@ fun Home(model: GroveModel) {
     val s = LocalStage.current
     val voice = LocalVoice.current
     val profileWidth = minOf(s.w * .41f, s.w - s.margin * 2 - s.touch * 3 - 40.dp).coerceAtLeast(s.touch)
-    LaunchedEffect(child.id, strings) { voice.say("home") }
+    val gamesOn = child.games.values.any { it.enabled }
+    val cue = if (gamesOn) "game_home" else "home"
+    LaunchedEffect(child.id, strings, cue) { voice.say(cue) }
     TopRow {
         Row(
             Modifier.height(s.touch).widthIn(max = profileWidth).tap(strings.switchProfile) { model.go(Page.Profiles) }
@@ -41,25 +43,33 @@ fun Home(model: GroveModel) {
         }
         Spacer(Modifier.weight(1f))
         LanguageButton()
-        SoundButton(model) { voice.say("home") }
-        if (s.small) CircleAction(Mark.LOCK, strings.adults) { model.go(Page.Gate) }
-        else Action(strings.adults, icon = Mark.LOCK) { model.go(Page.Gate) }
+        SoundButton(model) { voice.say(cue) }
+        if (s.small) CircleAction(Mark.LOCK, strings.adults) { model.go(Page.Gate()) }
+        else Action(strings.adults, icon = Mark.LOCK) { model.go(Page.Gate()) }
     }
-    val cardWidth = if (s.wide) minOf(s.w * .345f, s.h * .55f) else minOf(s.w * .79f, s.h * .343f)
+    val cardWidth = if (s.wide) minOf(s.w * .293f, s.h * .55f) else minOf(s.w * .79f, s.h * .298f)
     val cards: @Composable () -> Unit = {
         Trail.entries.forEachIndexed { i, trail ->
             Pop(wait = 80 + i * 95) {
                 Cover(cardWidth, trail, child) { model.start(trail) }
             }
         }
+        Pop(wait = 270) {
+            val label = if (gamesOn) strings.text("Puzzles & more", "פאזלים ועוד", "Пазлы и другое")
+                else strings.text("Ask a grown-up", "בקשו ממבוגר", "Спроси взрослых")
+            CoverCard(
+                cardWidth, R.drawable.games, strings.gamesTitle, label, Teal, DarkTeal,
+                if (gamesOn) Mark.PLAY else Mark.LOCK, compact = !s.wide,
+            ) { model.go(if (gamesOn) Page.Games else Page.Gate(games = true)) }
+        }
     }
     Column(
-        Modifier.fillMaxSize().padding(top = s.touch + s.top, bottom = s.unit(56)),
+        Modifier.fillMaxSize().padding(top = s.touch + s.top, bottom = s.unit(if (s.wide) 50 else 30)),
         verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Pop {
             Row(
-                Modifier.hear(strings.hearBuddy) { voice.say("home") },
+                Modifier.hear(strings.hearBuddy) { voice.say(cue) },
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 BuddyImage(child.buddy, Modifier.size(s.h * if (s.wide) .183f else .10f), talking = voice.speaking)
@@ -67,8 +77,8 @@ fun Home(model: GroveModel) {
             }
         }
         Spacer(Modifier.height(s.unit(18)))
-        if (s.wide) Row(horizontalArrangement = Arrangement.spacedBy(s.unit(48))) { cards() }
-        else Column(verticalArrangement = Arrangement.spacedBy(s.unit(38))) { cards() }
+        if (s.wide) Row(horizontalArrangement = Arrangement.spacedBy(s.unit(34))) { cards() }
+        else Column(verticalArrangement = Arrangement.spacedBy(s.unit(25))) { cards() }
     }
 }
 
@@ -85,36 +95,54 @@ private fun Cover(width: Dp, trail: Trail, child: Child, start: () -> Unit) {
         reading -> strings.readingSummary
         else -> strings.mathSummary
     }
+    CoverCard(
+        width, if (reading) R.drawable.reading else R.drawable.math, strings.title(trail, compact = short),
+        subtitle, trail.accent, trail.dark, Mark.PLAY, start = start,
+    )
+}
+
+@Composable
+private fun CoverCard(
+    width: Dp, image: Int, title: String, subtitle: String, accent: Color, dark: Color,
+    mark: Mark, compact: Boolean = false, start: () -> Unit,
+) {
     val r = width * .108f
     val border = width * .019f
     Column(
         Modifier.width(width).tap(onClick = start).raised(r, Cream, Color(0xFFE8DCBD), width * .023f)
             .padding(border),
     ) {
-        Image(
-            painterResource(if (reading) R.drawable.reading else R.drawable.math), null,
+        if (!compact) Image(
+            painterResource(image), null,
             contentScale = ContentScale.FillBounds,
             modifier = Modifier.fillMaxWidth().aspectRatio(540f / 370f)
                 .clip(RoundedCornerShape(r - border, r - border, width * .038f, width * .038f)),
         )
         Row(
-            Modifier.fillMaxWidth().height(width * .274f).padding(horizontal = width * .054f),
+            Modifier.fillMaxWidth().height(width * if (compact) .32f else .274f)
+                .padding(start = width * if (compact) .01f else .054f, end = width * .054f),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            if (compact) Image(
+                painterResource(image), null, Modifier.padding(end = border * 2).size(width * .30f)
+                    .clip(RoundedCornerShape(r - border)), contentScale = ContentScale.Crop,
+            )
             Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.Center) {
                 Words(
-                    strings.title(trail, compact = short), (width.value * .105f).sp, Modifier.weight(1.7f, false),
-                    color = trail.dark, face = Display, align = TextAlign.Start, fit = true,
+                    title, (width.value * .105f).sp, Modifier.weight(1.7f, false),
+                    color = dark, face = Display, align = TextAlign.Start, fit = true,
                 )
-                Words(
-                    subtitle, (width.value * .047f).coerceAtLeast(12f).sp, Modifier.weight(1f, false),
-                    color = Muted, align = TextAlign.Start, fit = true,
-                )
+                if (!compact || width >= 270.dp) {
+                    Words(
+                        subtitle, (width.value * .047f).coerceAtLeast(12f).sp, Modifier.weight(1f, false),
+                        color = Muted, align = TextAlign.Start, fit = true,
+                    )
+                }
             }
             Box(
-                Modifier.size(width * .166f).raised(width, trail.accent, trail.dark, width * .011f),
+                Modifier.size(width * .166f).raised(width, accent, dark, width * .011f),
                 contentAlignment = Alignment.Center,
-            ) { Icon(Mark.PLAY, width * .076f, Color.White) }
+            ) { Icon(mark, width * .083f, Color.White) }
         }
     }
 }

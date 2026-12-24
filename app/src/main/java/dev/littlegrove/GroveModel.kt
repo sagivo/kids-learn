@@ -2,6 +2,7 @@ package dev.littlegrove
 
 import android.app.Application
 import android.content.Context
+import android.os.SystemClock
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -9,11 +10,17 @@ import androidx.compose.runtime.setValue
 import androidx.core.content.edit
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import dev.littlegrove.games.*
 import dev.littlegrove.learn.*
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import java.time.LocalDate
+import java.time.ZonedDateTime
 import java.util.UUID
 
 sealed interface Page {
@@ -21,9 +28,17 @@ sealed interface Page {
     data object Buddies : Page
     data class Create(val buddy: Buddy) : Page
     data object Home : Page
-    data object Gate : Page
+    data class Gate(val games: Boolean = false) : Page
     data object Parents : Page
     data object Edit : Page
+    class GameControls(child: Child) : Page {
+        var draft by mutableStateOf(child.games)
+    }
+    data object Games : Page
+    class Playing(val game: Game, initial: Round) : Page {
+        var board by mutableStateOf(initial)
+    }
+    data class GameBreak(val game: Game) : Page
     data class Lesson(val trail: Trail, val focused: Boolean) : Page
     data class Break(val item: Exercise) : Page
 }
@@ -60,12 +75,13 @@ class GroveModel(application: Application) : AndroidViewModel(application) {
     fun toggleMotion() = store.save(family.copy(reduceMotion = !family.reduceMotion))
 
     fun go(destination: Page) {
+        stopClock()
         copyStrokes.clear()
         page = destination
     }
     fun select(kid: Child) {
-        selected = kid.id
         go(Page.Home)
+        selected = kid.id
     }
 
     fun profile(name: String, age: Int, buddy: Buddy) {
@@ -89,6 +105,73 @@ class GroveModel(application: Application) : AndroidViewModel(application) {
 
     private fun withChild(kid: Child) = family.kids.map { if (it.id == kid.id) kid else it }
     private fun replace(kid: Child) = store.save(family.copy(kids = withChild(kid)))
+
+    fun gameControls() {
+        if (page == Page.Parents || page == Page.Gate(games = true)) {
+            current?.let { go(Page.GameControls(it)) }
+        }
+    }
+
+    fun saveGames() {
+        val controls = page as? Page.GameControls ?: return
+        val kid = current ?: return
+        store.changeProfiles(withChild(kid.copy(games = controls.draft))) { go(Page.Parents) }
+    }
+
+    private var window: PlayWindow? = null
+    private var tick: Job? = null
+    private var foreground = false
+
+    fun gameForeground(active: Boolean) {
+        foreground = active
+        if (active) startClock() else stopClock()
+    }
+
+    fun play(game: Game) {
+        val kid = current ?: return
+        if (page != Page.Games || !foreground || saveFailed ||
+            kid.remaining(game, LocalDate.now().toEpochDay()) == 0L) return
+        go(Page.Playing(game, game.round(kid.settings(game).level ?: kid.age)))
+        startClock()
+    }
+
+    private fun startClock() {
+        val playing = page as? Page.Playing ?: return
+        if (playing.board.solved || window != null) return
+        val clock = PlayWindow(current ?: return, playing.game, ZonedDateTime.now(), SystemClock.elapsedRealtime())
+        window = clock
+        tick = viewModelScope.launch {
+            while (window === clock) {
+                val now = SystemClock.elapsedRealtime()
+                val slice = clock.slice(now)
+                if (slice == 0L) {
+                    go(Page.GameBreak(clock.game))
+                    return@launch
+                }
+                replace(checkNotNull(current).record(clock.game, clock.used(now + slice)))
+                delay(slice)
+            }
+        }
+    }
+
+    private fun stopClock() {
+        val clock = window ?: return
+        window = null
+        tick?.cancel()
+        tick = null
+        current?.let { replace(it.record(clock.game, clock.used(SystemClock.elapsedRealtime()))) }
+    }
+
+    fun gameTap(index: Int) {
+        val playing = page as? Page.Playing ?: return
+        val clock = window ?: return
+        if (saveFailed || clock.left(SystemClock.elapsedRealtime()) == 0L) {
+            go(Page.GameBreak(playing.game))
+            return
+        }
+        playing.board = playing.board.tap(index)
+        if (playing.board.solved) stopClock()
+    }
 
     fun start(trail: Trail, focus: Topic? = null, first: Exercise? = null) {
         val kid = current ?: return
@@ -135,10 +218,12 @@ class GroveModel(application: Application) : AndroidViewModel(application) {
 
     fun back() {
         if (!canGoBack || savingProfile) return
-        go(when (page) {
+        go(when (val from = page) {
             is Page.Create -> Page.Buddies
             Page.Buddies -> Page.Profiles
             Page.Edit -> Page.Parents
+            is Page.GameControls -> Page.Parents
+            is Page.Playing -> if (from.board.solved) Page.Home else Page.Games
             else -> Page.Home
         })
     }

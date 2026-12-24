@@ -1,5 +1,8 @@
 package dev.littlegrove.learn
 
+import dev.littlegrove.games.Game
+import dev.littlegrove.games.GameSettings
+import dev.littlegrove.games.GameUse
 import kotlinx.serialization.Serializable
 import kotlin.random.Random
 
@@ -23,6 +26,8 @@ data class Child(
     val buddy: Buddy,
     val reading: Progress = Progress(),
     val math: Progress = Progress(),
+    val games: Map<Game, GameSettings> = emptyMap(),
+    val gameUse: Map<Game, GameUse> = emptyMap(),
 ) {
     fun progress(trail: Trail) = if (trail == Trail.READING) reading else math
     fun update(trail: Trail, progress: Progress) =

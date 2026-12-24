@@ -20,6 +20,8 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import dev.littlegrove.R
 import dev.littlegrove.learn.Kind
+import dev.littlegrove.learn.Language
+import dev.littlegrove.learn.primer
 import dev.littlegrove.learn.picture
 
 private val art = mapOf(
@@ -39,11 +41,25 @@ private val art = mapOf(
     "rat" to R.drawable.pic_rat, "cup" to R.drawable.pic_cup, "bus" to R.drawable.pic_bus,
     "bug" to R.drawable.pic_bug, "nut" to R.drawable.pic_nut, "box" to R.drawable.pic_box,
     "van" to R.drawable.pic_van, "jet" to R.drawable.pic_jet,
+    "camel" to R.drawable.pic_camel, "heart" to R.drawable.pic_heart, "garden" to R.drawable.pic_garden,
+    "sea" to R.drawable.pic_sea, "nose" to R.drawable.pic_nose, "tree" to R.drawable.pic_tree,
+    "king" to R.drawable.pic_king, "candle" to R.drawable.pic_candle, "mountain" to R.drawable.pic_mountain,
+    "flower" to R.drawable.pic_flower, "flag" to R.drawable.pic_flag, "carrot" to R.drawable.pic_carrot,
+    "rose" to R.drawable.pic_rose, "ring" to R.drawable.pic_ring, "house" to R.drawable.pic_house,
+    "poppy" to R.drawable.pic_poppy, "crab" to R.drawable.pic_crab, "onion" to R.drawable.pic_onion,
+    "cheese" to R.drawable.pic_cheese, "whale" to R.drawable.pic_whale, "balloon" to R.drawable.pic_balloon,
+    "forest" to R.drawable.pic_forest, "mouth" to R.drawable.pic_mouth, "melon" to R.drawable.pic_melon,
+    "banana" to R.drawable.pic_banana, "wolf" to R.drawable.pic_wolf, "mushroom" to R.drawable.pic_mushroom,
+    "pine" to R.drawable.pic_pine, "hedgehog" to R.drawable.pic_hedgehog, "needle" to R.drawable.pic_needle,
+    "yogurt" to R.drawable.pic_yogurt, "cake" to R.drawable.pic_cake, "duck" to R.drawable.pic_duck,
+    "bread" to R.drawable.pic_bread, "brush" to R.drawable.pic_brush, "camera" to R.drawable.pic_camera,
+    "horse" to R.drawable.pic_horse, "screen" to R.drawable.pic_screen, "top" to R.drawable.pic_top,
 )
 
 @Composable
 fun Picture(key: String, modifier: Modifier) {
-    Image(painterResource(art.getValue(key)), contentDescription = strings.picture(key), modifier = modifier)
+    val entry = strings.primer?.words?.get(key)
+    Image(painterResource(art.getValue(entry?.picture ?: key)), contentDescription = entry?.print ?: strings.picture(key), modifier = modifier)
 }
 
 @Composable
@@ -129,7 +145,7 @@ fun Options(play: Play, modifier: Modifier) {
                         AnswerTile(option, play, Modifier.size(width, height)) {
                             if (usePictures) Picture(option, Modifier.size(height * .74f))
                             else {
-                                val pair = kind == Kind.SOUND && !play.turn.review
+                                val pair = kind == Kind.SOUND && !play.turn.review && play.lang != Language.HE
                                 val text = when {
                                     pair -> option + option.lowercase()
                                     kind == Kind.SOUND || kind == Kind.MATCH || kind == Kind.GAP -> option.lowercase()

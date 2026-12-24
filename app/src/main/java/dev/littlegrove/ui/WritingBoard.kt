@@ -43,8 +43,8 @@ private class Paper(val size: Size) {
     }
 }
 
-private fun DrawScope.ruled(paper: Paper) {
-    for (y in listOf(12f, 50f, 88f)) {
+private fun DrawScope.ruled(paper: Paper, hebrew: Boolean) {
+    for (y in if (hebrew) listOf(22f, 50f, 76f) else listOf(12f, 50f, 88f)) {
         val height = paper.pixel(Point(0f, y)).y
         val mid = y == 50f
         drawLine(
@@ -131,7 +131,7 @@ fun WritingBoard(play: Play) {
         if (solved || copying) return@LaunchedEffect
         if (hints == 0) {
             // Show how a finger follows the dot once on each introductory board.
-            if (calm || play.turn.review || play.turn.trace != null || symbol !in listOf("A", "1")) {
+            if (calm || play.turn.review || play.turn.trace != null || symbol !in listOf("A", "א", "А", "1")) {
                 return@LaunchedEffect
             }
             delay(550)
@@ -195,7 +195,7 @@ fun WritingBoard(play: Play) {
             }
         Canvas(sheet) {
             val paper = Paper(size)
-            ruled(paper)
+            ruled(paper, play.item.language == Language.HE)
             if (copying && (!solved || drawings.isNotEmpty())) {
                 (drawings + listOf(drawing)).forEach { line ->
                     val ink = if (solved) Teal else accent
@@ -223,8 +223,8 @@ fun WritingBoard(play: Play) {
                 }
             }
             if (symbol.first().isLetter()) {
-                Words(
-                    symbol.lowercase(), with(LocalDensity.current) { (sampleSize * .6f).toSp() },
+                if (symbol != symbol.lowercase() || play.item.pairStart != symbol) Words(
+                    if (symbol == symbol.lowercase()) play.item.pairStart else symbol.lowercase(), with(LocalDensity.current) { (sampleSize * .6f).toSp() },
                     color = play.page.trail.dark, face = Print,
                 )
                 Spacer(Modifier.width(s.unit(4)))

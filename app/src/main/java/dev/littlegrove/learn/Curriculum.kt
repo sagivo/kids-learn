@@ -37,7 +37,7 @@ data class Story(
     val words get() = "$first $second".split(" ")
 }
 
-fun wordClip(word: String) = "word_${word.trimEnd('.').lowercase()}"
+fun wordClip(word: String) = "word_${word.filter { it.isLetter() || it == '-' }.lowercase()}"
 
 // Stable keys also identify the corresponding spoken questions and passages.
 val stories = linkedMapOf(
@@ -100,7 +100,7 @@ val pictures = mapOf(
 )
 
 @Serializable
-data class Exercise(val kind: Kind, val value: String) {
+data class Exercise(val kind: Kind, val value: String, val language: Language = Language.EN) {
     val id get() = "$kind:$value"
     val topic get() = when (kind) {
         Kind.TRACE, Kind.COPY -> if (value.first().isLetter()) Topic.LETTERS else Topic.NUMERALS
@@ -140,13 +140,34 @@ data class Exercise(val kind: Kind, val value: String) {
         Kind.FEWER -> minOf(a, b)
         else -> a
     }
-    val story get() = stories.getValue(value)
-    val example get() = examples.getValue(value.single())
+    val story get() = (language.primer?.stories ?: stories).getValue(value)
+    val example get() = (language.primer?.examples ?: examples).getValue(value.single())
+    val pairStart get() = finals[value.single()]?.toString() ?: value
+    val forms get() = when {
+        value == "Q" -> "Qu  qu"
+        language == Language.HE && pairStart == value -> value
+        else -> "$pairStart  ${value.lowercase()}"
+    }
     val word get() = value.substringBefore(':')
+    val printedWord get() = language.printWord(word)
+    val letters get() = language.primer?.words?.getValue(word)?.letters ?: word.map { "$it" }
+    // English isolates phonemes. The other primers read an opening syllable
+    // or consonant-vowel pair, then extend it to the whole word.
+    val blendParts get() = when (language) {
+        Language.EN -> letters
+        Language.HE -> listOf(letters.first(), letters.drop(1).joinToString(""))
+        Language.RU -> listOf(word.take(2), word.drop(2))
+    }
+    val blendClips get() = if (language == Language.EN) word.map { "@$it" }
+        else listOf("part_$word", wordClip(word))
+    fun letterClip(c: Char) = if (language == Language.EN) "@$c" else "name_${c.lowercaseChar()}"
     val gap get() = value.substringAfter(':').toInt()
-    val position get() = listOf("first", "middle", "last")[gap]
-    val label get() = Language.EN.label(this)
+    val gapPosition get() = if (gap == word.lastIndex) 2 else gap
+    val position get() = listOf("first", "middle", "last")[gapPosition]
+    val label get() = language.label(this)
 }
+
+fun Language.printWord(word: String) = primer?.words?.getValue(word)?.print ?: word
 
 object Curriculum {
     val reading = buildList {
@@ -336,6 +357,7 @@ object Curriculum {
         for (start in listOf(9, 2, 6, 1, 8, 4, 7)) part(start, 10)
     }
 
-    fun trail(trail: Trail) = if (trail == Trail.READING) reading else math
-    fun topic(topic: Topic) = trail(topic.trail).filter { it.topic == topic }
+    fun trail(trail: Trail, lang: Language = Language.EN) =
+        if (trail == Trail.READING) lang.primer?.lessons ?: reading else math
+    fun topic(topic: Topic, lang: Language = Language.EN) = trail(topic.trail, lang).filter { it.topic == topic }
 }

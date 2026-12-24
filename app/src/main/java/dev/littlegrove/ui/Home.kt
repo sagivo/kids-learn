@@ -20,11 +20,13 @@ import dev.littlegrove.Page
 import dev.littlegrove.R
 import dev.littlegrove.games.gamesTitle
 import dev.littlegrove.learn.Child
+import dev.littlegrove.learn.Language
 import dev.littlegrove.learn.Trail
 
 @Composable
 fun Home(model: GroveModel) {
     val child = model.current ?: return
+    val lang = strings
     val s = LocalStage.current
     val voice = LocalVoice.current
     val profileWidth = minOf(s.w * .41f, s.w - s.margin * 2 - s.touch * 3 - 40.dp).coerceAtLeast(s.touch)
@@ -51,7 +53,7 @@ fun Home(model: GroveModel) {
     val cards: @Composable () -> Unit = {
         Trail.entries.forEachIndexed { i, trail ->
             Pop(wait = 80 + i * 95) {
-                Cover(cardWidth, trail, child) { model.start(trail) }
+                Cover(cardWidth, trail, child) { model.start(trail, lang) }
             }
         }
         Pop(wait = 270) {
@@ -85,7 +87,13 @@ fun Home(model: GroveModel) {
 @Composable
 private fun Cover(width: Dp, trail: Trail, child: Child, start: () -> Unit) {
     val reading = trail == Trail.READING
-    val session = child.progress(trail).session
+    val session = child.progress(trail, strings).session
+    val cover = when {
+        !reading -> R.drawable.math
+        strings == Language.HE -> R.drawable.reading_he
+        strings == Language.RU -> R.drawable.reading_ru
+        else -> R.drawable.reading
+    }
     val short = LocalDensity.current.fontScale > 1.3f || width < 275.dp
     val subtitle = when {
         short && session != null -> strings.step(session.past.size + 1, session.length)
@@ -96,7 +104,7 @@ private fun Cover(width: Dp, trail: Trail, child: Child, start: () -> Unit) {
         else -> strings.mathSummary
     }
     CoverCard(
-        width, if (reading) R.drawable.reading else R.drawable.math, strings.title(trail, compact = short),
+        width, cover, strings.title(trail),
         subtitle, trail.accent, trail.dark, Mark.PLAY, start = start,
     )
 }

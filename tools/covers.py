@@ -77,6 +77,10 @@ def letter(ch, x, y, angle, scale, col, shade):
         "A": ("M-44 54L-6 -42Q0 -57 7 -41L44 54 M-30 28H30", "M-36 21L-14 -33"),
         "B": ("M-30 -46V51 M-30 -46H2C47 -46 44 -1 7 -1H-30H10C51 -1 49 51 7 51H-30", "M-34 -41V-2 M-20 -52H3"),
         "C": ("M36 -33C6 -71 -47 -40 -43 6 C-39 53 5 70 39 34", "M-45 -11Q-39 -44 -6 -54"),
+        "Б": ("M32 -46H-30V51H8C54 51 53 0 8 0H-30", "M-35 -47V-2 M-20 -52H19"),
+        "ג": ("M-11 -46H17L37 50 M27 10L-33 50", "M-11 -52H13 M-28 40L-7 26"),
+        "ב": ("M-31 -45H11Q32 -45 32 -21V48 M42 48H-39", "M-31 -51H7 M-28 42H-4"),
+        "א": ("M-40 -47L40 48 M34 -47L9 3 M-14 -11L-38 48", "M-37 -53L-8 -19 M27 -44L17 -24"),
         "1": ("M-28 -18L5 -48V48H-23H35", "M-28 -25L-1 -50"),
         "2": ("M-39 -23C-30 -61 28 -57 32 -28 C40 14 -26 15 -39 48H39", "M-41 -29Q-26 -58 -1 -54"),
         "3": ("M-32 -36C0 -64 45 -44 33 -16Q26 0 0 0C58 0 41 73 -32 40", "M-31 -43Q-13 -60 10 -53"),
@@ -89,7 +93,7 @@ def letter(ch, x, y, angle, scale, col, shade):
     return at(s, x, y, scale, angle)
 
 
-def cover(reading):
+def cover(reading, letters="ABC", suffix=""):
     s = DEFS + rect(0, 0, 540, 370, 0, g("violet" if reading else "warm"))
     s += dot(267, 226, 192, "ffffff", .16) + dot(267, 226, 154, "ffffff", .18)
     for direction in [1, -1]:
@@ -105,16 +109,28 @@ def cover(reading):
     s += sparkle(64, 252, .9, "ffffff", 7) + sparkle(482, 282, .7, "ffffff", -6)
     if reading:
         s += book()
-        s += letter("A", 172, 115, -14, .98, "pink", "bd3452")
-        s += letter("B", 271, 92, 5, 1.0, "gold", "e17425")
-        s += letter("C", 370, 119, 14, .98, "mint", "107c85")
+        s += letter(letters[0], 172, 115, -14, .98, "pink", "bd3452")
+        s += letter(letters[1], 271, 92, 5, 1.0, "gold", "e17425")
+        s += letter(letters[2], 370, 119, 14, .98, "mint", "107c85")
         s += sparkle(213, 154, .62, "fffce2")
     else:
         s += abacus()
         s += letter("1", 172, 85, -12, .84, "mint", "09747e")
         s += letter("2", 262, 71, 1, .83, "pink", "c2353a")
         s += letter("3", 358, 72, 10, .75, "blue", "3340aa")
-    render("reading" if reading else "math", 540, 370, s, 2, 3.8, True)
+    render("reading" + suffix if reading else "math", 540, 370, s, 2, 3.8, True)
+
+
+def localized():
+    cover(True, "גבא", "_he")
+    cover(True, "AБB", "_ru")
+    # A spinning top for the Russian letter Ю.
+    art = DEFS + rect(222, 34, 68, 440, 33, g("blue"))
+    art += path("M55 264Q160 46 256 53Q352 46 457 264Q420 381 256 436Q92 381 55 264", g("pink"))
+    art += path("M126 143Q245 210 386 143L430 212Q260 300 82 212Z", g("gold"))
+    art += path("M39 243Q256 343 473 243L468 305Q256 414 44 305Z", g("mint"))
+    art += oval(256, 74, 64, 44, g("blue"))
+    render("pic_top", 512, 512, art, 1, 3.8, False)
 
 
 def games():
@@ -151,3 +167,4 @@ if __name__ == "__main__":
     cover(True)
     cover(False)
     games()
+    localized()

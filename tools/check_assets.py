@@ -16,6 +16,7 @@ from PIL import Image, ImageFont
 import soundfile
 
 from narration import MAIN, lines
+from primer import reading_lines
 
 
 def require(condition, message):
@@ -64,6 +65,8 @@ def check(apk=None):
         ("voice", "OGG", "VORBIS", {f"{key}.ogg" for key in lines}),
         ("voice-he", "OGG", "VORBIS", localized),
         ("voice-ru", "OGG", "VORBIS", localized),
+        ("reading-he", "OGG", "VORBIS", {f"{key}.ogg" for key in reading_lines("he")}),
+        ("reading-ru", "OGG", "VORBIS", {f"{key}.ogg" for key in reading_lines("ru")}),
         ("phoneme", "WAV", "PCM_16", {f"{c}.wav" for c in ascii_lowercase}),
     ]:
         folder = MAIN / "assets" / name
@@ -104,17 +107,27 @@ def check(apk=None):
     vocabulary = {p.stem for p in artwork if p.stem.startswith("pic_")}
     ui = (MAIN / "java/dev/littlegrove/ui/Choices.kt").read_text()
     mapping = re.findall(r'"([a-z-]+)" to R\.drawable\.(pic_\w+)', ui)
+    primers = (MAIN / "java/dev/littlegrove/learn/Primers.kt").read_text()
+    local_pictures = set(re.findall(r'ReaderWord\("[^"]+", "(\w+)"', primers))
+    require(local_pictures <= dict(mapping).keys(), "Unmapped reading pictures")
     require(len(mapping) == len(vocabulary) == len(dict(mapping)), "Vocabulary and picture counts differ")
     for word, resource in mapping:
         require(resource == "pic_" + word.replace("-", "_") and resource in vocabulary, f"Bad picture: {word}")
-        require(f"word_{word}" in lines, f"No spoken word: {word}")
+        require(f"word_{word}" in lines or word in local_pictures, f"No spoken word: {word}")
     for path in artwork:
         with Image.open(path) as source:
             image = source.convert("RGBA")
             require(image.getbbox() is not None, f"Empty image: {path}")
             if apk:
                 with Image.open(io.BytesIO(packaged(f"drawable/{path.stem}"))) as rendered:
-                    require(image.size == rendered.size and image.tobytes() == rendered.convert("RGBA").tobytes(),
+                    # AAPT2 zeros the RGB of fully transparent pixels in some
+                    # optimized PNGs. Check every alpha and all visible colors.
+                    original = np.asarray(image)
+                    compiled = np.asarray(rendered.convert("RGBA"))
+                    visible = original[:, :, 3] != 0
+                    require(image.size == rendered.size and
+                            np.array_equal(original[:, :, 3], compiled[:, :, 3]) and
+                            np.array_equal(original[visible], compiled[visible]),
                             f"APK image differs from source: {path.name}")
     print(f"images: {len(artwork)} decoded, including {len(vocabulary)} vocabulary pictures")
 

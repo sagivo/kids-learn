@@ -7,7 +7,8 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class HandwritingTest {
-    private val all = ('A'..'Z').map { "$it" } + (0..10).map { "$it" }
+    private val original = ('A'..'Z').map { "$it" } + (0..10).map { "$it" }
+    private val all = original + "אבגדהוזחטיכךלמםנןסעפףצץקרשתАБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ".map { "$it" }
 
     @Test fun everyGuidedShapeCanBeDrawnWithLiftsAndSparseTouchEvents() {
         for (symbol in all) {
@@ -92,7 +93,7 @@ class HandwritingTest {
     }
 
     @Test fun aClearCopyOfAnotherSymbolIsNotCredited() {
-        for (target in all) for (other in all) {
+        for (target in original) for (other in original) {
             // A handwritten zero and a capital O can have identical contours.
             if (target == other || (target in "O0" && other in "O0")) continue
             assertFalse("$other for $target", matchesCopy(Handwriting[target], Handwriting[other], 3))

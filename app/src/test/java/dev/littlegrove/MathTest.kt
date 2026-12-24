@@ -14,7 +14,7 @@ internal fun Turn.prepareAnswer(): Turn {
         else -> this
     }
     return when {
-        first.blending -> first.copy(letterCount = item.word.length)
+        first.blending -> first.copy(letterCount = item.blendParts.size)
         first.composing -> (item.a until item.total).fold(first, Turn::pick).checkPart()
         first.counting -> (0 until first.slots).fold(first, Turn::pick)
         item.kind == Kind.MAKE -> (0 until item.a).fold(first, Turn::pick)

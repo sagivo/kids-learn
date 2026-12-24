@@ -25,7 +25,7 @@ import dev.littlegrove.learn.*
 @Composable
 fun Lesson(model: GroveModel, page: Page.Lesson) {
     val kid = model.current ?: return
-    val session = kid.progress(page.trail).active(page.focused) ?: return
+    val session = kid.progress(page.trail, page.lang).active(page.focused) ?: return
     val voice = LocalVoice.current
     val s = LocalStage.current
     val lang = strings
@@ -228,11 +228,11 @@ private fun Board(play: Play, modifier: Modifier) {
             contentAlignment = Alignment.Center,
         ) {
             val example = play.turn.wordExample
-            if (example != null) LeftToRight { WordDemonstration(play, example) }
+            if (example != null) WordDemonstration(play, example)
             else if (play.turn.modeling) MeetSymbol(play)
             else when (play.item.kind) {
                 Kind.TRACE, Kind.COPY -> WritingBoard(play)
-                Kind.SOUND, Kind.MATCH, Kind.BLEND, Kind.GAP, Kind.BUILD, Kind.STORY -> LeftToRight { ReadingBoard(play) }
+                Kind.SOUND, Kind.MATCH, Kind.BLEND, Kind.GAP, Kind.BUILD, Kind.STORY -> ReadingBoard(play)
                 else -> MathBoard(play)
             }
         }
@@ -244,11 +244,7 @@ private fun MeetSymbol(play: Play) {
     val s = LocalStage.current
     val item = play.item
     val number = item.kind == Kind.NUMBER
-    val print = when {
-        number -> item.value
-        item.value == "Q" -> "Qu  qu"
-        else -> "${item.value}  ${item.value.lowercase()}"
-    }
+    val print = if (number) item.value else item.forms
     val subject = item.topic.trail
     BoxWithConstraints(
         Modifier.fillMaxSize().padding(s.unit(32)).hear(strings.text("Hear the example", "שמיעת הדוגמה", "Послушать пример"), play::replay),

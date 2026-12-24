@@ -1,4 +1,4 @@
-# Little Grove 1.4
+# Little Grove 1.5
 
 Little Grove is available under the [MIT license](LICENSE). Third-party assets retain their [original licenses](docs/ASSETS.md).
 
@@ -8,7 +8,7 @@ An offline Android game for ages 3–6, designed for tablets and also playable o
 
 ## Install on a tablet or phone
 
-1. Use **Android 8.0 or later**. [Download the 1.4 preview APK](https://github.com/sagivo/kids-learn/releases/download/v1.4-preview/Little-Grove-1.4-preview.apk) or [build it from source](#build-from-source). Open the APK in Files. The same APK works on tablets and phones.
+1. Use **Android 8.0 or later**. [Build the 1.5 preview from source](#build-from-source) for reading lessons in all three languages. The [older 1.4 download](https://github.com/sagivo/kids-learn/releases/download/v1.4-preview/Little-Grove-1.4-preview.apk) teaches reading in English only. Open the APK in Files. The same APK works on tablets and phones.
 2. If Android asks, allow this file manager to install the app. Tap **Install**, then **Open**. You can turn that permission off again immediately.
 3. Choose a buddy, enter a first name or nickname (up to 16 characters), select an age and tap **Let’s play!** Set the media volume so you can comfortably hear the letter sounds.
 
@@ -20,7 +20,7 @@ The preview is non-debuggable and signed with a local Android debug key for side
 
 Tap the **globe** on the buddy, profile or home screen to choose **English**, **עברית**, **Русский** or **Device language**. The default follows the first supported language in Android’s preference list, with English as a fallback. On Android 13 and later, you can also use the system’s app language settings. The choice applies to everyone on this device. Switching languages preserves profiles and unfinished activities.
 
-The interface, family guidance, directions, comprehension questions and math stories follow your choice. Hebrew uses a right-to-left layout. Reading teaches **English** in all three modes, so the letters, phonics, words and read-along passages stay in English. Math expressions and English spelling keep their left-to-right order.
+**Reading and writing follow the selected language.** Hebrew starts with א and reads from right to left, Russian starts with Cyrillic А and English starts with A. Each child has a separate place in each language, including unfinished practice and reviews. Reading progress from older versions stays with English. Math progress is shared, with directions and stories in the selected language. Equations keep their left-to-right order.
 
 The guide speaks the selected language, including math, hints and feedback. All three voices are generated in advance and included with the game. They work offline, even on devices without a speech engine. The guide never reads profile names aloud.
 
@@ -32,7 +32,7 @@ Profiles stay on the device where they were created. Installing on a second devi
 
 ## Try the first lesson together
 
-Choose **Reading** to start with A or **Math** to start with 1. Watch the guide, touch the yellow dot and follow the path. Lift a finger between strokes. The dot shows where to start again.
+Choose **Reading** to start with the first letter or **Math** to start with 1. Watch the guide, touch the yellow dot and follow the path. Lift a finger between strokes. The dot shows where to start again.
 
 Later, the child can [write on a blank board](docs/screenshots/writing.png) and tap **Check**. If the guide suggests [checking the lines](docs/screenshots/retry.png), the child can add a stroke or tap **Undo** to remove the last one. The circular arrow clears the board. **Show me** brings back the guided path.
 
@@ -44,11 +44,15 @@ Later, the child can [write on a blank board](docs/screenshots/writing.png) and 
 
 Give the child time to try. Tap the animal or speech bubble to hear the directions again. **Show me** helps with the current step. After a hint or two unsuccessful tries, **Try later** moves on and schedules another opportunity. The house returns home. After four activities at ages 3–4 or five at ages 5–6, the guide suggests an [off-screen activity](docs/screenshots/break.png). There is no automatic next lesson, timer, streak, leaderboard or reward shop.
 
-For a quick look at a later skill, open **Grown-ups** on the home screen, answer the addition question and scroll down. Choose **Blending words** to hear *a* and *t* become *at*, or **Math stories** to work out what happens when Ollie brings Pip another ball. The home screen still returns to the child's regular lesson.
+For a quick look at a later skill, open **Grown-ups** on the home screen, answer the addition question and scroll down. Choose **Blending words** to try reading a word, or **Math stories** to work out what happens when Ollie brings Pip another ball. The home screen still returns to the child's regular lesson.
 
 ## What children practice
 
-**Reading · 206 activities.** Trace and copy capitals A–Z, [match uppercase and lowercase](docs/screenshots/case.png), and connect letters with pictures and sounds. The guide puts *a* and *t* together to make *at*. The child then [sounds out *cat*](docs/screenshots/blending.png) and chooses a picture. Across 28 three-letter words, children practice both decoding and [building words with tiles](docs/screenshots/building-portrait.png). Another 30 activities ask about a [missing first, middle or final sound](docs/screenshots/missing.png). In 16 [short stories](docs/screenshots/story.png), children can tap one word to hear it or follow the highlight with **Read along**. Each story ends with a question about meaning.
+**Reading.** Every language has 16 [short stories](docs/screenshots/story.png). Tap a word to hear it or follow the highlight with **Read along**. Each story ends with a question about meaning.
+
+- **Hebrew · 162 activities.** Trace and copy all 22 print letters and the five final forms. Match כ to ך and the other final pairs. Read pointed words such as דָּג, find missing letters and build 20 words from right to left. Vowel marks stay with their letters.
+- **Russian · 208 activities.** Trace and copy all 33 Cyrillic capitals, match them with lowercase letters, and explore examples including ёж, съёмка and конь. Practice reading, completing and spelling 20 words such as кот and луна.
+- **English · 206 activities.** Trace and copy capitals A–Z, [match uppercase and lowercase](docs/screenshots/case.png), and connect letters with pictures and sounds. The guide puts *a* and *t* together to make *at*. The child then [sounds out *cat*](docs/screenshots/blending.png) and chooses a picture. Across 28 three-letter words, children practice both decoding and [building words with tiles](docs/screenshots/building-portrait.png). Another 30 activities ask about a [missing first, middle or final sound](docs/screenshots/missing.png).
 
 **Numbers and math · 157 activities.** Draw and identify numerals 0–10, touch each apple once, recognize small groups at a glance, make sets and compare quantities. Work out the number [just before or after](docs/screenshots/order.png) another number. [Join groups](docs/screenshots/adding.png), [take objects away](docs/screenshots/subtract.png), or [fill a frame](docs/screenshots/frame.png) and decide how many dots were added. The bank includes 18 additions, 18 subtractions, 21 activities about the parts of a number and 12 everyday problems within 10. Try acting out a problem with real objects and asking, “What changed?”
 
@@ -105,7 +109,7 @@ On Windows, use `gradlew.bat`. The package is `dev.littlegrove`. The preview and
 
 Version 1.4 passed 68 JVM tests and Android lint in each of the debug and preview variants. Both APKs passed the media checks for 955 clips, including 251 Hebrew and 251 Russian guide recordings. The preview passed signature and 16 KB alignment checks. On a fresh Android 15 tablet emulator, the update from 1.3 kept a profile and its partly traced A. With the device speech engine disabled, Android reported playback durations matching Hebrew and Russian prompts and the shared English letter name. Mute and language choices survived restarts. The [speech notes](docs/ASSETS.md#hebrew-and-russian) describe automated review and its limits.
 
-Version 1.3 includes four [language tests](app/src/test/java/dev/littlegrove/LanguageTest.kt) covering locale codes, quantities, activity descriptions, feedback, pictures and the choice of local speech or recorded English audio. On an Android 15 tablet emulator, switching languages kept a new profile and its partly traced A through a restart. Hebrew spelling tiles and the grown-up keypad retained their left-to-right order. The checks also covered Russian math stories and a 320 × 568 dp display in both orientations.
+The [language tests](app/src/test/java/dev/littlegrove/LanguageTest.kt) check the alphabets, stories, speech assets, curriculum progression, and saved lessons for each language. On a fresh Android 15 Pixel Tablet emulator, run `python3 tools/test_reading.py --serial emulator-5554 --apk app/build/outputs/apk/preview/app-preview.apk` with the appropriate serial to check switching languages, spelling, read-along, Hebrew reading direction and resuming after a restart. Add `--upgrade-from dist/Little-Grove-1.4-preview.apk` to start with a partly traced English A, switch the interface to Hebrew and check that each lesson opens in the right language after the update.
 
 The 1.2 build passed all 52 JVM tests in each of the debug and preview variants. Offline Android lint reported no issues in either variant. Simulated paths at ages 3 and 6 reached all 363 activities with independent answers and with a mix of hints, retries and deferrals. Both APKs passed the [asset checks](docs/ASSETS.md#verify-the-bundled-assets): 415 narration clips, 26 isolated letter sounds, 61 images, three fonts and the license texts. The preview also passed signature and 16 KB alignment checks.
 
@@ -129,6 +133,6 @@ python3 tools/test_tablet.py --serial emulator-5554 --apk app/build/outputs/apk/
 
 The script refuses to run if Little Grove is already installed. It creates Mia and Sam, switches between their lessons and checks that unfinished work survives a restart. It also creates Jo, undoes an incorrect stroke, finishes a handwritten A after rotating the tablet, changes Jo's age and buddy, then cancels and confirms removal in separate attempts. Mia and Sam remain for inspection.
 
-To test a tablet update, use another empty emulator, pass `--upgrade-from` with the path of the old APK and use a **1.4 APK signed by the same key** for `--apk`. The supplied previews share a key.
+To test a tablet update, use another empty emulator, pass `--upgrade-from` with the path of the old APK and use a **1.5 APK signed by the same key** for `--apk`.
 
 The emulators ran without audible output. Playback callbacks and file checks cannot establish pronunciation or clarity. Physical device ergonomics, assistive technology and learning outcomes still need [human review](docs/RESEARCH.md#what-to-check-with-a-child).

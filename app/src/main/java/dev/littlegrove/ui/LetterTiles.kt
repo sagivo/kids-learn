@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import dev.littlegrove.learn.Kind
+import dev.littlegrove.learn.Language
 import dev.littlegrove.learn.Trail
 
 /** The individual letters move to their natural widths; the final label is
@@ -31,19 +32,21 @@ fun LetterLine(play: Play, modifier: Modifier) {
     val calm = LocalCalm.current
     val word = play.item.value
     val building = play.item.kind == Kind.BUILD
+    val parts = if (building) play.item.letters else play.item.blendParts
     val together = play.solved || (!building && !play.blending)
     val join by animateFloatAsState(
         if (together) 1f else 0f, tween(if (calm) 0 else 480, if (calm) 0 else 120), label = "blend",
     )
     BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
         val gap = s.unit(16)
-        val side = minOf((maxWidth - gap * (word.length - 1)) / word.length, maxHeight * .87f, s.unit(168))
+        val side = minOf((maxWidth - gap * (parts.size - 1)) / parts.size, maxHeight * .87f, s.unit(168))
         val radius = side * .17f
-        val font = with(LocalDensity.current) { (side * (.68f + join * .07f)).toSp() }
-        val ink = Modifier.offset(y = -side * .045f)
+        val multi = !building && play.lang != Language.EN
+        val font = with(LocalDensity.current) { (side * if (multi) .50f else .68f + join * .07f).toSp() }
+        val ink = if (play.lang == Language.HE) Modifier else Modifier.offset(y = -side * .045f)
         val whole = join == 1f
         val listen = if (whole) Modifier.hear(
-            if (play.solved) strings.hearWord else strings.text("Hear the sounds", "שמיעת הצלילים", "Послушать звуки"), onClick = play::hearLetters,
+            if (play.solved) strings.hearWord else strings.text("Hear the sounds", "שמיעת חלקי המילה", "Послушать по частям"), onClick = play::hearLetters,
         ) else Modifier
         val backdrop = if (join == 0f) Modifier else Modifier.raised(
             radius, Teal.copy(alpha = join), DarkTeal.copy(alpha = join), s.unit(6) * join,
@@ -54,18 +57,19 @@ fun LetterLine(play: Play, modifier: Modifier) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (whole) {
-                if (play.voice.position < 0) Words(word, font, ink, Color.White, Print)
-                else word.forEachIndexed { index, letter ->
-                    Words("$letter", font, ink, if (play.voice.position == index) Butter else Color.White, Print)
+                if (play.voice.position < 0) Words(play.item.printedWord, font, ink, Color.White, Print)
+                else parts.forEachIndexed { index, letter ->
+                    val spoken = play.voice.position == index || multi && play.voice.position == 1
+                    Words(letter, font, ink, if (spoken) Butter else Color.White, Print)
                 }
                 return@Row
             }
-            word.forEachIndexed { index, ch ->
+            parts.forEachIndexed { index, ch ->
                 val next = !together && index == play.sounded
                 val filled = together || index < play.sounded
                 val cell = Modifier.widthIn(min = side * (1f - join)).fillMaxHeight()
                 if (building && !filled) {
-                    Space(cell, side, next, if (next && play.showAnswer) ch else null)
+                    Space(cell, side, next, if (next && play.showAnswer) word[index] else null)
                 } else {
                     val color by animateColorAsState(
                         if (filled) Teal else if (next) Purple else Trail.READING.wash,
@@ -73,8 +77,10 @@ fun LetterLine(play: Play, modifier: Modifier) {
                     )
                     val sound = when {
                         together -> Modifier
-                        building -> Modifier.hear(strings.soundOf(ch)) { play.voice.say("@$ch") }
-                        else -> Modifier.tap(if (play.voice.enabled) strings.soundOf(ch) else strings.text("Select $ch", "בחירת $ch", "Выбрать $ch"), enabled = filled || next) {
+                        building -> Modifier.hear(strings.hear(ch)) { play.voice.say(play.item.letterClip(word[index])) }
+                        else -> Modifier.tap(if (play.voice.enabled) {
+                            if (multi) strings.hear(if (index == 0) ch else play.item.printedWord) else strings.soundOf(ch)
+                        } else strings.text("Select $ch", "בחירת $ch", "Выбрать $ch"), enabled = filled || next) {
                             play.letter(index)
                         }
                     }
@@ -84,7 +90,7 @@ fun LetterLine(play: Play, modifier: Modifier) {
                         ),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Words("$ch", font, ink, if (filled || next) Color.White else Ink, Print)
+                        Words(ch, font, ink, if (filled || next) Color.White else Ink, Print)
                         if (next) Box(
                             Modifier.align(Alignment.BottomCenter).padding(bottom = side * .055f)
                                 .size(side * .09f).background(Butter, CircleShape),

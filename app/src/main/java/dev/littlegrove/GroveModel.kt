@@ -39,7 +39,7 @@ sealed interface Page {
         var board by mutableStateOf(initial)
     }
     data class GameBreak(val game: Game) : Page
-    data class Lesson(val trail: Trail, val focused: Boolean) : Page
+    data class Lesson(val trail: Trail, val focused: Boolean, val lang: Language) : Page
     data class Break(val item: Exercise) : Page
 }
 
@@ -173,10 +173,10 @@ class GroveModel(application: Application) : AndroidViewModel(application) {
         if (playing.board.solved) stopClock()
     }
 
-    fun start(trail: Trail, focus: Topic? = null, first: Exercise? = null) {
+    fun start(trail: Trail, lang: Language, focus: Topic? = null, first: Exercise? = null) {
         val kid = current ?: return
-        replace(kid.update(trail, Coach.begin(kid, trail, focus, first)))
-        go(Page.Lesson(trail, focus != null))
+        replace(kid.update(trail, Coach.begin(kid, trail, focus, first, lang)))
+        go(Page.Lesson(trail, focus != null, lang))
     }
 
     private fun interact(update: (Turn) -> Turn) = change { progress, focused -> progress.updateTurn(focused, update) }
@@ -194,15 +194,15 @@ class GroveModel(application: Application) : AndroidViewModel(application) {
     private fun change(update: (Progress, Boolean) -> Progress) {
         val lesson = page as? Page.Lesson ?: return
         val kid = current ?: return
-        replace(kid.update(lesson.trail, update(kid.progress(lesson.trail), lesson.focused)))
+        replace(kid.update(lesson.trail, update(kid.progress(lesson.trail, lesson.lang), lesson.focused)))
     }
 
     fun advance(deferred: Boolean = false) {
         val lesson = page as? Page.Lesson ?: return
         val kid = current ?: return
-        val progress = kid.progress(lesson.trail)
+        val progress = kid.progress(lesson.trail, lesson.lang)
         val session = progress.active(lesson.focused) ?: return
-        val next = Coach.next(kid, lesson.trail, lesson.focused, deferred)
+        val next = Coach.next(kid, lesson.trail, lesson.focused, deferred, lesson.lang)
         if (next == progress) return
         copyStrokes.clear()
         replace(kid.update(lesson.trail, next))

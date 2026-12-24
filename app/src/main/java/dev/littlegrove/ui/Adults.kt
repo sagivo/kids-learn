@@ -152,7 +152,7 @@ private fun MotionSetting(model: GroveModel) {
 @Composable
 private fun ProgressCard(model: GroveModel, kid: Child, trail: Trail, modifier: Modifier) {
     val s = LocalStage.current
-    val progress = kid.progress(trail)
+    val progress = kid.progress(trail, strings)
     val current = progress.session?.turn?.takeUnless { it.solved }
     val upcoming = current?.item ?: Coach.recommend(trail, progress)
     val lang = strings
@@ -170,7 +170,7 @@ private fun ProgressCard(model: GroveModel, kid: Child, trail: Trail, modifier: 
         Spacer(Modifier.height(3.dp))
         Column(
             Modifier.fillMaxWidth().background(trail.wash, RoundedCornerShape(20.dp))
-                .tap(lang.practice(label)) { model.start(trail, idea.item.topic, idea.item) }
+                .tap(lang.practice(label)) { model.start(trail, lang, idea.item.topic, idea.item) }
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
@@ -184,11 +184,11 @@ private fun ProgressCard(model: GroveModel, kid: Child, trail: Trail, modifier: 
         }
         Spacer(Modifier.height(3.dp))
         Topic.entries.filter { it.trail == trail }.forEach { topic ->
-            val bank = Curriculum.topic(topic)
+            val bank = Curriculum.topic(topic, lang)
             val independent = bank.count { (progress.records[it.id]?.independent ?: 0) > 0 }
             HorizontalDivider(color = Color(0xFFE3E6DA))
             Row(
-                Modifier.fillMaxWidth().heightIn(min = 48.dp).tap { model.start(trail, topic) },
+                Modifier.fillMaxWidth().heightIn(min = 48.dp).tap { model.start(trail, lang, topic) },
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {

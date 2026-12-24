@@ -23,21 +23,14 @@ function showInstall() {
 document.querySelector('a[href="#install"]').addEventListener('click', showInstall);
 if (location.hash === '#install') showInstall();
 
-function setupChoices(selector, onChoose) {
-  const buttons = document.querySelectorAll(`${selector} button`);
-  for (const button of buttons) {
-    button.addEventListener('click', () => {
-      for (const option of buttons) option.setAttribute('aria-pressed', option === button);
-      onChoose(button);
-    });
-  }
-  onChoose(document.querySelector(`${selector} [aria-pressed="true"]`));
-}
-
+const subjects = document.querySelectorAll('.subjects button');
 const examples = document.querySelectorAll('.examples');
-setupChoices('.subjects', button => {
+function showSubject(button) {
+  for (const option of subjects) option.setAttribute('aria-pressed', option === button);
   for (const group of examples) group.hidden = group.id !== button.getAttribute('aria-controls');
-});
+}
+for (const button of subjects) button.addEventListener('click', () => showSubject(button));
+showSubject(subjects[0]);
 document.querySelector('.subjects').hidden = false;
 
 const tour = document.querySelector('.tour');
@@ -84,45 +77,38 @@ dialog.addEventListener('click', event => {
 });
 
 const voice = new Audio();
-const greeting = document.querySelector('.greeting');
+const transcript = document.querySelector('.transcript');
 const transcripts = {
-  he: {
-    ollie: 'שלום! אני אולי. איך קוראים לך?',
-    pip: 'שלום! אני פיפ. איך קוראים לך?',
-    clover: 'שלום! אני קלובר. איך קוראים לך?',
-    maple: 'שלום! אני מייפל. איך קוראים לך?',
-  },
-  ru: {
-    ollie: 'Привет! Меня зовут Олли. А тебя?',
-    pip: 'Привет! Я Пип. Как тебя зовут?',
-    clover: 'Привет! Я Кловер. Как тебя зовут?',
-    maple: 'Привет! Я Мейпл. Как тебя зовут?',
-  },
+  en: 'Pip has one ball. Ollie brings one more. Do we add, or take away?',
+  he: 'לפיפ יש כדור אחד. אולי מביא עוד אחד. מה נעשה? נוסיף או נוריד?',
+  ru: 'У Пипа один мяч. А вот и Олли с ещё одним мячом. Прибавим или уберём?',
 };
-function stopSpeaking() {
-  document.querySelector('.speaking')?.classList.remove('speaking');
+transcript.textContent = transcripts.en;
+const languages = document.querySelectorAll('.languages button');
+document.querySelector('.languages').hidden = false;
+document.querySelector('#play-hint').hidden = false;
+function setPlaying(active) {
+  for (const button of languages) button.setAttribute('aria-pressed', button === active);
 }
-voice.addEventListener('ended', stopSpeaking);
-setupChoices('.languages', button => {
-  voice.pause();
-  stopSpeaking();
-  greeting.lang = button.lang;
-  greeting.textContent = '';
-});
-document.querySelector('#listen').hidden = false;
-for (const buddy of document.querySelectorAll('.guides button')) {
-  buddy.disabled = false;
-  buddy.addEventListener('click', () => {
-    stopSpeaking();
-    buddy.classList.add('speaking');
-    const name = buddy.dataset.name;
-    const lang = greeting.lang;
-    greeting.textContent = lang === 'en'
-      ? `Hi, I’m ${buddy.textContent.trim()}! What’s your name?`
-      : transcripts[lang][name];
-    voice.src = `voices/${name}${lang === 'en' ? '' : `-${lang}`}.mp3`;
-    voice.play().catch(error => {
-      if (error.name !== 'AbortError') stopSpeaking();
-    });
+voice.addEventListener('ended', () => setPlaying(null));
+for (const button of languages) {
+  button.addEventListener('click', async () => {
+    voice.pause();
+    if (button.getAttribute('aria-pressed') === 'true') {
+      setPlaying(null);
+      return;
+    }
+    setPlaying(button);
+    transcript.lang = button.lang;
+    transcript.textContent = transcripts[button.lang];
+    voice.src = `voices/math-${button.lang}.mp3`;
+    try {
+      await voice.play();
+    } catch (error) {
+      if (error.name === 'AbortError') return;
+      setPlaying(null);
+      transcript.lang = 'en';
+      transcript.textContent = 'Couldn’t play the audio. Tap a language to try again.';
+    }
   });
 }

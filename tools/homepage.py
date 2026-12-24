@@ -9,21 +9,20 @@ from paint import at, flower, g, grad, group, leaf, oval, path, stroke
 
 
 def friends():
-    # Use the owl's golden gradient for the stars and scarf.
+    # Use the golden gradient for the stars and scarf.
     art = buddies.DEFS + covers.DEFS.replace('id="gold"', 'id="yellow"').replace('id="pink"', 'id="coral"').replace('id="blue"', 'id="cobalt"')
     art += oval(400, 505, 360, 35, "467423", .22)
     art += oval(396, 529, 235, 23, "587226", .23)
     for x, scale in [(90, 1.2), (166, 1.45), (645, 1.3), (725, 1.1)]:
         art += meadow.grass(x, 486, scale, "65b342")
     for x, y, scale, angle, draw in [
-        (174, 365, .76, -10, buddies.fox),
-        (638, 345, .86, 10, buddies.bunny),
-        (397, 280, 1.03, -3, buddies.owl),
+        (224, 313, 1.02, -7, buddies.fox),
+        (567, 310, 1.04, 7, buddies.bear),
     ]:
         art += oval(x, 495, 92, 15, "507022", .26)
         art += at(group(draw(False), "translate(-200 -200)"), x, y, scale, angle)
     art += at(group(covers.book(), "translate(-270 -255)"), 398, 486, 1.15)
-    art += covers.letter("A", 142, 149, -18, .62, "coral", "ce4357")
+    art += covers.letter("A", 95, 91, -18, .62, "coral", "ce4357")
     art += covers.letter("2", 632, 97, 14, .62, "cobalt", "3755ba")
     art += covers.star(345, 48, .98, -14)
     art += covers.star(764, 183, .68, 10)
@@ -72,4 +71,3 @@ if __name__ == "__main__":
     trail = stroke("M7 86Q84 97 70 58C61 30 31 72 81 70Q120 67 138 38", "509995", 3, .8, "5 9")
     paint.render("butterfly", 196, 106, trail + meadow.butterfly(158, 32, .87, 22, "ff996e", "ff4f54"))
     paint.render("cloud", 300, 144, meadow.cloud(150, 113, 1))
-    paint.render("owl", 352, 364, buddies.DEFS + at(buddies.owl(False), -24, -16), .6)

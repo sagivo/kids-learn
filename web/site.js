@@ -79,9 +79,9 @@ dialog.addEventListener('click', event => {
 const voice = new Audio();
 const transcript = document.querySelector('.transcript');
 const transcripts = {
-  en: 'Pip has one ball. Ollie brings one more. Do we add, or take away?',
-  he: 'לפיפ יש כדור אחד. אולי מביא עוד אחד. מה נעשה? נוסיף או נוריד?',
-  ru: 'У Пипа один мяч. А вот и Олли с ещё одним мячом. Прибавим или уберём?',
+  en: 'Pip has one ball. Maple brings one more. Do we add, or take away?',
+  he: 'לפיפ יש כדור אחד. מייפל מביאה עוד אחד. מה נעשה? נוסיף או נוריד?',
+  ru: 'У Пипа один мяч. А вот и Мейпл с ещё одним мячом. Прибавим или уберём?',
 };
 transcript.textContent = transcripts.en;
 const languages = document.querySelectorAll('.languages button');

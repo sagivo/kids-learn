@@ -1,4 +1,4 @@
-"""Landscape and portrait stages for Little Grove."""
+"""Landscape and portrait stages for Pip and Maple."""
 from math import pi, sin, cos
 from random import Random
 from paint import *

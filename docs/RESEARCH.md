@@ -1,6 +1,6 @@
-# How Little Grove teaches
+# How Pip and Maple teaches
 
-The goal is for a child to do something with a letter, sound or quantity, explain it to someone, and try it again later with less help. Little Grove is designed for short, shared practice at ages 3–6. The research below informed its design. The app itself has yet to be evaluated with children or educators.
+The goal is for a child to do something with a letter, sound or quantity, explain it to someone, and try it again later with less help. Pip and Maple is designed for short, shared practice at ages 3–6. The research below informed its design. The app itself has yet to be evaluated with children or educators.
 
 ## What informed the lessons
 
@@ -15,11 +15,11 @@ The goal is for a child to do something with a letter, sound or quantity, explai
 
 ### Lessons from existing apps
 
-These are observations from the publishers' product descriptions. They informed interaction choices; they provide no evidence of Little Grove's effectiveness.
+These are observations from the publishers' product descriptions. They informed interaction choices; they provide no evidence of Pip and Maple's effectiveness.
 
-- [Khan Academy Kids — Learning Path](https://khankids.zendesk.com/hc/en-us/articles/360048828572-Learn-more-about-the-Learning-Path) describes topic-specific progression and more support for a difficult skill. Little Grove stores a separate record per activity per child. Grown-ups can also open a particular topic while preserving the regular lesson.
-- [Teach Your Monster to Read](https://www.teachyourmonster.org/teach-your-monster-to-read-overview/) describes moving from letter–sound matching through blending, segmenting and sentence comprehension. In Little Grove the child can read `cat` before finishing the alphabet. Tapping or sliding `c`, `a`, `t` into place later asks the child to work in the opposite direction, from the spoken word to its letters.
-- [Teach Your Monster Number Skills](https://www.teachyourmonster.org/number-skills-overview/) describes one-to-one counting, recognizing small groups at a glance, and visual representations of number relationships. Little Grove starts with small sets, offers untimed groups of 1–4 apples, represents neighboring numbers with dots and explores ways to make 5 and 10.
+- [Khan Academy Kids — Learning Path](https://khankids.zendesk.com/hc/en-us/articles/360048828572-Learn-more-about-the-Learning-Path) describes topic-specific progression and more support for a difficult skill. Pip and Maple stores a separate record per activity per child. Grown-ups can also open a particular topic while preserving the regular lesson.
+- [Teach Your Monster to Read](https://www.teachyourmonster.org/teach-your-monster-to-read-overview/) describes moving from letter–sound matching through blending, segmenting and sentence comprehension. In Pip and Maple the child can read `cat` before finishing the alphabet. Tapping or sliding `c`, `a`, `t` into place later asks the child to work in the opposite direction, from the spoken word to its letters.
+- [Teach Your Monster Number Skills](https://www.teachyourmonster.org/number-skills-overview/) describes one-to-one counting, recognizing small groups at a glance, and visual representations of number relationships. Pip and Maple starts with small sets, offers untimed groups of 1–4 apples, represents neighboring numbers with dots and explores ways to make 5 and 10.
 
 ## Thinking games by age
 

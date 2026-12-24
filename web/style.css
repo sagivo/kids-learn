@@ -250,7 +250,7 @@ h3 { font: 600 clamp(25px, 2.1vw, 32px)/1.15 var(--title) }
 article h3 { margin: 24px 10px 10px }
 article p { padding: 0 7% 28px; font-size: clamp(16px, 1.36vw, 19px) }
 #buddies { background: #daf5e4; padding-bottom: 32px }
-.guides { grid-template-columns: repeat(4, 1fr); max-width: 900px; margin-inline: auto }
+.guides { grid-template-columns: repeat(2, 1fr); max-width: 440px; margin-inline: auto }
 .guides figure { margin: 0 }
 .guides img { display: block; width: 100%; aspect-ratio: 1 }
 .guides figcaption { margin-top: 8px; font: 570 22px/1.2 var(--title) }

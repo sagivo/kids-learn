@@ -8,7 +8,7 @@ import org.junit.Test
 import java.io.File
 
 class LearningTest {
-    private val child = Child("unique", "Sam", 4, Buddy.Clover)
+    private val child = Child("unique", "Sam", 4, Buddy.Pip)
 
     private fun Child.play(trail: Trail, support: Boolean = false, focus: Topic? = null): Child {
         val p = Coach.begin(this, trail, focus)

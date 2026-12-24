@@ -1,4 +1,4 @@
-"""Decode Little Grove's local media. Optionally check the APK against its source."""
+"""Decode Pip and Maple's local media. Optionally check the APK against its source."""
 
 import argparse
 import csv

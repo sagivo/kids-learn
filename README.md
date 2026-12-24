@@ -1,14 +1,14 @@
-# Little Grove 1.5
+# Pip and Maple 1.5
 
-Little Grove is available under the [MIT license](LICENSE). Third-party assets retain their [original licenses](docs/ASSETS.md).
+[Pip and Maple](https://pipandmaple.com/) is available under the [MIT license](LICENSE). Third-party assets retain their [original licenses](docs/ASSETS.md).
 
-An offline Android game for ages 3–6, designed for tablets and also playable on phones. Children learn to write letters and numerals, sound out words, read short stories and work with quantities up to 20. Each child chooses Ollie the owl, Pip the fox, Clover the rabbit or Maple the bear as their profile picture and animated guide.
+An offline Android game for ages 3–6, designed for tablets and also playable on phones. Children learn to write letters and numerals, sound out words, read short stories and work with quantities up to 20. Each child chooses either Pip the fox or Maple the bear as their profile picture and animated guide. Siblings can pick the same buddy and switch later in **Grown-ups → Edit profile**.
 
-![Four animal guides to choose from in Little Grove](docs/screenshots/buddies.png)
+![Two animal guides to choose from in Pip and Maple](docs/screenshots/buddies.png)
 
 ## Install on a tablet or phone
 
-1. Use **Android 8.0 or later**. [Build the 1.5 preview from source](#build-from-source) for the extended math path and reading lessons in all three languages. The [older 1.4 download](https://github.com/sagivo/kids-learn/releases/download/v1.4-preview/Little-Grove-1.4-preview.apk) teaches reading in English only. Open the APK in Files. The same APK works on tablets and phones.
+1. Use **Android 8.0 or later**. [Download the 1.5 preview](https://github.com/sagivo/pip-and-maple/releases/download/v1.5-preview/Pip-and-Maple-1.5-preview.apk). Open the APK in Files. The same APK works on tablets and phones.
 2. If Android asks, allow this file manager to install the app. Tap **Install**, then **Open**. You can turn that permission off again immediately.
 3. Choose a buddy, enter a first name or nickname (up to 16 characters), select an age and tap **Let’s play!** Set the media volume so you can comfortably hear the letter sounds.
 
@@ -38,13 +38,13 @@ After tracing a letter, the child comes back to draw over pale lines in their ow
 
 | Reading | Numbers and math |
 | --- | --- |
-| ![Pip helping a child trace the next stroke of A](docs/screenshots/tracing.png) | ![Writing 1 beside a single dot](docs/screenshots/numeral.png) |
+| ![Pip helping a child trace the next stroke of A](docs/screenshots/tracing.png) | ![Tracing 2 beside two dots](docs/screenshots/numeral.png) |
 | ![Joining the sounds of a and t to make at](docs/screenshots/model.png) | ![Counting two apples and choosing a numeral](docs/screenshots/counting.png) |
 | ![Putting letters in order to build a word](docs/screenshots/building.png) | ![Choosing what happens to the balls in a math story](docs/screenshots/math-story.png) |
 
 Give the child time to try. Tap the animal or speech bubble to hear the directions again. **Show me** helps with the current step. After a hint or two unsuccessful tries, **Try later** moves on and schedules another opportunity. The house returns home. After four activities at ages 3–4 or five at ages 5–6, the guide suggests an [off-screen activity](docs/screenshots/break.png). There is no automatic next lesson, timer, streak, leaderboard or reward shop.
 
-For a quick look at a later skill, open **Grown-ups** on the home screen, answer the addition question and scroll down. Choose **Blending words** to try reading a word, or **Math stories** to work out what happens when Ollie brings Pip another ball. The home screen still returns to the child's regular lesson.
+For a quick look at a later skill, open **Grown-ups** on the home screen, answer the addition question and scroll down. Choose **Blending words** to try reading a word, or **Math stories** to work out what happens when Maple brings Pip another ball. The home screen still returns to the child's regular lesson.
 
 ## What children practice
 
@@ -112,9 +112,11 @@ On Windows, use `gradlew.bat`. The package is `dev.littlegrove`. The preview and
 - [GroveModel](app/src/main/java/dev/littlegrove/GroveModel.kt) and [FamilyStore](app/src/main/java/dev/littlegrove/FamilyStore.kt) — navigation, profiles and ordered saves. [Voice](app/src/main/java/dev/littlegrove/Voice.kt) — interruptible local audio.
 - [Language picker](app/src/main/java/dev/littlegrove/ui/LanguagePicker.kt), [translations](app/src/main/java/dev/littlegrove/learn/Language.kt), [lesson text](app/src/main/java/dev/littlegrove/learn/LessonText.kt) and [spoken prompts](app/src/main/java/dev/littlegrove/learn/Narration.kt).
 - [JVM tests](app/src/test/java/dev/littlegrove/) — curriculum reachability, independent and supported practice, handwriting, letter placement, counting, interruptions, serialization and asset coverage.
-- [Homepage](web/) — Cloudflare Pages publishes this directory from `main` with no build step. Open `web/index.html` locally to preview it. The [illustration script](tools/homepage.py) uses the same Python dependencies as the game artwork. When publishing a new APK, update both download links and the version and size in `web/index.html` along with this README.
+- [Homepage](web/) — Cloudflare Pages publishes this directory from `main` with no build step. The [domain Worker](tools/domain.js) serves the Pages origin on `pipandmaple.com` and redirects `www` to the apex. Run `wrangler deploy --config tools/wrangler.jsonc` only when the Worker or its [domain configuration](tools/wrangler.jsonc) changes. Open `web/index.html` locally to preview it. The [illustration script](tools/homepage.py) uses the same Python dependencies as the game artwork. When publishing a new APK, update both download links and the version and size in `web/index.html` along with this README.
 
 ### Verification
+
+The 1.5 preview passed 83 JVM tests, Android lint (three warnings, no errors), APK signature and 16 KB alignment checks, and the bundled media checks for 1,211 audio clips and 99 images. The Android package ID remains `dev.littlegrove` so existing installations can update in place. Earlier owl and rabbit profiles now use Pip and Maple respectively.
 
 Version 1.4 passed 68 JVM tests and Android lint in each of the debug and preview variants. Both APKs passed the media checks for 955 clips, including 251 Hebrew and 251 Russian guide recordings. The preview passed signature and 16 KB alignment checks. On a fresh Android 15 tablet emulator, the update from 1.3 kept a profile and its partly traced A. With the device speech engine disabled, Android reported playback durations matching Hebrew and Russian prompts and the shared English letter name. Mute and language choices survived restarts. The [speech notes](docs/ASSETS.md#hebrew-and-russian) describe automated review and its limits.
 
@@ -140,7 +142,7 @@ To repeat the [tablet test](tools/test_tablet.py), start an **empty, disposable 
 python3 tools/test_tablet.py --serial emulator-5554 --apk app/build/outputs/apk/preview/app-preview.apk --screenshots captures
 ```
 
-The script refuses to run if Little Grove is already installed. It creates Mia and Sam, switches between their lessons and checks that unfinished work survives a restart. It also creates Jo, undoes an incorrect stroke, finishes a handwritten A after rotating the tablet, changes Jo's age and buddy, then cancels and confirms removal in separate attempts. Mia and Sam remain for inspection.
+The script refuses to run if Pip and Maple is already installed. It creates Mia and Sam, switches between their lessons and checks that unfinished work survives a restart. It also creates Jo, undoes an incorrect stroke, finishes a handwritten A after rotating the tablet, changes Jo's age and buddy, then cancels and confirms removal in separate attempts. Mia and Sam remain for inspection.
 
 To test a tablet update, use another empty emulator, pass `--upgrade-from` with the path of the old APK and use a **1.5 APK signed by the same key** for `--apk`.
 

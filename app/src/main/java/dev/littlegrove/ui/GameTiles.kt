@@ -107,8 +107,6 @@ internal fun MemoryBoard(board: Memory, hints: Set<Int>, tap: (Int) -> Unit) {
 @Composable
 internal fun PuzzleBoard(board: Puzzle, hints: Set<Int>, tap: (Int) -> Unit) {
     val painter = painterResource(when (board.buddy) {
-        Buddy.Ollie -> R.drawable.ollie
-        Buddy.Clover -> R.drawable.clover
         Buddy.Maple -> R.drawable.maple
         Buddy.Pip -> R.drawable.pip
     })

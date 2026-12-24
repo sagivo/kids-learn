@@ -307,7 +307,7 @@ fun Brand() {
         horizontalArrangement = Arrangement.spacedBy(s.unit(8)),
     ) {
         Sprout(s.touch * .61f)
-        Words("Little Grove", s.font(27), Modifier.widthIn(max = s.w * .32f), face = Display, fit = true)
+        Words("Pip and Maple", s.font(27), Modifier.widthIn(max = s.w * .32f), face = Display, fit = true)
     }
 }
 
@@ -355,9 +355,7 @@ fun BuddyImage(
     description: String? = null,
 ) {
     val art = when (buddy) {
-        Buddy.Ollie -> if (happy) R.drawable.ollie_happy else R.drawable.ollie
         Buddy.Pip -> if (happy) R.drawable.pip_happy else R.drawable.pip
-        Buddy.Clover -> if (happy) R.drawable.clover_happy else R.drawable.clover
         Buddy.Maple -> if (happy) R.drawable.maple_happy else R.drawable.maple
     }
     val tilt = remember { Animatable(0f) }

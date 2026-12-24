@@ -3,12 +3,17 @@ package dev.littlegrove.learn
 import dev.littlegrove.games.Game
 import dev.littlegrove.games.GameSettings
 import dev.littlegrove.games.GameUse
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonNames
 import kotlin.random.Random
 
+// Earlier installations stored the guide by name in each child profile.
+@OptIn(ExperimentalSerializationApi::class)
 @Serializable
 enum class Buddy(val animal: String) {
-    Ollie("owl"), Pip("fox"), Clover("rabbit"), Maple("bear")
+    @JsonNames("Ollie") Pip("fox"),
+    @JsonNames("Clover") Maple("bear"),
 }
 
 @Serializable

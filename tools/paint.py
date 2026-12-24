@@ -1,4 +1,4 @@
-"""Shared vector drawing helpers for the original Little Grove illustrations.
+"""Shared vector drawing helpers for the original Pip and Maple illustrations.
 
 Only the rendered WebP artwork ships in the app. Authoring tools use Pillow,
 NumPy and resvg-py. All coordinates in the drawings are independent of pixels.

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Little Grove</string>
+    <string name="app_name">Pip and Maple</string>
     <color name="sky">#B3EAF5</color>
     <style name="GroveTheme" parent="android:style/Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/sky</item>

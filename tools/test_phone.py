@@ -16,7 +16,7 @@ class Phone(Tablet):
         if self.shell("getprop", "ro.kernel.qemu") != "1" or int(self.shell("getprop", "ro.build.version.sdk")) < 35:
             raise RuntimeError("Use a disposable Android 15+ phone emulator")
         if self.shell("pm", "list", "packages", "-u", PACKAGE):
-            raise RuntimeError("Use an empty test AVD without Little Grove data")
+            raise RuntimeError("Use an empty test AVD without Pip and Maple data")
         self.width, self.height = map(int, self.shell("wm", "size").split()[-1].split("x"))
         self.density = int(self.shell("wm", "density").split()[-1]) / 160
         if not (320 <= self.width / self.density < 480 and self.height / self.density >= 568):
@@ -86,7 +86,7 @@ class Phone(Tablet):
 def exercise(d, apk, previous):
     d.rotate(0)
     d.start(previous or apk)
-    d.view("Pip", "Clover", "Ollie", "Maple", save="buddies")
+    d.view("Pip", "Maple", save="buddies")
     d.click("Pip")
     d.enter_name("Mia")
     d.click("5", "Let’s play!")
@@ -120,16 +120,16 @@ def exercise(d, apk, previous):
     d.click("Check", "Finish", "All done", "Switch profile", "Add child")
     d.rotate(1)
     d.shell("settings", "put", "system", "font_scale", "2.0")
-    d.click("Ollie")
+    d.click("Maple")
     d.enter_name("Sam")
     d.click("4", "Let’s play!")
     d.view("Reading", "Math", save="large-home")
     d.grownups()
     d.click("Edit profile")
-    d.view("Sam", "Save changes", "Clover the rabbit", save="edit")
+    d.view("Sam", "Save changes", "Pip the fox", save="edit")
     d.click("Remove profile")
     d.view("This erases Sam’s reading and math progress on this device.", "Keep profile", save="warning")
-    d.click("Keep profile", "Clover the rabbit", "Save changes", "Back to learning", "Math")
+    d.click("Keep profile", "Pip the fox", "Save changes", "Back to learning", "Math")
     key = "Trace 1 from the yellow dot"
     sheet = d.view(key, save="numeral")[key]
     d.line(sheet, (50, 12), (50, 88))
@@ -158,7 +158,8 @@ def exercise(d, apk, previous):
     d.click("Read along")
     d.view("Stop", "Try later", save="reading")
     d.restart()
-    d.view("Mia", "Sam", "rabbit", "fox", save="profiles")
+    d.view("Mia", "Sam", "fox", save="profiles")
+    assert sum(node.get("content-desc") == "fox" for node in d.hierarchy().iter("node")) == 2
     print(f"Phone checks passed, including {d.targets} enabled lesson target measurements.")
 
 

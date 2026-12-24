@@ -56,15 +56,11 @@ enum class Language(val tag: String, val nativeName: String) {
     )
     val ok get() = text("OK", "אישור", "Понятно")
     fun name(buddy: Buddy) = when (buddy) {
-        Buddy.Ollie -> text(buddy.name, "אולי", "Олли")
         Buddy.Pip -> text(buddy.name, "פיפ", "Пип")
-        Buddy.Clover -> text(buddy.name, "קלובר", "Кловер")
         Buddy.Maple -> text(buddy.name, "מייפל", "Мейпл")
     }
     fun animal(buddy: Buddy) = when (buddy) {
-        Buddy.Ollie -> text(buddy.animal, "ינשוף", "совёнок")
         Buddy.Pip -> text(buddy.animal, "שועל", "лисёнок")
-        Buddy.Clover -> text(buddy.animal, "ארנבת", "зайка")
         Buddy.Maple -> text(buddy.animal, "דובה", "медвежонок")
     }
     fun describe(buddy: Buddy) = text("${buddy.name} the ${buddy.animal}", "${name(buddy)} ה${animal(buddy)}", "${animal(buddy)} ${name(buddy)}")

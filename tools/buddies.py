@@ -1,4 +1,4 @@
-"""Draw the four guides in their listening and smiling poses."""
+"""Draw Pip and Maple in their listening and smiling poses."""
 from paint import *
 
 INK = "392737"
@@ -71,38 +71,6 @@ def mirrored(s):
     return s + group(s, "translate(400 0) scale(-1 1)")
 
 
-def owl(happy):
-    s = oval(198, 262, 119, 102, g("sea"))
-    s += oval(200, 279, 87, 82, g("cream"))
-    for row, cols in enumerate([3, 2, 1]):
-        for i in range(cols):
-            s += at(path("M-13 -2Q-4 0 0 3Q6 -1 13 -2Q1 19 -13 -2", "f2b277", .75),
-                    200 + (i - (cols-1)/2)*36, 295+row*19)
-    s += mirrored(path("M105 222C79 220 46 283 58 319Q61 328 72 319Q78 332 89 319Q94 329 103 321Q132 293 128 249", g("deep")))
-    s += mirrored(stroke("M77 273Q66 303 73 312M91 287Q85 306 89 313", "7de0c3", 5, .5))
-    foot = oval(148, 356, 35, 14, "9d4e32", .35)
-    for x in (130, 148, 166):
-        foot += oval(x, 356, 13, 17 if x == 148 else 15, g("gold"))
-        foot += oval(x-3, 351, 5, 3, "fff4a1", .65)
-    s += mirrored(foot) + scarf("gold")
-    head = "M55 127 C34 102 32 55 42 40 C49 29 88 49 113 65 Q191 30 281 62 C312 47 357 25 361 44 Q368 90 345 126 C397 268 247 274 200 271 C86 278 14 219 55 127Z"
-    s += path(head, g("sea"))
-    s += mirrored(path("M51 58Q73 65 92 81Q74 84 62 101Z", "177789", .6))
-    s += path("M150 54Q168 20 203 26L191 39Q218 20 244 40L225 49L190 71Z", "57d3bf")
-    s += stroke("M166 48Q176 37 187 36M122 70Q132 63 144 61", "beffe1", 5, .68)
-    s += path("M197 122 C109 45 23 125 67 211 C94 266 164 245 199 263 C233 247 307 270 337 209 C376 118 286 49 197 122", "09617c", .38)
-    s += path("M200 116 C118 40 31 124 68 205 C94 260 164 242 200 257 C236 242 306 260 332 205 C369 124 282 40 200 116Z", g("cream"))
-    s += mirrored(oval(135, 165, 60, 61, "fffef1"))
-    s += mirrored(stroke("M111 123Q119 115 130 116", "ae5a32", 5, .75))
-    s += eyes(60, 164, 38, happy)
-    s += path("M176 198 Q201 176 224 198 Q221 219 200 227Q182 221 176 198", "a84d32")
-    s += path("M176 196 Q201 173 224 196Q198 196 200 217Q190 209 176 196", g("gold"))
-    s += stroke("M188 193L196 190", "ffffc0", 3.8)
-    for x, y in [(155, 79), (200, 91), (245, 79), (177, 66), (223, 66)]:
-        s += at(path("M-9 -7Q0 -1 9 -7Q0 16 -9 -7", "97edcb"), x, y)
-    return s
-
-
 def fox(happy):
     tail = "M252 306C278 232 347 261 365 192C394 227 422 343 283 357Q238 359 252 306"
     s = path(tail, g("tail"))
@@ -127,31 +95,6 @@ def fox(happy):
     s += mirrored(stroke("M111 121Q123 111 136 115", "994031", 6))
     s += eyes(68, 161, 26, happy, "ff836f")
     s += smile(190, 1.17)
-    return s
-
-
-def bunny(happy):
-    s = oval(291, 321, 35, 33, g("cream"))
-    s += oval(200, 295, 84, 71, g("white"))
-    s += mirrored(oval(142, 356, 38, 19, g("white"), angle=-8))
-    s += mirrored(stroke("M129 361L130 367M139 360L141 367", "dfb49c", 3))
-    s += mirrored(oval(141, 302, 23, 39, g("white"), angle=-40))
-    s += scarf("lily")
-    s += oval(145, 100, 44, 94, g("white"), angle=-12)
-    s += oval(145, 101, 25, 73, g("pink"), angle=-11)
-    s += oval(263, 104, 45, 95, g("white"), angle=22)
-    s += oval(263, 103, 26, 74, g("pink"), angle=22)
-    s += path("M80 161Q104 95 199 96Q291 91 320 158C396 294 32 334 65 199Q67 181 80 161", g("white"))
-    s += path("M163 103Q174 89 204 85L196 93Q217 84 229 100Z", "fffdf5")
-    s += mirrored(stroke("M120 150Q129 142 140 144", "a86150", 5))
-    s += eyes(59, 184, 25, happy, "ff968c")
-    s += mirrored(stroke("M73 209L48 206M73 217L47 222", "b97158", 3, .76))
-    s += smile(199, .95, "db6b69", False)
-    s += path("M188 217L189 228Q199 233 208 228L210 216Q201 220 200 211Z", "fffefe")
-    s += stroke("M199 218V228", "dfbcac", 1.7)
-    s += leaf(281, 121, 1.05, 67, "6ac888", "399f80")
-    s += leaf(280, 115, .8, 24, "90cc66", "40a86b")
-    s += flower(272, 114, 25, "ff8c95", "ffbe3d", -7)
     return s
 
 
@@ -199,8 +142,8 @@ def stump():
 
 
 if __name__ == "__main__":
-    for name, draw in [("ollie", owl), ("pip", fox), ("clover", bunny), ("maple", bear)]:
+    for name, draw in [("pip", fox), ("maple", bear)]:
         for happy in [False, True]:
             render(name + ("_happy" if happy else ""), 400, 400, DEFS + draw(happy), 2, 4)
-    render("launcher_owl", 432, 432, DEFS + at(owl(False), 61, 68, .78), 1)
+    render("launcher_pip", 432, 432, DEFS + at(fox(False), 66, 66, .75), 1)
     stump()

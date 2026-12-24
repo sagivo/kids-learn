@@ -8,7 +8,7 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class MathPathTest {
-    private val child = Child("test", "Sam", 6, Buddy.Clover)
+    private val child = Child("test", "Sam", 6, Buddy.Pip)
     private val math = Trail.MATH
     private val clean = Record(attempts = 1, independent = 1, strength = 1, last = 1, due = 7)
     private val helped = Record(attempts = 1, last = 1, due = 2, lastSupport = Support.HINT)

@@ -31,7 +31,7 @@ class Tablet:
         if self.shell("getprop", "ro.kernel.qemu") != "1" or self.shell("getprop", "ro.build.version.sdk") != "35":
             raise RuntimeError("Use an Android 15 (API 35) emulator")
         if self.shell("pm", "list", "packages", "-u", PACKAGE):
-            raise RuntimeError("This emulator already has Little Grove data. Use an empty test AVD.")
+            raise RuntimeError("This emulator already has Pip and Maple data. Use an empty test AVD.")
         if (self.shell("wm", "size") != "Physical size: 2560x1600" or
                 self.shell("wm", "density") != "Physical density: 320" or
                 self.shell("settings", "get", "system", "font_scale") not in {"1.0", "null"}):
@@ -185,10 +185,10 @@ def writing_and_profiles(d):
 
     d.grownups()
     d.view("Jo", "Age 5  •  Saved on this device")
-    d.click("Edit profile", "Clover the rabbit", "6", "Save changes")
+    d.click("Edit profile", "Pip the fox", "6", "Save changes")
     d.view("Jo", "Age 6  •  Saved on this device")
     d.restart()
-    d.view("Jo", "rabbit", "Sam", "Mia")
+    d.view("Jo", "fox", "Sam", "Mia")
     d.click("Jo")
     d.grownups()
     d.view("Jo", "Age 6  •  Saved on this device", save="edited")
@@ -208,7 +208,7 @@ def writing_and_profiles(d):
 def exercise(device, apk, upgrade_from):
     d = device
     d.start(upgrade_from or apk)
-    d.view("Pip", "Clover", "Ollie", "Maple", save="buddies")
+    d.view("Pip", "Maple", save="buddies")
     # On 1.0 tap the age directly; exercise both hardware keys on 1.1.
     d.create("Pip", "Mia", 4, None if upgrade_from else "KEYCODE_ENTER")
     d.click("Reading")
@@ -226,7 +226,7 @@ def exercise(device, apk, upgrade_from):
     d.click("Apple 2")
     d.view("Apple 1", "1", save="before-count")
     d.click("Save and go home", "Switch profile", "Add child")
-    d.create("Ollie", "Sam", 6, None if upgrade_from else "KEYCODE_NUMPAD_ENTER")
+    d.create("Maple", "Sam", 6, None if upgrade_from else "KEYCODE_NUMPAD_ENTER")
     d.click("Math")
     d.view("Trace 1", save="numeral")
     d.stroke(1670, 526, 1670, 1298)

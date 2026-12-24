@@ -7,13 +7,28 @@ import dev.littlegrove.learn.Progress
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.yield
+import kotlinx.serialization.json.Json
 import org.junit.Assert.*
 import org.junit.Test
 
 class FamilyStoreTest {
     private val one = Child("one", "Mia", 4, Buddy.Pip)
-    private val two = Child("two", "Noah", 5, Buddy.Ollie)
+    private val two = Child("two", "Noah", 5, Buddy.Maple)
     private val initial = Family(listOf(one))
+
+    @Test fun retiredBuddiesKeepProfilesAndAllowSharedChoices() {
+        val old = """{"kids":[
+            {"id":"one","name":"Mia","age":4,"buddy":"Ollie"},
+            {"id":"two","name":"Noah","age":5,"buddy":"Clover"}
+        ]}"""
+        val family = Json.decodeFromString<Family>(old)
+        assertEquals(listOf(one, two), family.kids)
+        assertEquals(listOf(Buddy.Pip, Buddy.Maple), Buddy.entries)
+        for (buddy in Buddy.entries) {
+            val shared = family.copy(kids = family.kids.map { it.copy(buddy = buddy) })
+            assertEquals(shared, Json.decodeFromString<Family>(Json.encodeToString(Family.serializer(), shared)))
+        }
+    }
 
     @Test fun nicknameLimitPreservesTheLastWholeCharacter() {
         val prefix = "AlexandriaGrove"

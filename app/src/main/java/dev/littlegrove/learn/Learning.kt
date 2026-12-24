@@ -216,7 +216,7 @@ data class Turn(
             composing -> item.b
             item.kind == Kind.MAKE -> item.a
             counting && (item.kind == Kind.COUNT || item.kind == Kind.QUICK) -> item.a
-            counting && item.kind == Kind.GROUPS -> slots
+            counting && (item.kind == Kind.GROUPS || item.kind == Kind.SHARE) -> slots
             counting -> item.b
             else -> return emptyList()
         }
@@ -386,13 +386,8 @@ object Coach {
             else -> Curriculum.topic(focus, progress.language)
         }
         val seen = bank.filter { it.id in records }
-        // Confident learners can sample the next unlocked skill without
-        // exhausting every variant of an earlier one. Keep the rest interleaved.
-        val stretch = trail == Trail.MATH && focus == null && progress.steps % 4 == 2 &&
-            records.values.count { progress.steps - it.last in 0..2 && it.strength > 0 } == 3
-        val stage = if (stretch) progress.mathStage() else null
-        val fresh = bank.firstOrNull { it.id !in records && (stage == null || it.mathStage == stage) }
-            ?: bank.firstOrNull { it.id !in records }
+        val challenge = if (trail == Trail.MATH && focus == null) progress.mathChallenge(bank) else null
+        val fresh = challenge ?: bank.firstOrNull { it.id !in records }
         fun score(item: Exercise) = records.getValue(item.id)
         if (focus == null) {
             val recent = seen.find { score(it).last == progress.steps && score(it).strength == 0 }
@@ -434,7 +429,7 @@ object Coach {
         val recent = Curriculum.topic(item.topic, item.language).filter { it.kind == item.kind }
             .mapNotNull { progress.records[it.id] }.sortedByDescending { it.last }.take(3)
         val adjustment = if (recent.isEmpty()) 0 else recent.takeWhile { it.strength > 0 }.size - 1
-        val base = if (age >= 5 && !item.kind.extendedMath) 1 else 0
+        val base = if (age >= 5 && item.kind != Kind.NUMBER && !item.kind.extendedMath) 1 else 0
         val strength = record?.strength ?: 0
         // Success on other letters alone shouldn't remove this letter's clues.
         val ceiling = if (item.kind in recognition || item.topic == Topic.LETTERS) strength else 3

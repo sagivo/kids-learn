@@ -2,13 +2,13 @@
 
 Little Grove is available under the [MIT license](LICENSE). Third-party assets retain their [original licenses](docs/ASSETS.md).
 
-An offline Android game for ages 3–6, designed for tablets and also playable on phones. Children learn to write letters and numerals, sound out words, read short stories and work with quantities up to 10. Each child chooses Ollie the owl, Pip the fox, Clover the rabbit or Maple the bear as their profile picture and animated guide.
+An offline Android game for ages 3–6, designed for tablets and also playable on phones. Children learn to write letters and numerals, sound out words, read short stories and work with quantities up to 20. Each child chooses Ollie the owl, Pip the fox, Clover the rabbit or Maple the bear as their profile picture and animated guide.
 
 ![Four animal guides to choose from in Little Grove](docs/screenshots/buddies.png)
 
 ## Install on a tablet or phone
 
-1. Use **Android 8.0 or later**. [Build the 1.5 preview from source](#build-from-source) for reading lessons in all three languages. The [older 1.4 download](https://github.com/sagivo/kids-learn/releases/download/v1.4-preview/Little-Grove-1.4-preview.apk) teaches reading in English only. Open the APK in Files. The same APK works on tablets and phones.
+1. Use **Android 8.0 or later**. [Build the 1.5 preview from source](#build-from-source) for the extended math path and reading lessons in all three languages. The [older 1.4 download](https://github.com/sagivo/kids-learn/releases/download/v1.4-preview/Little-Grove-1.4-preview.apk) teaches reading in English only. Open the APK in Files. The same APK works on tablets and phones.
 2. If Android asks, allow this file manager to install the app. Tap **Install**, then **Open**. You can turn that permission off again immediately.
 3. Choose a buddy, enter a first name or nickname (up to 16 characters), select an age and tap **Let’s play!** Set the media volume so you can comfortably hear the letter sounds.
 
@@ -54,7 +54,14 @@ For a quick look at a later skill, open **Grown-ups** on the home screen, answer
 - **Russian · 208 activities.** Trace and copy all 33 Cyrillic capitals, match them with lowercase letters, and explore examples including ёж, съёмка and конь. Practice reading, completing and spelling 20 words such as кот and луна.
 - **English · 206 activities.** Trace and copy capitals A–Z, [match uppercase and lowercase](docs/screenshots/case.png), and connect letters with pictures and sounds. The guide puts *a* and *t* together to make *at*. The child then [sounds out *cat*](docs/screenshots/blending.png) and chooses a picture. Across 28 three-letter words, children practice both decoding and [building words with tiles](docs/screenshots/building-portrait.png). Another 30 activities ask about a [missing first, middle or final sound](docs/screenshots/missing.png).
 
-**Numbers and math · 157 activities.** Draw and identify numerals 0–10, touch each apple once, recognize small groups at a glance, make sets and compare quantities. Work out the number [just before or after](docs/screenshots/order.png) another number. [Join groups](docs/screenshots/adding.png), [take objects away](docs/screenshots/subtract.png), or [fill a frame](docs/screenshots/frame.png) and decide how many dots were added. The bank includes 18 additions, 18 subtractions, 21 activities about the parts of a number and 12 everyday problems within 10. Try acting out a problem with real objects and asking, “What changed?”
+**Numbers and math · 215 activities.** The seven stages start with 1, 2 and 3, then introduce zero and numbers to 5, numbers to 10, numbers to 20, arithmetic across ten, equal groups and sharing.
+
+- **Start small.** Draw and identify numerals, tap each apple once, recognize small groups at a glance, make sets and compare quantities. Find the number [just before or after](docs/screenshots/order.png) another number.
+- **Work within 10.** [Join groups](docs/screenshots/adding.png), [take objects away](docs/screenshots/subtract.png), [fill a frame](docs/screenshots/frame.png) or decide which operation fits an everyday story.
+- **Build on ten.** See 13 as a full ten and three more. Use [two ten-frames](docs/screenshots/across-ten.png) to solve 9 + 2 by filling the last space and counting one more. Try the reverse with 11 − 2.
+- **Explore multiplication and division.** Tap equal groups to connect 3 × 4 with 4 + 4 + 4. [Share dots](docs/screenshots/sharing.png) one per plate each round and work out how many each plate gets.
+
+The guide uses independent answers, not age or handwriting, to open new stages. Confident children can try harder examples before finishing every variation. After a mistake or hint, pictures and smaller steps return. **Grown-ups** shows the current stage and what comes next. Tap any topic to practice without replacing the regular lesson. The guide uses familiar sums for larger numbers: for example, it says “ten plus three” while the screen shows 13.
 
 New letter questions start with two choices. The guide brings the letter back after a few other activities, shows the example again if the child needed help, and checks each sound and letter pair twice before using them in a word. Independent answers can lead to more choices, fewer clues and longer gaps between reviews. A child can keep learning to read even while drawing still takes practice.
 

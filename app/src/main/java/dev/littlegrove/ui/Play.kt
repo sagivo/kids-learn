@@ -187,7 +187,7 @@ class Play(
                 lang.text("Tap each group once.", "לחצו פעם אחת על כל קבוצה.", "Нажми на каждую группу один раз."), listOf("join_touch"))
                 else Cue(total, lang.tapNumber, item.mathPrompt())
             else -> if (counting) Cue(title,
-                lang.text("Give one to each group.", "תנו אחת לכל קבוצה.", "Дай каждой группе по одной точке."), listOf("count_objects"))
+                lang.text("Give one to each group.", "תנו אחת לכל קבוצה.", "Дай каждой группе по одной точке."), listOf("need_more"))
                 else Cue(lang.text("How many each?", "כמה בכל קבוצה?", "Сколько в каждой?"), lang.tapNumber, item.mathPrompt())
         }
     }
@@ -216,7 +216,8 @@ class Play(
             )
         }
         Kind.TENS, Kind.BRIDGE_ADD, Kind.BRIDGE_SUBTRACT, Kind.GROUPS, Kind.SHARE -> Cue(
-            lang.formula("${item.equation} = ${item.result}"), lang.correct, item.mathSuccess(),
+            lang.formula("${item.equation} = ${item.result}"),
+            lang.number(item.result).replaceFirstChar { it.uppercase() }, item.mathSuccess(),
         )
         Kind.MORE, Kind.FEWER -> {
             val other = item.a + item.b - item.result

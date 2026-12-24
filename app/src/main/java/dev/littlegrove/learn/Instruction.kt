@@ -95,7 +95,7 @@ internal fun Turn.correction(option: String, lang: Language = item.language): Co
             Correction(lang.text("Count the whole group.", "ספרו את כל הקבוצה.", "Сосчитай всю группу."), listOf("count_objects", "total"))
         } else Correction(lang.text("Count what’s left.", "ספרו מה שנשאר.", "Сосчитай, сколько осталось."), listOf("check_left"))
         Kind.TENS -> Correction(lang.text("Start at ten. Count on.", "התחילו מעשר וספרו הלאה.", "Считай дальше от десяти."), listOf("start_at", "n10", "total"))
-        Kind.BRIDGE_ADD -> Correction(lang.text("Fill the first ten, then count on.", "השלימו לעשר ואז המשיכו לספור.", "Собери десяток и считай дальше."), listOf("n${item.a}", "plus", "n${10 - item.a}", "equals", "n10", "plus", "n${item.result - 10}", "total"))
+        Kind.BRIDGE_ADD -> Correction(lang.text("Fill the first ten, then count on.", "השלימו לעשר ואז המשיכו לספור.", "Собери десяток и считай дальше."), item.mathPrompt(hint = true))
         Kind.BRIDGE_SUBTRACT -> Correction(lang.text("Count only dots without a cross.", "ספרו רק נקודות בלי איקס.", "Считай только незачёркнутые точки."), listOf("check_left"))
         Kind.GROUPS -> Correction(lang.text("Add ${item.b} for each group.", "הוסיפו ${item.b} לכל קבוצה.", "Прибавляй по ${item.b} за каждую группу."), listOf("count_objects", "total"))
         Kind.SHARE -> Correction(lang.text("Count just one group.", "ספרו קבוצה אחת בלבד.", "Сосчитай точки в одной группе."), listOf("count_objects"))

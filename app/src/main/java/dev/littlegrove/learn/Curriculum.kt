@@ -371,8 +371,10 @@ object Curriculum {
         for (ones in 1..10) card(Kind.TENS, 10, ones)
         val bridges = listOf(9 to 2, 8 to 3, 9 to 4, 7 to 5, 8 to 6, 6 to 5,
             9 to 7, 7 to 8, 8 to 9, 6 to 7, 9 to 9, 7 to 7)
-        for ((a, b) in bridges) card(Kind.BRIDGE_ADD, a, b)
-        for ((a, b) in bridges) card(Kind.BRIDGE_SUBTRACT, a + b, b)
+        for (pair in bridges.chunked(2)) {
+            for ((a, b) in pair) card(Kind.BRIDGE_ADD, a, b)
+            for ((a, b) in pair) card(Kind.BRIDGE_SUBTRACT, a + b, b)
+        }
         for (groups in 2..4) for (each in 2..5) card(Kind.GROUPS, groups, each)
         for (groups in 2..4) for (each in 2..5) card(Kind.SHARE, groups * each, groups)
     }

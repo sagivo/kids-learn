@@ -40,10 +40,23 @@ internal fun ColumnScope.ExtendedMathBoard(play: Play) {
         !play.counting -> Pop(lower) { Options(play, Modifier.fillMaxSize()) }
         item.kind == Kind.SHARE -> Box(lower, contentAlignment = Alignment.Center) {
             val remaining = item.a - item.b * play.picked.size
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(s.unit(20))) {
-                Words(strings.text("$remaining left", "נותרו $remaining", "Осталось: $remaining"),
-                    s.font(32), Modifier.weight(1f, false), color = Muted, fit = true)
-                Action(strings.text("1 each", "אחת לכל קבוצה", "По одной"), icon = Mark.PLUS, primary = true) {
+            Row(Modifier.widthIn(max = s.unit(640)), verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(s.unit(20), Alignment.CenterHorizontally)) {
+                // Keep the pool's width fixed as it empties so the deal button stays put.
+                BoxWithConstraints(Modifier.weight(1f).widthIn(max = s.unit(330)), contentAlignment = Alignment.Center) {
+                    val frames = if (item.a > 10) 2 else 1
+                    val width = minOf(maxWidth / (frames + .15f), maxHeight, s.unit(160))
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        LeftToRight {
+                            Row(horizontalArrangement = Arrangement.spacedBy(width * .1f)) {
+                                repeat(frames) { DotPattern((remaining - 10 * it).coerceIn(0, 10), width) }
+                            }
+                        }
+                        Words(strings.text("$remaining left", "נותרו $remaining", "Осталось: $remaining"),
+                            s.font(32), Modifier.weight(1f, false), color = Muted, fit = true)
+                    }
+                }
+                Action(strings.text("1 each", "אחת לכל קבוצה", "По одной"), Modifier.weight(1f, false), icon = Mark.PLUS, primary = true) {
                     play.pick(play.picked.size)
                 }
             }
@@ -152,11 +165,15 @@ private fun GroupPlates(play: Play, modifier: Modifier) {
 
 @Composable
 private fun PlateDots(count: Int, side: Dp) {
-    // The four corners and center of a die, in a stable dealing order.
-    val spots = listOf(Alignment.Center, Alignment.TopStart, Alignment.BottomEnd, Alignment.TopEnd, Alignment.BottomStart)
+    // A familiar dice pattern makes small groups easy to recognize.
+    val spots = buildList {
+        if (count >= 2) addAll(listOf(Alignment.TopStart, Alignment.BottomEnd))
+        if (count >= 4) addAll(listOf(Alignment.TopEnd, Alignment.BottomStart))
+        if (count % 2 == 1) add(Alignment.Center)
+    }
     Box(Modifier.size(side * .61f)) {
-        repeat(count) { i ->
-            Pop(Modifier.align(spots[i]).size(side * .19f).background(DarkTeal, CircleShape)) {}
+        for (spot in spots) Pop(Modifier.align(spot).size(side * .19f)) {
+            Box(Modifier.fillMaxSize().background(DarkTeal, CircleShape))
         }
     }
 }

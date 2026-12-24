@@ -40,6 +40,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onPause() {
+        grove.gameForeground(false)
         voice.foreground = false
         super.onPause()
     }
@@ -53,6 +54,7 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         systemCalm = !ValueAnimator.areAnimatorsEnabled()
         voice.foreground = true
+        grove.gameForeground(true)
     }
 }
 
@@ -68,6 +70,9 @@ private fun LittleGrove(model: GroveModel, voice: Voice, systemCalm: Boolean) {
     }
     DisposableEffect(page) { onDispose { voice.stop() } }
     if (model.saveFailed) {
+        LaunchedEffect(page) {
+            if (page is Page.Playing) model.go(Page.Games)
+        }
         AlertDialog(
             onDismissRequest = model::dismissSaveError,
             title = { Text(strings.saveError) },
@@ -94,8 +99,12 @@ private fun LittleGrove(model: GroveModel, voice: Voice, systemCalm: Boolean) {
                     is Page.Create -> ProfileForm(model, page.buddy)
                     Page.Profiles -> ProfilePicker(model)
                     Page.Home -> Home(model)
-                    Page.Gate -> AdultGate(model)
+                    is Page.Gate -> AdultGate(model, page)
                     Page.Parents -> ParentView(model)
+                    is Page.GameControls -> GameControls(model, page)
+                    Page.Games -> GamePicker(model)
+                    is Page.Playing -> GameBoard(model, page)
+                    is Page.GameBreak -> GameBreak(model, page.game)
                     Page.Edit -> model.current?.let { ProfileForm(model, it.buddy, it) }
                     is Page.Lesson -> Lesson(model, page)
                     is Page.Break -> Rest(model, page.item)

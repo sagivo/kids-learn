@@ -20,11 +20,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.littlegrove.GroveModel
 import dev.littlegrove.Page
+import dev.littlegrove.games.gameSettingsTitle
 import dev.littlegrove.learn.*
 import kotlin.random.Random
 
 @Composable
-fun AdultGate(model: GroveModel) {
+fun AdultGate(model: GroveModel, gate: Page.Gate) {
     val s = LocalStage.current
     var a by rememberSaveable { mutableIntStateOf(Random.nextInt(22, 58)) }
     val b by rememberSaveable { mutableIntStateOf(Random.nextInt(13, 38)) }
@@ -50,7 +51,8 @@ fun AdultGate(model: GroveModel) {
                                 when {
                                     key == '×' -> firstDigit = ""
                                     firstDigit.isEmpty() -> firstDigit = "$key"
-                                    "$firstDigit$key".toInt() == a + b -> model.go(Page.Parents)
+                                    "$firstDigit$key".toInt() == a + b ->
+                                        if (gate.games) model.gameControls() else model.go(Page.Parents)
                                     else -> {
                                         firstDigit = ""
                                         a = Random.nextInt(22, 58)
@@ -93,8 +95,10 @@ fun ParentView(model: GroveModel) {
     val separateSwitch = s.w < if (largePrint) 820.dp else 620.dp
     TopRow {
         CircleAction(Mark.BACK, strings.backToLearning) { model.back() }
-        Spacer(Modifier.weight(1f))
-        Action(strings.editProfile, icon = Mark.EDIT) { model.go(Page.Edit) }
+        if (s.w >= 520.dp) Spacer(Modifier.weight(1f))
+        val button = if (s.w < 520.dp) Modifier.weight(1f) else Modifier
+        Action(strings.gameSettingsTitle, button, icon = Mark.CLOCK, onClick = model::gameControls)
+        Action(strings.editProfile, button, icon = Mark.EDIT) { model.go(Page.Edit) }
     }
     Column(
         Modifier.fillMaxSize().padding(top = s.touch + s.top + s.unit(18), start = s.margin, end = s.margin)

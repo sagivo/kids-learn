@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Little Grove · Reading, writing &amp; math for ages 3–6</title>
-  <meta name="description" content="Join Ollie and friends for free reading, handwriting and math activities for ages 3–6. Little Grove works offline on Android phones and tablets, with no ads or accounts.">
+  <meta name="description" content="Explore free reading, handwriting, math and thinking games for ages 3–6. Little Grove works offline on Android with guidance in English, Hebrew and Russian.">
   <meta name="theme-color" content="#b7ebff">
   <link rel="icon" href="art/owl.webp">
   <link rel="preload" href="assets/fredoka.woff2" as="font" type="font/woff2" crossorigin>
@@ -44,7 +44,7 @@
           For ages 3–6
         </span>
         <h1>Learn, <span>play,</span><br>and <strong>grow!</strong></h1>
-        <p>Explore reading, writing, and math with friendly forest buddies in a free, offline Android app.</p>
+        <p>Explore reading, writing, and math in a free, offline Android app. Our forest buddies speak <a href="#buddies">English, Hebrew, and Russian</a>.</p>
         <div class="actions">
           <a class="button primary" href="https://github.com/sagivo/kids-learn/releases/download/v1.4-preview/Little-Grove-1.4-preview.apk">
             <svg class="line" aria-hidden="true"><use href="#download"/></svg>Download APK
@@ -71,35 +71,83 @@
   <main>
     <section class="wrap" id="activities">
       <h2>What kids learn</h2>
-      <div class="subjects">
+      <p>Choose a subject and tap a screenshot for a closer look.</p>
+      <div class="subjects" role="group" aria-label="Choose a subject" hidden>
+        <button aria-controls="reading" aria-pressed="true"><img src="assets/reading.webp" alt="">Reading &amp; writing</button>
+        <button aria-controls="math" aria-pressed="false"><img src="assets/math.webp" alt="">Numbers &amp; math</button>
+        <button aria-controls="games" aria-pressed="false"><img src="assets/games.webp" alt="">Thinking games</button>
+      </div>
+      <div class="examples" id="reading">
         <article>
-          <img src="assets/reading.webp" alt="" width="760" height="521">
-          <h3>Reading &amp; writing</h3>
-          <p>Trace letters, sound out words, and follow along with short stories.</p>
+          <a href="assets/tracing.webp"><img loading="lazy" src="assets/tracing.webp" alt="Pip shows the first stroke of a capital A beside an apple."></a>
+          <h3>Trace a letter</h3>
+          <p>Start at the yellow dot. Follow the path with a finger to finish the letter A.</p>
         </article>
         <article>
-          <img src="assets/math.webp" alt="" width="760" height="521">
-          <h3>Numbers &amp; math</h3>
-          <p>Count apples, write numbers, and practice adding and taking away up to ten.</p>
+          <a href="assets/building.webp"><img loading="lazy" src="assets/building.webp" alt="A cat above three letter spaces. The first holds a c, with a and t tiles below."></a>
+          <h3>Spell “cat”</h3>
+          <p>Listen to the word. Which letter comes after <b>c</b>? Slide <b>a</b> and <b>t</b> into place.</p>
         </article>
         <article>
-          <img src="assets/games.webp" alt="" width="760" height="521">
-          <h3>Thinking games</h3>
-          <p>Find matching pairs, finish patterns, and piece together picture puzzles.</p>
+          <a href="assets/story.webp"><img loading="lazy" src="assets/story.webp" alt="Clover reads “A cat can sit. A bat can nap.” with each word highlighted in turn."></a>
+          <h3>Read along</h3>
+          <p>Follow the highlighted words, then answer Clover’s question: Who can nap, the cat or the bat?</p>
+        </article>
+      </div>
+      <div class="examples" id="math">
+        <article>
+          <a href="assets/counting.webp"><img loading="lazy" src="assets/counting.webp" alt="Two apples marked with counting dots above the choices 2 and 1."></a>
+          <h3>Count the apples</h3>
+          <p>Tap each apple once. Can you find the number that tells how many there are?</p>
+        </article>
+        <article>
+          <a href="assets/adding.webp"><img loading="lazy" src="assets/adding.webp" alt="Ollie shows three apples in a row and one more below for 3 + 1."></a>
+          <h3>Add one more</h3>
+          <p>Put one more apple next to the three in the row. Count them all to solve <b>3 + 1</b>.</p>
+        </article>
+        <article>
+          <a href="assets/math-story.webp"><img loading="lazy" src="assets/math-story.webp" alt="A math story offers two choices: add or take away."></a>
+          <h3>Solve a math story</h3>
+          <p>Pip has one ball. Ollie brings one more. Should you add or take away?</p>
+        </article>
+      </div>
+      <div class="examples" id="games">
+        <article>
+          <a href="assets/patterns.webp"><img loading="lazy" src="assets/patterns.webp" alt="Two apples and a kite repeat twice. The choices are a turtle, an apple, and a kite."></a>
+          <h3>Find the pattern</h3>
+          <p>Apple, apple, kite. Apple, apple, kite. What comes next? Fill in the three empty spaces.</p>
+        </article>
+        <article>
+          <a href="assets/memory.webp"><img loading="lazy" src="assets/memory.webp" alt="One sun is face up among eight memory cards."></a>
+          <h3>Match the pairs</h3>
+          <p>Turn over two cards at a time. Can you remember where the other sun is hiding?</p>
+        </article>
+        <article>
+          <a href="assets/puzzle.webp"><img loading="lazy" src="assets/puzzle.webp" alt="Six mixed-up picture tiles beside a complete picture of Clover."></a>
+          <h3>Piece together a puzzle</h3>
+          <p>Where do Clover’s ears go? Tap two pieces to swap them until the picture matches.</p>
         </article>
       </div>
     </section>
     <section id="buddies">
       <div class="wrap">
         <h2>Meet the buddies</h2>
-        <p>Each child picks a guide to cheer them on. <span id="listen" hidden>Tap a buddy to say hello!</span></p>
+        <p>The app’s menus and spoken guidance work offline in <b>English, Hebrew, and Russian</b>. Reading lessons teach English in all three modes.</p>
+        <div id="listen" hidden>
+          <p>Choose a language, then tap a buddy to hear a greeting!</p>
+          <div class="languages" role="group" aria-label="Greeting language">
+            <button lang="en" aria-pressed="true">English</button>
+            <button lang="he" dir="rtl" aria-pressed="false">עברית</button>
+            <button lang="ru" aria-pressed="false">Русский</button>
+          </div>
+        </div>
         <div class="guides">
           <button data-name="ollie" disabled><img loading="lazy" src="assets/ollie.webp" alt="Ollie the owl"><span>Ollie <svg class="line" aria-hidden="true"><use href="#volume"/></svg></span></button>
           <button data-name="pip" disabled><img loading="lazy" src="assets/pip.webp" alt="Pip the fox"><span>Pip <svg class="line" aria-hidden="true"><use href="#volume"/></svg></span></button>
           <button data-name="clover" disabled><img loading="lazy" src="assets/clover.webp" alt="Clover the rabbit"><span>Clover <svg class="line" aria-hidden="true"><use href="#volume"/></svg></span></button>
           <button data-name="maple" disabled><img loading="lazy" src="assets/maple.webp" alt="Maple the bear"><span>Maple <svg class="line" aria-hidden="true"><use href="#volume"/></svg></span></button>
         </div>
-        <div class="greeting" aria-live="polite"></div>
+        <div class="greeting" dir="auto" aria-live="polite"></div>
       </div>
     </section>
     <section class="wrap" id="parents">
@@ -138,6 +186,7 @@
       <button class="close" aria-label="Close preview" autofocus>×</button>
     </div>
     <img class="slide" width="1280" height="800" alt="">
+    <p class="caption"></p>
     <div class="controls">
       <button class="prev" aria-label="Previous screenshot">←</button>
       <span class="position"></span>

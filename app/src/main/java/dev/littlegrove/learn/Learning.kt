@@ -28,10 +28,20 @@ data class Child(
     val math: Progress = Progress(),
     val games: Map<Game, GameSettings> = emptyMap(),
     val gameUse: Map<Game, GameUse> = emptyMap(),
+    // The original reading slot holds English, including on previously
+    // localized installs: those lessons always taught English.
+    val otherReading: Map<Language, Progress> = emptyMap(),
 ) {
-    fun progress(trail: Trail) = if (trail == Trail.READING) reading else math
-    fun update(trail: Trail, progress: Progress) =
-        if (trail == Trail.READING) copy(reading = progress) else copy(math = progress)
+    fun progress(trail: Trail, lang: Language = Language.EN) = when {
+        trail == Trail.MATH -> math
+        lang == Language.EN -> reading
+        else -> otherReading[lang] ?: Progress(language = lang)
+    }
+    fun update(trail: Trail, progress: Progress) = when {
+        trail == Trail.MATH -> copy(math = progress)
+        progress.language == Language.EN -> copy(reading = progress)
+        else -> copy(otherReading = otherReading + (progress.language to progress))
+    }
 }
 
 @Serializable
@@ -78,7 +88,7 @@ data class Turn(
     // A turn keeps the same alternatives and positions through a retry or restart.
     fun options(): List<String> {
         val random = Random(seed)
-        val foils = when (item.kind) {
+        val foils = item.language.primer?.alternatives(item, answer, random) ?: when (item.kind) {
             Kind.TRACE, Kind.COPY, Kind.BUILD, Kind.MAKE -> return emptyList()
             Kind.SOUND, Kind.MATCH -> {
                 val letters = if (choiceVersion == 1 && item.kind == Kind.SOUND) originalOrder.map { "$it" }
@@ -114,15 +124,14 @@ data class Turn(
         return (foils.take(choices - 1) + answer).shuffled(random)
     }
 
-    /** Each word in this bank has three distinct letters. The fourth tile,
-     * when present, comes from a sound introduced before the target word. */
+    /** An extra tile, when present, comes from a previously introduced letter. */
     fun tiles(): List<Char> {
         if (item.kind != Kind.BUILD) return emptyList()
         val random = Random(seed)
         val letters = item.value.toMutableList()
-        if (level >= 2) {
-            val available = if (choiceVersion == 1) originalOrder.take(originalLetterCount(item.value)).toList()
-                else Curriculum.reading.takeWhile { it != item }.filter { it.kind == Kind.SOUND }.map { it.value.single() }
+        if (level >= 2 && letters.size < 4) {
+            val available = if (choiceVersion == 1 && item.language == Language.EN) originalOrder.take(originalLetterCount(item.value)).toList()
+                else Curriculum.trail(Trail.READING, item.language).takeWhile { it != item }.filter { it.kind == Kind.SOUND }.map { it.value.single() }
             val pool = available.map { it.lowercaseChar() }
                 .filterNot { it in letters || it in "qk" }
             pool.randomOrNull(random)?.let { letters.add(it) }
@@ -164,7 +173,7 @@ data class Turn(
         return Random(seed).nextInt(if (n <= 2) 1 else 2, n + 1)
     }
     val blending get() = item.kind == Kind.BLEND && !modeling && !solved && (!review || misses > 0) &&
-        hints == 0 && letterCount < item.value.length
+        hints == 0 && letterCount < item.blendParts.size
     val canAnswer get() = !solved && !modeling && !choosingOperation && !counting && !composing && !blending &&
         (item.kind != Kind.BUILD || letterCount == item.value.length)
     val slots get() = when (item.operation) {
@@ -227,6 +236,7 @@ data class Progress(
     val session: Session? = null,
     val practice: Session? = null,
     val pausedPractice: Map<String, Session> = emptyMap(),
+    val language: Language = Language.EN,
 ) {
     fun active(focused: Boolean) = if (focused) practice else session
     fun withSession(focused: Boolean, value: Session?) =
@@ -261,7 +271,8 @@ object Coach {
     private fun ready(item: Exercise, records: Map<String, Record>): Boolean {
         fun known(kind: Kind, value: String) = (records[Exercise(kind, value).id]?.strength ?: 0) > 0
         fun sounds(text: String) = text.all {
-            !it.isLetter() || known(Kind.SOUND, it.uppercase()) && known(Kind.MATCH, it.uppercase())
+            !it.isLetter() || known(Kind.SOUND, it.uppercase()) &&
+                (item.language == Language.HE && it !in finals || known(Kind.MATCH, it.uppercase()))
         }
         return when (item.kind) {
             Kind.COPY -> known(Kind.TRACE, item.value)
@@ -283,7 +294,7 @@ object Coach {
      * support. Motor control doesn't decide when to learn another sound. */
     private fun available(trail: Trail, progress: Progress): List<Exercise> {
         val records = progress.records
-        val bank = Curriculum.trail(trail)
+        val bank = Curriculum.trail(trail, progress.language)
         val recognition = if (trail == Trail.READING) listOf(Kind.SOUND, Kind.MATCH) else listOf(Kind.COUNT, Kind.NUMBER)
         val symbols = bank.filter { it.kind == Kind.TRACE }.map { it.value }
         val familiar = symbols.filter { symbol ->
@@ -317,14 +328,14 @@ object Coach {
         Kind.PART -> listOf(Exercise(Kind.COUNT, "${item.total}"))
         Kind.PROBLEM -> listOf(item.problem.fact)
         else -> emptyList()
-    }
+    }.map { it.copy(language = item.language) }
 
     private data class Plan(val item: Exercise, val modelAgain: Boolean = false)
 
     private fun plan(trail: Trail, progress: Progress, focus: Topic?): Plan {
         val records = progress.records
         // A grown-up can open any topic without unlocking it for regular reviews.
-        val bank = if (focus == null) available(trail, progress) else Curriculum.topic(focus)
+        val bank = if (focus == null) available(trail, progress) else Curriculum.topic(focus, progress.language)
         val seen = bank.filter { it.id in records }
         val fresh = bank.firstOrNull { it.id !in records }
         fun score(item: Exercise) = records.getValue(item.id)
@@ -355,7 +366,7 @@ object Coach {
     internal fun level(age: Int, item: Exercise, progress: Progress): Int {
         val record = progress.records[item.id]
         if (record?.strength == 0) return 0
-        val recent = Curriculum.topic(item.topic).filter { it.kind == item.kind }
+        val recent = Curriculum.topic(item.topic, item.language).filter { it.kind == item.kind }
             .mapNotNull { progress.records[it.id] }.sortedByDescending { it.last }.take(3)
         val adjustment = if (recent.isEmpty()) 0 else recent.takeWhile { it.strength > 0 }.size - 1
         val base = if (age >= 5) 1 else 0
@@ -378,10 +389,10 @@ object Coach {
         return Turn(item, child.id.hashCode() + progress.steps * 31, difficulty, review, choiceVersion = 2, modeling = model)
     }
 
-    fun begin(child: Child, trail: Trail, focus: Topic? = null, first: Exercise? = null): Progress {
+    fun begin(child: Child, trail: Trail, focus: Topic? = null, first: Exercise? = null, lang: Language = Language.EN): Progress {
         require(focus == null || focus.trail == trail)
-        require(first == null || first.topic == focus && first in Curriculum.trail(trail))
-        val previous = child.progress(trail)
+        require(first == null || first.topic == focus && first in Curriculum.trail(trail, lang))
+        val previous = child.progress(trail, lang)
         val progress = if (focus == null) previous else previous.openPractice(if (first == null) focus else null)
         val session = progress.active(focus != null)
         if (session != null && session.focus == focus && (first == null || first == session.turn.item)) return progress
@@ -433,8 +444,8 @@ object Coach {
         )
     }
 
-    fun next(child: Child, trail: Trail, focused: Boolean, deferred: Boolean = false): Progress {
-        val previous = child.progress(trail)
+    fun next(child: Child, trail: Trail, focused: Boolean, deferred: Boolean = false, lang: Language = Language.EN): Progress {
+        val previous = child.progress(trail, lang)
         val current = previous.active(focused) ?: return previous
         // Record "Try later" and move on in the same saved snapshot. A stop
         // between two writes must never make a skipped turn look successful.

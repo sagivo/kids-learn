@@ -23,6 +23,7 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import dev.littlegrove.ui.*
+import dev.littlegrove.learn.Trail
 
 class MainActivity : ComponentActivity() {
     private val grove: GroveModel by viewModels()
@@ -64,6 +65,13 @@ private fun LittleGrove(model: GroveModel, voice: Voice, systemCalm: Boolean) {
         voice.use(language)
     }
     DisposableEffect(page) { onDispose { voice.stop() } }
+    // System app-language settings can change while a reading board is open.
+    if (page is Page.Lesson && page.trail == Trail.READING && page.lang != language ||
+        page is Page.Break && page.item.topic.trail == Trail.READING && page.item.language != language
+    ) {
+        LaunchedEffect(page) { model.go(Page.Home) }
+        return
+    }
     if (model.saveFailed) {
         LaunchedEffect(page) {
             if (page is Page.Playing) model.go(Page.Games)

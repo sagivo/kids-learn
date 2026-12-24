@@ -41,6 +41,12 @@ fun Language.findSound(gap: Int): String {
     return text("Find the $position sound.", "מצאו את הצליל $position.", "Найди $position звук.")
 }
 
+fun Language.findLetter(position: Int) = when (position) {
+    0 -> text("Find the first letter.", "מצאו את האות הראשונה.", "Найди первую букву.")
+    1 -> text("Find the middle letter.", "מצאו את האות האמצעית.", "Найди среднюю букву.")
+    else -> text("Find the last letter.", "מצאו את האות האחרונה.", "Найди последнюю букву.")
+}
+
 fun Language.trace(value: String) = text("Trace $value", "עברו על $value", "Обведи $value")
 fun Language.write(value: String) = text("Write $value", "כתבו $value", "Напиши $value")
 fun Language.after(n: Int) = text("What comes after $n?", "מה בא אחרי $n?", "Что идёт после $n?")
@@ -50,11 +56,11 @@ fun Language.label(item: Exercise): String = with(item) {
     when (kind) {
         Kind.TRACE -> trace(value)
         Kind.COPY -> write(value)
-        Kind.MATCH -> text("Match $value and ${value.lowercase()}", "התאימו בין $value ל־${value.lowercase()}", "Найди пару: $value и ${value.lowercase()}")
-        Kind.SOUND -> text("The sound of $value", "הצליל של $value", "Звук буквы $value")
-        Kind.BLEND -> text("Blend “$value”", "חברו צלילים למילה $value", "Прочитай по звукам «$value»")
-        Kind.GAP -> text("The $position sound in “$word”", "הצליל ${soundPosition(gap)} במילה $word", "${soundPosition(gap).replaceFirstChar { it.uppercase() }} звук в слове «$word»")
-        Kind.BUILD -> text("Build “$value”", "הרכיבו את המילה $value", "Составь слово «$value»")
+        Kind.MATCH -> text("Match $value and ${value.lowercase()}", "התאימו בין $pairStart ל־$value", "Найди пару: $value и ${value.lowercase()}")
+        Kind.SOUND -> text("The sound of $value", "האות $value במילה ${language.printWord(example)}", "Буква $value в слове «$example»")
+        Kind.BLEND -> text("Blend “$value”", "קראו את המילה $printedWord", "Прочитай «$value»")
+        Kind.GAP -> text("The $position sound in “$word”", "האות החסרה במילה $printedWord", "Пропущенная буква в слове «$word»")
+        Kind.BUILD -> text("Build “$value”", "הרכיבו את המילה $printedWord", "Составь слово «$value»")
         Kind.STORY -> story.first
         Kind.NUMBER -> text("Find $value", "מצאו את $value", "Найди $value")
         Kind.COUNT -> text("Count to $value", "ספרו עד $value", "Сосчитай до $value")
@@ -70,29 +76,7 @@ fun Language.label(item: Exercise): String = with(item) {
     }
 }
 
-/** The English passage stays in sync with its word-by-word audio. Translate the comprehension question. */
-fun Language.question(id: String): String {
-    val original = stories.getValue(id).question
-    return when (id) {
-        "nap" -> text(original, "מי יכול לנמנם?", "Кто может вздремнуть?")
-        "lap" -> text(original, "מי ישב על סם?", "Кто сидел на Сэме?")
-        "pat" -> text(original, "את מי פאם יכולה ללטף?", "Кого может погладить Пэм?")
-        "pot" -> text(original, "מי ישב בסיר?", "Кто сидел в кастрюле?")
-        "hid" -> text(original, "איפה התחבאה התרנגולת?", "Где спряталась курица?")
-        "bed" -> text(original, "איפה התחבא החתול?", "Где спрятался кот?")
-        "ran" -> text(original, "איזו חיה רצה?", "Какой зверёк бежал?")
-        "bus" -> text(original, "על מה עלתה החיפושית?", "В какой транспорт сел жук?")
-        "sun" -> text(original, "מי חפר בבוץ?", "Кто копался в грязи?")
-        "pit" -> text(original, "מי התחבא בבור?", "Кто спрятался в яме?")
-        "red" -> text(original, "מי יכול לרוץ?", "Кто умеет бегать?")
-        "den" -> text(original, "איפה התחבא הגור?", "Где спрятался детёныш?")
-        "wet" -> text(original, "מה נרטב?", "Что промокло?")
-        "van" -> text(original, "מה נפל לתוך כוס?", "Что упало в чашку?")
-        "jet" -> text(original, "מה עלה למעלה?", "Что поднялось вверх?")
-        "fix" -> text(original, "במה התנגש הרכב?", "На что наехал фургон?")
-        else -> error("Missing question: $id")
-    }
-}
+fun Language.question(id: String) = (primer?.stories ?: stories).getValue(id).question
 
 fun Language.problemText(id: String): Pair<String, String> {
     val story = numberStories.getValue(id)

@@ -3,7 +3,9 @@ Little Grove — asset credits
 Animal guides, landscapes, covers, stroke models, icons, stories and scripts
 were created for Little Grove.
 
-Vocabulary pictures: Noto Emoji, Copyright 2013 Google LLC.
+Vocabulary pictures: Noto Emoji, Copyright 2013 Google LLC. The forest
+combines three resized copies of the evergreen tree. The spinning top
+is original artwork for Little Grove.
 https://github.com/googlefonts/noto-emoji
 The project's README lists most images under Apache License 2.0.
 See apache-2.0.txt and the repository license in noto.txt.

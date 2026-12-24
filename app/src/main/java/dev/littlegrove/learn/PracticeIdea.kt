@@ -6,7 +6,7 @@ data class PracticeIdea(val item: Exercise, val context: String, val suggestion:
 
 fun practiceIdea(trail: Trail, progress: Progress, lang: Language = Language.EN): PracticeIdea {
     val single = progress.practiceFor(null)?.turn
-    val latest = Curriculum.trail(trail).filter { progress.records[it.id]?.strength == 0 }
+    val latest = Curriculum.trail(trail, progress.language).filter { progress.records[it.id]?.strength == 0 }
         .maxByOrNull { progress.records.getValue(it.id).last }
     val item = single?.item ?: latest ?: progress.session?.turn?.takeUnless { it.solved }?.item
         ?: Coach.recommend(trail, progress)
@@ -42,8 +42,8 @@ internal fun Exercise.suggestion(lang: Language = Language.EN): String = when (k
     )
     Kind.MATCH -> lang.text(
         "Write $value and ${value.lowercase()} on two cards. Can your child find both shapes in a book?",
-        "כתבו $value ו־${value.lowercase()} על שני כרטיסים. נסו למצוא את שתי הצורות בספר באנגלית.",
-        "Напишите $value и ${value.lowercase()} на двух карточках. Предложите ребёнку найти обе буквы в английской книге.",
+        "כתבו $pairStart ו־$value על שני כרטיסים. חפשו בספר את הצורה הרגילה ואת הצורה הסופית.",
+        "Напишите $value и ${value.lowercase()} на двух карточках. Предложите ребёнку найти обе буквы в книге.",
     )
     Kind.SOUND -> when (value) {
         "X" -> lang.text(
@@ -58,23 +58,23 @@ internal fun Exercise.suggestion(lang: Language = Language.EN): String = when (k
         )
         else -> lang.text(
             "Say “$example” slowly. Ask what sound comes first, then point to ${value.lowercase()} in a book.",
-            "אמרו לאט את המילה $example. שאלו מה הצליל הראשון והצביעו על ${value.lowercase()} בספר באנגלית.",
-            "Медленно скажите «$example». Спросите, какой звук слышен первым, и покажите ${value.lowercase()} в книге.",
+            "אמרו לאט את המילה ${language.printWord(example)}. כתבו אותה ובקשו להצביע על האות $value.",
+            "Медленно скажите «$example». Напишите это слово и попросите найти букву ${value.lowercase()}.",
         )
     }
     Kind.BLEND -> lang.text(
         "Write “$word”. Point under each letter as you say its sound, then slide a finger across and say the word.",
-        "כתבו $word. הצביעו על כל אות ואמרו את הצליל שלה. החליקו אצבע משמאל לימין ואמרו את כל המילה.",
+        "כתבו $printedWord. הצביעו על כל אות ועל הניקוד שלה. החליקו אצבע מימין לשמאל ואמרו את כל המילה.",
         "Напишите «$word». Покажите каждую букву и произнесите её звук. Проведите пальцем под словом и прочитайте его целиком.",
     )
     Kind.GAP -> lang.text(
         "Say “$word” slowly. Tap once for each sound. Ask which sound comes ${if (gap == 1) "in the middle" else position}.",
-        "אמרו $word לאט. הקישו פעם אחת לכל צליל. שאלו מה הצליל ${lang.soundPosition(gap)} במילה.",
-        "Медленно произнесите «$word». Стучите один раз на каждый звук. Попросите назвать ${lang.soundPosition(gap)} звук.",
+        "כתבו $printedWord. הסתירו את האות ${word[gap]} ובקשו להשלים את המילה.",
+        "Напишите «$word». Закройте букву «${word[gap]}» и попросите её назвать.",
     )
     Kind.BUILD -> lang.text(
         "Make a paper tile for each letter in “$word”. Mix them up. Say the word and let your child build it.",
-        "הכינו כרטיס לכל אות במילה $word. ערבבו את הכרטיסים, אמרו את המילה ובקשו להרכיב אותה.",
+        "הכינו כרטיס לכל אות במילה $printedWord. ערבבו את הכרטיסים, אמרו את המילה ובקשו להרכיב אותה.",
         "Сделайте карточки с буквами слова «$word». Перемешайте их. Произнесите слово, а ребёнок пусть его соберёт.",
     )
     Kind.STORY -> {
@@ -82,7 +82,7 @@ internal fun Exercise.suggestion(lang: Language = Language.EN): String = when (k
         val ask = lang.question(value)
         lang.text(
             "Read together: “$passage” $ask Ask your child to point to the clue.",
-            "קראו יחד: ״${lang.formula(passage)}״ $ask בקשו להצביע על הרמז בסיפור.",
+            "קראו יחד: ״$passage״ $ask בקשו להצביע על הרמז בסיפור.",
             "Прочитайте вместе: «$passage» $ask Попросите показать подсказку в тексте.",
         )
     }

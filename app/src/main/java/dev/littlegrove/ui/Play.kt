@@ -17,12 +17,12 @@ class Play(
     val age: Int,
     val lang: Language,
 ) {
-    val turn get() = model.current?.progress(page.trail)?.active(page.focused)?.turn ?: initial
+    val turn get() = model.current?.progress(page.trail, page.lang)?.active(page.focused)?.turn ?: initial
     val item = initial.item
     val options = initial.options()
     val tiles = initial.tiles()
     private val writingWasDeferred = item.kind in listOf(Kind.TRACE, Kind.COPY) &&
-        model.current?.progress(page.trail)?.records?.filterKeys { it.startsWith("TRACE:") || it.startsWith("COPY:") }
+        model.current?.progress(page.trail, page.lang)?.records?.filterKeys { it.startsWith("TRACE:") || it.startsWith("COPY:") }
             ?.values?.maxByOrNull { it.last }?.lastSupport == Support.LATER
     val solved get() = turn.solved
     val offerLater get() = writingWasDeferred || turn.hints > 0 || turn.misses >= 2
@@ -45,7 +45,7 @@ class Play(
     private val value = item.value
     private val small = value.lowercase()
     private val storyClips get() = item.story.words.map(::wordClip)
-    private val sounds get() = item.word.map { "@$it" }
+    private val sounds get() = if (item.kind == Kind.BLEND) item.blendClips else item.word.map(item::letterClip)
     private val stepClips get() = item.steps.map { "n$it" }
     private val question get() = when {
         item.operation == Kind.ADD -> "total"
@@ -88,6 +88,10 @@ class Play(
     }
 
     private fun teachSound(): List<String> {
+        if (lang != Language.EN) {
+            val clips = listOf("name_$small", wordClip(item.example))
+            return if (value == "Ъ" || value == "Ь") clips + item.exampleQuestion else clips
+        }
         val parts = when (value) {
             "Q" -> listOf("qu_pair")
             else -> listOf("name_$small", "says")
@@ -96,6 +100,7 @@ class Play(
     }
 
     private fun soundCue(): List<String> {
+        if (lang != Language.EN) return listOf(item.exampleQuestion, wordClip(item.example))
         val question = if (value == "Q") "qu" else "sound"
         return if (soundOnly) listOf(question, "@$small")
         else listOf(question, "@$small", "word_${item.example}")
@@ -106,8 +111,8 @@ class Play(
         if (turn.modeling) {
             val arrow = lang.text("Tap the white arrow.", "לחצו על החץ הלבן.", "Нажми на белую стрелку.")
             turn.wordExample?.let {
-                val title = if (item.kind == Kind.BLEND) lang.text("Join the sounds", "חברו את הצלילים", "Соедини звуки")
-                    else lang.text("Hear each sound", "הקשיבו לכל צליל", "Послушай звуки")
+                val title = if (item.kind == Kind.BLEND) lang.text("Join the sounds", "חברו אותיות", "Соедини буквы")
+                    else lang.text("Hear each sound", "נפרק לאותיות", "Послушай буквы")
                 return Cue(title, arrow, listOf(it.prompt))
             }
             val audio = if (item.kind == Kind.NUMBER) listOf("meet_$value") else teachSound()
@@ -120,10 +125,11 @@ class Play(
                 turn.trace != null -> Cue(lang.trace(value), lang.text("Continue at the dot.", "המשיכו מהנקודה.", "Продолжи от точки."), listOf("trace_$small", "resume"))
                 else -> Cue(lang.trace(value), lang.text("Start at the dot.", "התחילו מהנקודה.", "Начни с точки."), listOf("trace_$small", "dot"))
             }
-            Kind.MATCH -> Cue(lang.text("Make a pair", "מצאו זוג", "Найди пару"), lang.text("Find the little letter.", "מצאו את האות הקטנה.", "Найди маленькую букву."), listOf("match", "name_$small"))
+            Kind.MATCH -> Cue(lang.text("Make a pair", "מצאו זוג", "Найди пару"), lang.text("Find the little letter.", "מצאו את האות הסופית.", "Найди маленькую букву."), listOf("match", "name_${item.pairStart.lowercase()}"))
             Kind.SOUND -> Cue(
                 lang.text("Which letter?", "איזו אות?", "Какая буква?"),
                 when {
+                    lang != Language.EN -> item.exampleInstruction
                     value == "Q" -> lang.text("Which goes with u?", "מה מתאים ל־u?", "Какая идёт вместе с u?")
                     soundOnly -> lang.text("Listen to the sound.", "הקשיבו לצליל.", "Послушай звук.")
                     value == "X" -> lang.foxEnd
@@ -132,11 +138,13 @@ class Play(
                 soundCue(),
             )
             Kind.BLEND -> when {
-                blending -> Cue(lang.text("Sound it out", "אמרו כל צליל", "Читай по звукам"), lang.text("Tap each letter.", "לחצו על כל אות משמאל לימין.", "Нажми на каждую букву."), listOf("blend"))
+                blending -> Cue(lang.text("Sound it out", "נקרא יחד", "Читаем по частям"), lang.text("Tap each letter.", "לחצו מימין לשמאל.", "Нажимай слева направо."), listOf("blend"))
                 turn.review -> Cue(lang.text("Read the word", "קראו את המילה", "Прочитай слово"), lang.choosePicture, listOf("read_word"))
                 else -> Cue(lang.text("Blend it!", "חברו צלילים!", "Соедини звуки!"), lang.choosePicture, listOf("together"))
             }
-            Kind.GAP -> Cue(lang.text("Missing sound", "איזה צליל חסר?", "Какого звука нет?"), lang.findSound(item.gap), listOf("gap_${item.gap}", "word_${item.word}"))
+            Kind.GAP -> Cue(lang.text("Missing sound", "איזו אות חסרה?", "Какой буквы нет?"),
+                if (lang == Language.EN) lang.findSound(item.gap) else lang.findLetter(item.gapPosition),
+                listOf("gap_${item.gapPosition}", wordClip(item.word)))
             Kind.BUILD -> Cue(lang.text("Build a word", "הרכיבו מילה", "Составь слово"), lang.text("Tap or slide the letters.", "לחצו על האותיות או גררו אותן למעלה.", "Нажимай на буквы или тяни их вверх."), listOf("build", "word_$value", "tiles"))
             Kind.STORY -> Cue(lang.text("Read with me", "נקרא יחד", "Читаем вместе"), lang.question(value), listOf("read_story", "ask_$value"))
             Kind.NUMBER -> Cue(lang.findNumber(item.a), lang.tapNumber, listOf("find_$value"))
@@ -166,16 +174,16 @@ class Play(
     private fun success(): Cue = when (item.kind) {
         Kind.TRACE, Kind.COPY, Kind.SOUND, Kind.MATCH -> when (item.topic.trail) {
             Trail.READING -> Cue(
-                if (value == "Q") "Qu  qu" else "$value  $small",
-                if (value == "X") lang.foxEnd else lang.text("As in ${item.example}.", "כמו במילה ${item.example}.", "Как в слове ${item.example}."),
+                item.forms,
+                if (value == "X") lang.foxEnd else lang.text("As in ${item.example}.", "כמו במילה ${lang.printWord(item.example)}.", "Как в слове «${item.example}»."),
                 teachSound(),
             )
             Trail.MATH -> Cue(lang.text("You wrote $value!", "כתבתם $value!", "Получилось $value!"), lang.number(item.a).replaceFirstChar { it.uppercase() }, listOf("wrote", "n$value"))
         }
-        Kind.BLEND -> Cue(value, lang.text("You read a word!", "קראתם מילה!", "Слово прочитано!"), listOf("word_$value"))
-        Kind.GAP -> Cue(item.word, lang.text("You found the sound!", "מצאתם את הצליל!", "Звук найден!"), sounds + "word_${item.word}")
-        Kind.BUILD -> Cue(value, lang.text("You built a word!", "הרכבתם מילה!", "Слово готово!"), listOf("word_$value"))
-        Kind.STORY -> Cue(lang.correct, item.story.answer.replaceFirstChar { it.uppercase() }, listOf("yes", "story_$value"))
+        Kind.BLEND -> Cue(item.printedWord, lang.text("You read a word!", "קראתם מילה!", "Слово прочитано!"), listOf("word_$value"))
+        Kind.GAP -> Cue(item.printedWord, lang.text("You found the sound!", "מצאתם את האות!", "Буква найдена!"), sounds + "word_${item.word}")
+        Kind.BUILD -> Cue(item.printedWord, lang.text("You built a word!", "הרכבתם מילה!", "Слово готово!"), listOf("word_$value"))
+        Kind.STORY -> Cue(lang.correct, lang.printWord(item.story.answer).replaceFirstChar { it.uppercase() }, listOf("yes", "story_$value"))
         Kind.BEFORE, Kind.AFTER -> Cue(item.result.toString(), lang.text("In order!", "לפי הסדר!", "Всё по порядку!"), stepClips)
         Kind.ADD, Kind.SUBTRACT, Kind.PART, Kind.PROBLEM -> {
             val add = item.operation != Kind.SUBTRACT
@@ -223,11 +231,11 @@ class Play(
         val clips = when (item.kind) {
             Kind.TRACE, Kind.COPY -> listOf("watch")
             Kind.MATCH -> listOf("pair", "name_$small", "word_${item.example}")
-            Kind.SOUND -> if (showAnswer || value == "Q") teachSound()
+            Kind.SOUND -> if (showAnswer || value == "Q" || lang != Language.EN) teachSound()
                 else listOf(if (value == "X") "last_sound" else "start_sound", "word_${item.example}", "@$small")
             Kind.BLEND -> listOf(if (showAnswer) "word_$value" else "together")
             Kind.GAP -> listOf("word_${item.word}")
-            Kind.BUILD -> listOf("word_$value", "next_tile", "@${value[sounded]}")
+            Kind.BUILD -> listOf("word_$value", "next_tile", item.letterClip(value[sounded]))
             Kind.STORY -> listOf("ask_$value")
             Kind.NUMBER, Kind.COUNT, Kind.QUICK -> when {
                 item.a == 0 -> listOf("empty")
@@ -268,8 +276,8 @@ class Play(
         if (!blending || index > sounded) return
         val next = index == sounded
         if (next) model.soundLetter()
-        voice.phoneme(value[index], follows = next && index > 0)
-        if (index == value.lastIndex) voice.append("together")
+        voice.readingPart(sounds[index], follows = next && index > 0)
+        if (index == sounds.lastIndex) voice.append(if (lang == Language.EN) "together" else "read_word")
     }
 
     fun hearLetters() {
@@ -285,11 +293,11 @@ class Play(
         model.placeLetter(letter)
         if (sounded == previous) {
             wrong = "$letter"
-            voice.say("@$letter", "listen", "word_$value")
+            voice.say(item.letterClip(letter), "listen", "word_$value")
             offerHelp()
         } else {
             wrong = null
-            voice.phoneme(letter, follows = previous > 0)
+            voice.readingPart(item.letterClip(letter), follows = previous > 0)
             if (solved) voice.append("word_$value")
         }
     }

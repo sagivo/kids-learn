@@ -1,32 +1,65 @@
 package dev.littlegrove.learn
 
-/** Use a different word for the demonstration so the next task still
- * requires decoding or spelling. A and T are among the first three sounds. */
+/** Model a different word so the next task still requires reading or spelling. */
 internal data class WordExample(
     val prompt: String,
     val first: List<String>,
     val second: List<String>,
 ) {
-    val clips = (first + second).map { if (it.length == 1) "@$it" else wordClip(it) }
+    val clips = (first + second).map {
+        when {
+            it.length > 1 -> wordClip(it)
+            it.single() in 'a'..'z' -> "@$it"
+            else -> "name_$it"
+        }
+    }
 }
 
-private val blend = WordExample("join_sounds", listOf("a", "t"), listOf("at"))
-private val spell = WordExample("split_sounds", listOf("at"), listOf("a", "t"))
-
 internal val Turn.wordExample: WordExample?
-    get() = if (!modeling) null else when (item.kind) {
-        Kind.BLEND -> blend
-        Kind.BUILD -> spell
-        else -> null
+    get() {
+        if (!modeling || item.kind !in listOf(Kind.BLEND, Kind.BUILD)) return null
+        val word = item.language.text("at", "אב", "от")
+        val parts = word.map { "$it" }
+        val whole = listOf(item.language.text("at", "אָב", "от"))
+        return if (item.kind == Kind.BLEND) WordExample("join_sounds", parts, whole)
+        else WordExample("split_sounds", whole, parts)
     }
+
+internal val Exercise.examplePosition get() = when (value) {
+    "Ы", "Ъ" -> 1
+    "Ь", "ך", "ם", "ן", "ף", "ץ" -> 2
+    else -> 0
+}
+
+internal val Exercise.exampleQuestion get() = when (value) {
+    "Ъ" -> "hard"
+    "Ь" -> "soft"
+    else -> listOf("initial", "inside", "ending")[examplePosition]
+}
+
+internal val Exercise.exampleInstruction get() = when (value) {
+    "Ъ" -> "Найди твёрдый знак."
+    "Ь" -> "Найди мягкий знак."
+    else -> language.findLetter(examplePosition)
+}
 
 internal data class Correction(val instruction: String, val audio: List<String>)
 
 /** Draw attention to the chosen sound, the clue in the text, or a way to
  * check a quantity. A retry leaves the decision and all the tiles in place. */
-internal fun Turn.correction(option: String, lang: Language = Language.EN): Correction? {
+internal fun Turn.correction(option: String, lang: Language = item.language): Correction? {
     if (!canAnswer || option == answer || option !in options()) return null
     val lower = option.lowercase()
+    if (item.language != Language.EN) when (item.kind) {
+        Kind.SOUND -> return Correction(item.exampleInstruction, listOf("name_$lower", item.exampleQuestion, wordClip(item.example)))
+        Kind.MATCH -> return Correction(
+            if (lang == Language.HE) "חפשו את הצורה הסופית של ${item.pairStart}." else "Найди маленькую ${item.value.lowercase()}.",
+            listOf("name_$lower", "match", "name_${item.pairStart.lowercase()}"),
+        )
+        Kind.GAP -> return Correction(lang.findLetter(item.gapPosition),
+            listOf("name_$lower", "gap_${item.gapPosition}", wordClip(item.word)))
+        else -> Unit
+    }
     return when (item.kind) {
         Kind.SOUND, Kind.GAP -> {
             val sound = if (option == "Q") listOf("qu_pair", "@q") else listOf("name_$lower", "says", "@$lower")
@@ -45,7 +78,7 @@ internal fun Turn.correction(option: String, lang: Language = Language.EN): Corr
             }
         }
         Kind.MATCH -> Correction(lang.text("Look for the little ${item.value}.", "חפשו את ${item.value} הקטנה.", "Найди маленькую ${item.value}."), listOf("name_$lower", "match", "name_${item.value.lowercase()}"))
-        Kind.BLEND -> Correction(lang.text("Check each sound.", "בדקו כל צליל.", "Проверь каждый звук."), listOf("picture_a", "word_$option", "read_word"))
+        Kind.BLEND -> Correction(lang.text("Check each sound.", "קראו שוב את המילה.", "Прочитай слово ещё раз."), listOf("picture_a", "word_$option", "read_word"))
         Kind.STORY -> Correction(lang.text("Read again.", "קראו שוב.", "Прочитай ещё раз.") + " " + lang.question(item.value), listOf("picture_a", "word_$option", "ask_${item.value}"))
         Kind.NUMBER -> Correction(lang.text("Count the apples.", "ספרו את התפוחים.", "Сосчитай яблоки."), listOf("chose", "n$option", "find_${item.a}"))
         Kind.COUNT, Kind.QUICK -> when {

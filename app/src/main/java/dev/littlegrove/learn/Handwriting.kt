@@ -102,6 +102,80 @@ object Handwriting {
         "Y" to listOf(line(18, 12, 50, 51), line(82, 12, 50, 51, 50, 88)),
         "Z" to listOf(line(23, 12, 77, 12, 23, 88, 77, 88)),
     )
+    // Hebrew school print. Keep the baseline above the bottom of the sheet
+    // to leave room for descenders on the final forms and kuf.
+    private val hebrew = mapOf(
+        "א" to listOf(line(24, 22, 76, 76), draw(75, 22) { curve(74, 37, 67, 43, 52, 51) },
+            draw(44, 43) { curve(30, 50, 25, 60, 25, 76) }),
+        "ב" to listOf(draw(25, 22) { to(55, 22); curve(70, 22, 70, 31, 70, 45); to(70, 76) }, line(81, 76, 20, 76)),
+        "ג" to listOf(line(36, 22, 54, 22, 68, 76), line(62, 54, 29, 76)),
+        "ד" to listOf(line(79, 22, 21, 22), line(67, 22, 67, 76)),
+        "ה" to listOf(line(23, 22, 75, 22, 75, 76), line(25, 41, 25, 76)),
+        "ו" to listOf(line(50, 22, 50, 76)),
+        "ז" to listOf(line(66, 22, 33, 22), line(50, 22, 50, 76)),
+        "ח" to listOf(line(24, 22, 76, 22, 76, 76), line(24, 22, 24, 76)),
+        "ט" to listOf(draw(24, 22) { to(24, 76); to(53, 76); curve(81, 76, 84, 22, 64, 22); to(48, 32) }),
+        "י" to listOf(line(50, 22, 50, 48)),
+        "כ" to listOf(draw(26, 22) { to(49, 22); curve(85, 22, 85, 76, 49, 76); to(26, 76) }),
+        "ך" to listOf(draw(25, 22) { to(54, 22); curve(72, 22, 72, 32, 72, 46); to(72, 92) }),
+        "ל" to listOf(draw(23, 9) { to(23, 30); to(76, 30); curve(76, 51, 65, 66, 41, 76) }),
+        "מ" to listOf(draw(28, 22) { to(39, 33); curve(52, 13, 76, 19, 76, 43); to(76, 76); to(47, 76) },
+            line(39, 33, 23, 76)),
+        "ם" to listOf(line(24, 22, 76, 22, 76, 76, 24, 76), line(24, 22, 24, 76)),
+        "נ" to listOf(line(39, 22, 59, 22, 66, 76, 30, 76)),
+        "ן" to listOf(line(50, 22, 50, 92)),
+        "ס" to listOf(draw(24, 22) { to(54, 22); curve(88, 22, 82, 76, 50, 76); curve(26, 76, 24, 50, 24, 22) }),
+        "ע" to listOf(draw(76, 22) { curve(75, 58, 67, 70, 21, 76) }, line(27, 22, 48, 70)),
+        "פ" to listOf(draw(46, 50) { to(26, 50); to(26, 22); to(54, 22); curve(85, 22, 85, 76, 53, 76); to(25, 76) }),
+        "ף" to listOf(draw(46, 50) { to(26, 50); to(26, 22); to(54, 22); curve(74, 22, 74, 34, 74, 46); to(74, 92) }),
+        "צ" to listOf(line(25, 22, 76, 76, 23, 76), draw(76, 22) { curve(74, 38, 64, 44, 51, 49) }),
+        "ץ" to listOf(draw(25, 22) { curve(36, 40, 57, 43, 57, 63); to(57, 92) },
+            draw(76, 22) { curve(74, 37, 60, 43, 52, 48) }),
+        "ק" to listOf(draw(23, 22) { to(76, 22); curve(76, 50, 71, 66, 51, 76) }, line(27, 42, 27, 92)),
+        "ר" to listOf(draw(23, 22) { to(52, 22); curve(74, 22, 74, 32, 74, 47); to(74, 76) }),
+        "ש" to listOf(draw(17, 22) { to(24, 76); to(47, 76); curve(80, 76, 82, 54, 84, 22) },
+            draw(51, 22) { curve(51, 47, 43, 54, 22, 55) }),
+        "ת" to listOf(line(24, 22, 76, 22, 76, 76), line(33, 22, 33, 76, 17, 76)),
+    )
+
+    private fun bowl(x: Int, right: Int) = draw(x, 49) {
+        to(right - 21, 49); curve(right + 7, 49, right + 7, 88, right - 21, 88); to(x, 88)
+    }
+    private val cyrillic = mapOf(
+        "А" to alphabet.getValue("A"),
+        "Б" to listOf(line(25, 12, 25, 88), line(25, 12, 75, 12), bowl(25, 78)),
+        "В" to alphabet.getValue("B"),
+        "Г" to listOf(line(26, 12, 26, 88), line(26, 12, 76, 12)),
+        "Д" to listOf(line(36, 12, 21, 74), line(36, 12, 70, 12, 70, 74), line(12, 89, 12, 74, 83, 74, 83, 89)),
+        "Е" to alphabet.getValue("E"),
+        "Ё" to listOf(line(25, 30, 25, 88), line(25, 30, 76, 30), line(25, 58, 66, 58), line(25, 88, 76, 88),
+            line(37, 10, 37, 14), line(64, 10, 64, 14)),
+        "Ж" to listOf(line(50, 12, 50, 88), line(12, 12, 44, 50, 12, 88), line(88, 12, 56, 50, 88, 88), line(44, 50, 56, 50)),
+        "З" to listOf(draw(24, 21) { curve(47, 0, 76, 12, 74, 31); curve(73, 44, 58, 49, 43, 49)
+            curve(85, 47, 90, 89, 49, 88); curve(36, 88, 28, 84, 21, 76) }),
+        "И" to listOf(line(21, 12, 21, 88, 79, 12), line(79, 12, 79, 88)),
+        "Й" to listOf(line(21, 32, 21, 88, 79, 32), line(79, 32, 79, 88),
+            draw(34, 10) { curve(38, 24, 62, 24, 66, 10) }),
+        "К" to alphabet.getValue("K"),
+        "Л" to listOf(line(48, 12, 16, 88), line(48, 12, 84, 88)),
+        "М" to alphabet.getValue("M"), "Н" to alphabet.getValue("H"), "О" to alphabet.getValue("O"),
+        "П" to listOf(line(22, 12, 22, 88), line(22, 12, 78, 12, 78, 88)),
+        "Р" to alphabet.getValue("P"), "С" to alphabet.getValue("C"), "Т" to alphabet.getValue("T"),
+        "У" to listOf(line(18, 12, 50, 56), line(78, 12, 30, 88)),
+        "Ф" to listOf(line(50, 10, 50, 90), draw(50, 24) { curve(2, 24, 2, 76, 50, 76); curve(98, 76, 98, 24, 50, 24) }),
+        "Х" to alphabet.getValue("X"),
+        "Ц" to listOf(line(19, 12, 19, 74, 81, 74, 81, 89), line(70, 12, 70, 74)),
+        "Ч" to listOf(draw(23, 12) { to(23, 36); curve(23, 57, 48, 54, 75, 47) }, line(75, 12, 75, 88)),
+        "Ш" to listOf(line(16, 12, 16, 88, 84, 88), line(50, 12, 50, 88), line(84, 12, 84, 88)),
+        "Щ" to listOf(line(13, 12, 13, 74, 87, 74, 87, 89), line(44, 12, 44, 74), line(75, 12, 75, 74)),
+        "Ъ" to listOf(line(14, 12, 35, 12, 35, 88), bowl(35, 84)),
+        "Ы" to listOf(line(15, 12, 15, 88), bowl(15, 61), line(84, 12, 84, 88)),
+        "Ь" to listOf(line(25, 12, 25, 88), bowl(25, 78)),
+        "Э" to listOf(draw(21, 22) { curve(42, 1, 81, 13, 81, 50); curve(81, 87, 42, 99, 21, 78) }, line(38, 50, 81, 50)),
+        "Ю" to listOf(line(12, 12, 12, 88), line(12, 50, 36, 50), loop(62, 26)),
+        "Я" to listOf(line(74, 12, 74, 88), draw(74, 12) { to(50, 12); curve(15, 12, 15, 53, 50, 53); to(74, 53) },
+            line(49, 53, 22, 88)),
+    )
     private val numbers = mapOf(
         "1" to listOf(line(50, 12, 50, 88)),
         "2" to listOf(draw(25, 32) {
@@ -129,9 +203,11 @@ object Handwriting {
         "0" to listOf(loop(50, 27)),
         "10" to listOf(line(21, 12, 21, 88), loop(65, 23)),
     )
-    operator fun get(symbol: String): Glyph = alphabet[symbol] ?: numbers.getValue(symbol)
+    operator fun get(symbol: String): Glyph = alphabet[symbol] ?: hebrew[symbol] ?: cyrillic[symbol] ?: numbers.getValue(symbol)
 
-    internal val outlines by lazy { (alphabet.values + numbers.values).map { it.flatten().outline() } }
+    internal val outlines by lazy {
+        (alphabet.values + numbers.values + hebrew.values + cyrillic.values).distinct().map { it.flatten().outline() }
+    }
 }
 
 /** Position in our printed guide, independent of screen size or touch coordinates. */

@@ -1,6 +1,6 @@
 package dev.littlegrove.learn
 
-/** UI and guide language. Exercise IDs, English reading material and saved answers stay the same. */
+/** Language of the interface, guide and reading trail. */
 enum class Language(val tag: String, val nativeName: String) {
     EN("en", "English"), HE("he", "עברית"), RU("ru", "Русский");
 
@@ -83,16 +83,16 @@ enum class Language(val tag: String, val nativeName: String) {
     val countAdd get() = text("Count & add", "ספירה וחיבור", "Счёт и сложение")
     val readingSummary get() = text("Letters, sounds & words", "אותיות, צלילים ומילים", "Буквы, звуки и слова")
     val mathSummary get() = text("Numbers & counting", "מספרים וספירה", "Числа и счёт")
-    fun title(trail: Trail, compact: Boolean = false) = when (trail) {
-        Trail.READING -> text(trail.title, "קריאה באנגלית", if (compact) "Чтение" else "Чтение на английском")
+    fun title(trail: Trail) = when (trail) {
+        Trail.READING -> text(trail.title, "קריאה", "Чтение")
         Trail.MATH -> text(trail.title, "חשבון", "Математика")
     }
     fun title(topic: Topic) = when (topic) {
         Topic.LETTERS -> text(topic.title, "כתיבת אותיות", "Пишем буквы")
-        Topic.CASES -> text(topic.title, "אותיות גדולות וקטנות", "Большие и маленькие буквы")
+        Topic.CASES -> text(topic.title, "אותיות סופיות", "Большие и маленькие буквы")
         Topic.SOUNDS -> text(topic.title, "אותיות וצלילים", "Буквы и звуки")
-        Topic.WORDS -> text(topic.title, "חיבור צלילים למילים", "Соединяем звуки в слова")
-        Topic.SEGMENTING -> text(topic.title, "צלילים במילים", "Звуки в словах")
+        Topic.WORDS -> text(topic.title, "קריאת מילים", "Читаем слова")
+        Topic.SEGMENTING -> text(topic.title, "אותיות במילים", "Буквы в словах")
         Topic.SPELLING -> text(topic.title, "בניית מילים", "Составляем слова")
         Topic.STORIES -> text(topic.title, "סיפורים קצרים", "Короткие рассказы")
         Topic.NUMERALS -> text(topic.title, "כתיבת מספרים", "Пишем числа")
@@ -117,8 +117,8 @@ enum class Language(val tag: String, val nativeName: String) {
     )
     val guideHelp get() = text(
         "The guide uses prerecorded synthetic speech. Try the sounds and stories together. Drawing checks are approximate; use Show me or Try later if needed.",
-        "ההדרכה בעברית הוקלטה מראש בקול שנוצר בבינה מלאכותית. תרגלו יחד צלילים וסיפורים באנגלית. בדיקת הכתיבה משוערת. אפשר לבחור ב״הדגמה״ או ב״אחר כך״.",
-        "Подсказки на русском заранее озвучены с помощью ИИ. Слушайте английские звуки и рассказы вместе. Проверка письма приблизительная. Можно нажать «Покажи» или «Позже».",
+        "ההדרכה בעברית הוקלטה מראש בקול שנוצר בבינה מלאכותית. קראו יחד מימין לשמאל. בדיקת הכתיבה משוערת. אפשר לבחור ב״הדגמה״ או ב״אחר כך״.",
+        "Подсказки на русском заранее озвучены с помощью ИИ. Слушайте звуки и рассказы вместе. Проверка письма приблизительная. Можно нажать «Покажи» или «Позже».",
     )
     val reduceMotion get() = text("Reduce motion", "הפחתת תנועה", "Меньше анимации")
     val next get() = text("Next", "הבא", "Дальше")

@@ -13,13 +13,13 @@ import dev.littlegrove.learn.recordings
 
 /** One interruptible stream for the child's guide. An @ prefix means an isolated sound. */
 class Voice(context: Context) {
-    private data class Clip(val file: String, val position: Int)
+    private data class Clip(val file: String, val position: Int, val readingPart: Boolean)
 
     private val assets = context.assets
     private var language = Language.EN
     private val queue = ArrayDeque<Clip>()
     private var playing: MediaPlayer? = null
-    private var playingPhoneme = false
+    private var playingPart = false
     private var soundOn by mutableStateOf(true)
     var speaking by mutableStateOf(false)
         private set
@@ -45,8 +45,8 @@ class Voice(context: Context) {
         language = next
     }
 
-    private fun enqueue(key: String, position: Int = -1) {
-        language.recordings(key).forEach { queue.add(Clip(it, position)) }
+    private fun enqueue(key: String, position: Int = -1, readingPart: Boolean = false) {
+        language.recordings(key).forEach { queue.add(Clip(it, position, readingPart)) }
     }
 
     fun say(vararg clips: String) = say(clips.toList())
@@ -64,9 +64,11 @@ class Voice(context: Context) {
     }
 
     /** Rapid successive taps should still sound out the entire word in order. */
-    fun phoneme(letter: Char, follows: Boolean) {
-        if (!follows || !playingPhoneme || queue.any { !it.file.startsWith("phoneme/") }) stop()
-        append("@$letter")
+    fun readingPart(key: String, follows: Boolean) {
+        if (!enabled || !foreground) return
+        if (!follows || !playingPart || queue.any { !it.readingPart }) stop()
+        enqueue(key, readingPart = true)
+        if (playing == null) next()
     }
 
     fun append(vararg clips: String) {
@@ -79,7 +81,7 @@ class Voice(context: Context) {
         queue.clear()
         playing?.release()
         playing = null
-        playingPhoneme = false
+        playingPart = false
         position = -1
         speaking = false
     }
@@ -89,13 +91,13 @@ class Voice(context: Context) {
         playing = null
         val clip = queue.removeFirstOrNull()
         if (clip == null) {
-            playingPhoneme = false
+            playingPart = false
             position = -1
             speaking = false
             return
         }
         val file = clip.file
-        playingPhoneme = file.startsWith("phoneme/")
+        playingPart = clip.readingPart
         val player = MediaPlayer()
         playing = player
         try {

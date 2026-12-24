@@ -22,6 +22,7 @@ import dev.littlegrove.games.gamesTitle
 import dev.littlegrove.learn.Child
 import dev.littlegrove.learn.Language
 import dev.littlegrove.learn.Trail
+import dev.littlegrove.learn.mathStage
 
 @Composable
 fun Home(model: GroveModel) {
@@ -98,6 +99,7 @@ private fun Cover(width: Dp, trail: Trail, child: Child, start: () -> Unit) {
     val subtitle = when {
         short && session != null -> strings.step(session.past.size + 1, session.length)
         session != null -> strings.resume(session.past.size + 1, session.length)
+        !reading && child.math.steps > 0 -> child.math.mathStage().title(strings)
         width < 230.dp -> if (reading) strings.letters else strings.numbers
         short -> if (reading) strings.soundsWords else strings.countAdd
         reading -> strings.readingSummary

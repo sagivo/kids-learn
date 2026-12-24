@@ -163,6 +163,25 @@ private fun ProgressCard(model: GroveModel, kid: Child, trail: Trail, modifier: 
         verticalArrangement = Arrangement.spacedBy(5.dp),
     ) {
         Words(lang.title(trail), s.font(32), color = trail.dark, face = Display, fit = true)
+        if (trail == Trail.MATH) {
+            val stage = progress.mathStage()
+            val next = MathStage.entries.getOrNull(stage.ordinal + 1)
+            Words(stage.title(lang), 19.sp, color = DarkTeal, face = Display, lines = 2)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                for (step in MathStage.entries) {
+                    val color = when {
+                        step < stage -> Teal
+                        step == stage -> Orange
+                        else -> Color(0xFFE3E6DA)
+                    }
+                    Spacer(Modifier.weight(1f).height(7.dp).background(color, RoundedCornerShape(4.dp)))
+                }
+            }
+            if (next != null) Words(
+                lang.text("Building toward", "מתקדמים לקראת", "Следующий этап") + ": " + next.title(lang),
+                15.sp, color = Muted, align = TextAlign.Start, lines = Int.MAX_VALUE,
+            )
+        }
         Words(
             "${if (current == null) lang.next else lang.inProgress}: ${lang.label(upcoming)}",
             16.sp, color = Muted, align = TextAlign.Start, lines = Int.MAX_VALUE,

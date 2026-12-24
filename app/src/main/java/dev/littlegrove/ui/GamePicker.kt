@@ -3,7 +3,9 @@ package dev.littlegrove.ui
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
@@ -38,10 +40,12 @@ fun GamePicker(model: GroveModel) {
     }
     val gap = s.unit(24).coerceAtLeast(12.dp)
     val columns = if (s.wide) 2 else 1
-    val height = minOf(s.unit(200), (s.h - s.touch - s.top - gap * (if (s.wide) 3 else 5)) / (if (s.wide) 2 else 4))
+    val rows = (games.size + columns - 1) / columns
+    val height = minOf(s.unit(200), (s.h - s.touch - s.top - gap * (rows + 1)) / rows.coerceAtLeast(1))
+        .coerceAtLeast(76.dp)
     val width = minOf(s.unit(505).coerceAtLeast(300.dp), (s.w - s.margin * 2 - gap * (columns - 1)) / columns)
     Column(
-        Modifier.fillMaxSize().padding(top = s.touch + s.top),
+        Modifier.fillMaxSize().padding(top = s.touch + s.top).verticalScroll(rememberScrollState()).padding(vertical = gap),
         verticalArrangement = Arrangement.spacedBy(gap, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -75,6 +79,7 @@ fun GamePicker(model: GroveModel) {
 @Composable
 private fun GameArt(game: Game, side: Dp) {
     val wash = when (game) {
+        Game.DRAWING -> Color(0xFFFFDFED)
         Game.MEMORY -> Color(0xFFE7DEFC)
         Game.PUZZLE -> Color(0xFFD5F5ED)
         Game.PATTERN -> Color(0xFFFFE9BC)
@@ -85,6 +90,7 @@ private fun GameArt(game: Game, side: Dp) {
         contentAlignment = Alignment.Center,
     ) {
         when (game) {
+            Game.DRAWING -> SheetPreview(Sheet.BUTTERFLY, Modifier.size(side * .95f))
             Game.PUZZLE -> Image(painterResource(R.drawable.games), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
             Game.MEMORY -> for (i in listOf(-1, 1)) {
                 Box(

@@ -1,0 +1,82 @@
+.sky {
+  background:
+    url(art/cloud.webp) -5vw 64% / 11vw auto no-repeat,
+    url(art/cloud.webp) 104% 34% / 18vw auto no-repeat,
+    url(art/butterfly.webp) 55% 15% / min(10vw, 140px) auto no-repeat,
+    linear-gradient(#b2e9ff, #def8f8 72%, #eef9d1);
+}
+.back { font-weight: 850; text-decoration: none }
+.back:hover { text-decoration: underline }
+.opening {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  align-items: center;
+  gap: 4%;
+  padding-block: clamp(42px, 4vw, 72px) clamp(82px, 8vw, 120px);
+}
+h1 {
+  font-size: clamp(40px, 5.1vw, 74px);
+  line-height: 1.06;
+  margin-block: .27em .48em;
+}
+h1 strong { white-space: nowrap; color: var(--green) }
+.opening p { font-size: clamp(18px, 1.65vw, 24px); max-width: 25em; text-wrap: balance }
+.break {
+  width: 100%;
+  height: auto;
+  transform: rotate(3deg);
+  border: clamp(6px, .8vw, 11px) solid white;
+  border-radius: 7% / 11%;
+  box-shadow: 0 6px #beded8, 0 14px 32px #103e431c;
+}
+main.wrap {
+  max-width: 760px;
+  font-size: clamp(18px, 1.44vw, 21px);
+  font-weight: 600;
+  line-height: 1.66;
+}
+h2 {
+  display: block;
+  margin-top: 1.36em;
+  font-size: clamp(28px, 2.65vw, 39px);
+  text-wrap: balance;
+  scroll-margin-top: 1em;
+}
+h2::before, h2::after { content: none }
+main p { margin-top: .78em }
+aside {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  background: #daf5e4;
+  margin-top: 2.3em;
+  padding: 32px;
+  border-radius: 32px;
+}
+aside img { width: 24%; height: auto }
+aside h2 { margin: 0; color: #00684f }
+.links { display: flex; flex-wrap: wrap; gap: 24px; align-items: center; justify-content: center; margin-block: 44px 64px; font-size: 17px }
+.links .button { font-size: 20px }
+@media (max-width: 850px) {
+  .sky { background-position: -4vw 54%, 105% 32%, 86% 13%, center }
+  .opening {
+    grid-template-columns: 1fr;
+    gap: 34px;
+    justify-items: center;
+    text-align: center;
+    padding-block: 28px 70px;
+  }
+  h1 { font-size: min(10.2vw, 60px) }
+  .opening p { margin-inline: auto }
+  .break { width: min(92%, 470px) }
+  main.wrap { width: 86% }
+  .back { font-size: 16px }
+}
+@media (max-width: 550px) {
+  aside { flex-direction: column; text-align: center; padding: 18px 20px 26px; gap: 10px }
+  aside img { width: 112px }
+  .links { text-align: center }
+  header .brand { font-size: 22px }
+  header .brand img { width: 32px }
+  .back { font-size: 14px }
+}

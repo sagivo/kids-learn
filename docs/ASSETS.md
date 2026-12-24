@@ -10,11 +10,11 @@ The project includes the rendered artwork, fonts and audio. Gradle packages them
 
 ## Speech
 
-The stories and prompts are original. Both audio sets use synthetic US English speech. Listen with a child before relying on a particular pronunciation; the sounds in a family's variety of English may differ.
+The stories and prompts are original. The guide uses prerecorded synthetic speech in English, Hebrew and Russian. The English reading curriculum uses US English. Listen with a child before relying on a particular pronunciation; the sounds in a family's variety of English may differ.
 
 - **Letter sounds:** [Open Letter Sounds](https://github.com/purplecomputerorg/openlettersounds) by Purple Computer, `en-us/marin`, [CC0 1.0](../app/src/main/assets/licenses/openlettersounds.txt). The 26 mono WAVs in [phoneme](../app/src/main/assets/phoneme/) match the primary `a.wav`–`z.wav` files in the [distribution](https://purplecomputerorg.github.io/openlettersounds/openlettersounds-en-us-marin.zip) byte for byte. The source metadata marks each primary clip as reviewed. The app plays these short sounds separately from spoken letter names.
 - **English narration:** [narration.py](../tools/narration.py) generates 427 Ogg Vorbis clips in [voice](../app/src/main/assets/voice/) at 24 kHz mono. It uses [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) v1.0, the [ONNX Community conversion](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX) and the `af_heart` voice. The model is Apache-2.0 licensed. Only the rendered audio is bundled.
-- **Hebrew and Russian directions:** [OfflineGuide.kt](../app/src/main/java/dev/littlegrove/OfflineGuide.kt) selects an installed Android speech voice that supports the chosen language without a network connection. The engine receives only [predefined prompts](../app/src/main/java/dev/littlegrove/learn/Narration.kt). Missing voices, errors and timeouts fall back to English recordings. English letter names, phonemes, vocabulary and read-along passages always use the bundled recordings.
+- **Hebrew and Russian guides:** [guide.py](../tools/guide.py) uses [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2) (Apache-2.0) to design an original teacher voice for each language. It uses the same synthetic voice reference for all 251 [prompts](../tools/guide.tsv) in that language. Audio is generated at 48 kHz and mastered to 24 kHz mono Ogg Vorbis in [voice-he](../app/src/main/assets/voice-he/) and [voice-ru](../app/src/main/assets/voice-ru/). [Narration.kt](../app/src/main/java/dev/littlegrove/learn/Narration.kt) selects these clips for instructions, math, feedback and comprehension questions. Letter names, phonemes, English vocabulary and read-along passages use the original teaching audio. For example, a Hebrew tracing prompt is followed by the English letter name. No device speech engine, model download or voice pack is required.
 - **Playback:** [Voice.kt](../app/src/main/java/dev/littlegrove/Voice.kt) plays uncompressed APK entries through Android `MediaPlayer`. It queues sounds in order and stops on mute, page changes and app pause. The highlighted letter, story word or number follows the playback callback for that clip. The article *a*, the isolated sound of *a* in *apple* and the letter name A each have a separate recording. The app never asks for the child's voice.
 
 ## Verify the bundled assets
@@ -26,7 +26,7 @@ python -m pip install numpy pillow soundfile
 python tools/check_assets.py app/build/outputs/apk/preview/app-preview.apk
 ```
 
-[check_assets.py](../tools/check_assets.py) decodes all 453 audio clips, checks their names against the scripts and alphabet, and looks for missing samples, silence and invalid values. It decodes the 62 images, checks each vocabulary word against its drawable and spoken clip, and loads all three fonts. With the APK argument it also checks ZIP integrity, direct access to audio, identical audio and font bytes, decoded image pixels and bundled license texts. Omit the argument to check just the source assets. The speech model is unnecessary for these checks.
+[check_assets.py](../tools/check_assets.py) decodes all 955 audio clips, checks their names against the scripts and alphabet, and looks for missing samples, silence, invalid values and identical files across guide languages. It decodes the 62 images, checks each vocabulary word against its drawable and spoken clip, and loads all three fonts. With the APK argument it also checks ZIP integrity, direct access to audio, identical audio and font bytes, decoded image pixels and bundled license texts. Omit the argument to check just the source assets. The speech model is unnecessary for these checks.
 
 ## Optional authoring workflow
 
@@ -40,7 +40,22 @@ python tools/covers.py
 python tools/pictures.py
 ```
 
-For new narration, put these inputs **outside** the app directory. The hashes identify the files used for this build.
+### Hebrew and Russian
+
+On an Apple Silicon Mac, download the JSON files and weight shards from [the pinned VoxCPM2-bf16 snapshot](https://huggingface.co/mlx-community/VoxCPM2-bf16/tree/a7fb80d9056983135a54ca3f71fcc5a637ccddf5) into a separate directory. In a dedicated Python 3.13 environment:
+
+```sh
+python -m pip install mlx-audio==0.6.13 mlx==0.33.0 transformers==5.27.1 numpy==2.5.5 scipy==1.18.1 soundfile==0.14.0
+python tools/guide.py /path/to/VoxCPM2-bf16 /path/to/voice-work
+```
+
+The work directory holds generated voice references. Keep these for later revisions. The renderer skips existing clips. To revise a line, edit `guide.tsv`, move the old clip out of the asset directory and use e.g. `--language he --key home` to regenerate just that prompt. The optional `--seed` changes the delivery while keeping the speaker reference. For short phrases, try `--continue-reference` to provide the preceding sentence as context. The packaged clips include selected retakes and edits to silence between sentences; regenerated audio may differ.
+
+Check each take for extra words, clipped consonants and odd pauses. Also play the numbers in sequence and in complete sums. The 1.4 review used Whisper large-v3-turbo transcripts, pitch and pause measurements, and [UTMOS22](https://huggingface.co/OpenVoiceOS-Model-Exports/utmos-onnx) to identify takes for review. These automated checks can miss pronunciation and expression problems. Check the spoken words, emphasis, pace and transitions into English with a fluent listener.
+
+### English
+
+For new English narration, put these inputs **outside** the app directory. The hashes identify the files used for this build.
 
 | Save as | Source | SHA-256 |
 | --- | --- | --- |

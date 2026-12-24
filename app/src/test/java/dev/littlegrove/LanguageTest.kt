@@ -56,22 +56,36 @@ class LanguageTest {
         }
     }
 
-    @Test fun everyPromptCanUseAnOfflineVoiceButEnglishPhonicsAndPassagesStayRecorded() {
-        for (clip in File("src/main/assets/voice").listFiles()!!) {
-            val key = clip.nameWithoutExtension
-            assertNull(Language.EN.narration(key))
-            for (lang in translations) {
-                val recording = key.startsWith("word_") || key.startsWith("name_") ||
+    @Test fun everyGuidePromptIsBundledInTheSelectedLanguage() {
+        val assets = File("src/main/assets")
+        val scripts = File("../tools/guide.tsv").readLines().drop(1).map { it.substringBefore('\t') }.toSet()
+        for (lang in translations) {
+            val used = mutableSetOf<String>()
+            for (clip in File(assets, "voice").listFiles()!!.filter { it.extension == "ogg" }) {
+                val key = clip.nameWithoutExtension
+                val original = listOf("voice/${clip.name}")
+                assertEquals(original, Language.EN.recordings(key))
+                val paths = lang.recordings(key)
+                val reading = key.startsWith("word_") || key.startsWith("name_") ||
                     (key.startsWith("story_") && key != "story_left")
-                assertEquals(key, recording, lang.narration(key).isNullOrBlank())
+                if (reading) assertEquals(original, paths)
+                else {
+                    assertTrue(key, paths.first().startsWith("voice-${lang.tag}/"))
+                    used.add(File(paths.first()).nameWithoutExtension)
+                }
+                for (path in paths) assertTrue(path, File(assets, path).length() > 1000)
             }
+            assertEquals(scripts, used)
+            assertEquals(used, File(assets, "voice-${lang.tag}").listFiles()!!.map { it.nameWithoutExtension }.toSet())
         }
         for (lang in translations) for (c in 'a'..'z') {
-            assertNull(lang.narration("@$c"))
-            assertEquals("name_$c", letterNameAfter("trace_$c"))
-            assertEquals("name_$c", letterNameAfter("write_$c"))
+            assertEquals(listOf("phoneme/$c.wav"), lang.recordings("@$c"))
+            for (action in listOf("trace", "write")) {
+                assertEquals(listOf("voice-${lang.tag}/${action}_letter.ogg", "voice/name_$c.ogg"),
+                    lang.recordings("${action}_$c"))
+            }
+            assertEquals(listOf("voice-${lang.tag}/write_10.ogg"), lang.recordings("write_10"))
         }
-        assertNull(letterNameAfter("write_10"))
     }
 
     @Test fun countsUseTheRightNounForm() {

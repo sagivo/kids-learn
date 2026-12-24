@@ -26,8 +26,9 @@ class Play(
             ?.values?.maxByOrNull { it.last }?.lastSupport == Support.LATER
     val solved get() = turn.solved
     val offerLater get() = writingWasDeferred || turn.hints > 0 || turn.misses >= 2
-    val showAnswer get() = !solved && turn.hints >= if (voice.enabled) 2 else 1
-    val copying get() = item.kind == Kind.COPY && turn.hints == 0
+    val showAnswer get() = !solved && (turn.hints >= (if (voice.enabled) 2 else 1) ||
+        turn.misses >= 2 && (item.kind == Kind.SOUND || item.kind == Kind.MATCH))
+    val copying get() = turn.freehand
     val copyStrokes get() = model.copyStrokes
     val abstractMath get() = turn.abstractMath
     val picked get() = turn.picked
@@ -121,6 +122,7 @@ class Play(
         return when (item.kind) {
             Kind.TRACE, Kind.COPY -> when {
                 copying && wrong != null -> Cue(lang.write(value), lang.text("Check your lines. Add or undo one.", "בדקו את הקווים. אפשר להוסיף או לבטל קו.", "Проверь линии. Добавь или отмени линию."), listOf("fix_lines"))
+                turn.showOutline -> Cue(lang.write(value), lang.text("Follow the pale lines.", "עברו על הקווים הבהירים.", "Проведи по светлым линиям."), listOf("write_$small"))
                 copying -> Cue(lang.write(value), lang.text("Try it on your own.", "נסו בעצמכם.", "Попробуй без подсказки."), listOf("write_$small", "copy"))
                 turn.trace != null -> Cue(lang.trace(value), lang.text("Continue at the dot.", "המשיכו מהנקודה.", "Продолжи от точки."), listOf("trace_$small", "resume"))
                 else -> Cue(lang.trace(value), lang.text("Start at the dot.", "התחילו מהנקודה.", "Начни с точки."), listOf("trace_$small", "dot"))

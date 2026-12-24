@@ -75,8 +75,13 @@ data class Turn(
     val operationChosen: Boolean = false,
     val partChecked: Boolean = false,
     val modeling: Boolean = false,
+    // A second tracing turn uses real ink over a faint model. Keep the board
+    // fixed even if practice in another session changes the letter's record.
+    val outline: Boolean = false,
 ) {
     val supported get() = hints > 0 || misses > 0
+    val freehand get() = (item.kind == Kind.COPY || outline) && hints == 0
+    val showOutline get() = freehand && item.topic == Topic.LETTERS && (outline || misses > 0)
     val choices get() = (2 + level).coerceAtMost(4)
     val answer get() = when (item.kind) {
         Kind.TRACE, Kind.COPY, Kind.MATCH, Kind.SOUND, Kind.BLEND, Kind.BUILD -> item.value
@@ -268,14 +273,21 @@ data class Progress(
  * Criteria are local to an exercise: writing A cannot demonstrate decoding "cat".
  */
 object Coach {
-    private fun ready(item: Exercise, records: Map<String, Record>): Boolean {
-        fun known(kind: Kind, value: String) = (records[Exercise(kind, value).id]?.strength ?: 0) > 0
-        fun sounds(text: String) = text.all {
-            !it.isLetter() || known(Kind.SOUND, it.uppercase()) &&
-                (item.language == Language.HE && it !in finals || known(Kind.MATCH, it.uppercase()))
-        }
+    private const val FIRST_LETTER_GAP = 3
+    private val recognition = setOf(Kind.SOUND, Kind.MATCH)
+
+    private fun Progress.recognizes(letter: Char): Boolean {
+        val symbol = letter.uppercase()
+        val hasPair = language != Language.HE || letter in finals
+        return (records["SOUND:$symbol"]?.strength ?: 0) >= 2 &&
+            (!hasPair || (records["MATCH:$symbol"]?.strength ?: 0) >= 2)
+    }
+
+    private fun ready(item: Exercise, progress: Progress): Boolean {
+        fun known(kind: Kind, value: String, needed: Int = 1) = (progress.records["$kind:$value"]?.strength ?: 0) >= needed
+        fun sounds(text: String) = text.all { !it.isLetter() || progress.recognizes(it) }
         return when (item.kind) {
-            Kind.COPY -> known(Kind.TRACE, item.value)
+            Kind.COPY -> known(Kind.TRACE, item.value, if (item.topic == Topic.LETTERS) 2 else 1)
             Kind.BLEND -> sounds(item.value)
             Kind.BUILD, Kind.GAP -> known(Kind.BLEND, item.word) && sounds(item.word)
             Kind.STORY -> known(Kind.BLEND, item.story.answer) && known(Kind.BLEND, item.story.other) &&
@@ -284,7 +296,7 @@ object Coach {
             Kind.BEFORE, Kind.AFTER -> listOf(item.a, item.result).all { known(Kind.COUNT, "$it") }
             Kind.ADD, Kind.SUBTRACT -> listOf(item.a, item.b, item.result).all { known(Kind.COUNT, "$it") }
             Kind.PART -> listOf(item.a, item.b, item.total).all { known(Kind.COUNT, "$it") }
-            Kind.PROBLEM -> known(item.operation, item.problem.fact.value) && ready(item.problem.fact, records)
+            Kind.PROBLEM -> known(item.operation, item.problem.fact.value) && ready(item.problem.fact, progress)
             Kind.MORE, Kind.FEWER -> known(Kind.COUNT, "${item.a}") && known(Kind.COUNT, "${item.b}")
             else -> true
         }
@@ -295,10 +307,11 @@ object Coach {
     private fun available(trail: Trail, progress: Progress): List<Exercise> {
         val records = progress.records
         val bank = Curriculum.trail(trail, progress.language)
-        val recognition = if (trail == Trail.READING) listOf(Kind.SOUND, Kind.MATCH) else listOf(Kind.COUNT, Kind.NUMBER)
+        val checks = if (trail == Trail.READING) recognition else setOf(Kind.COUNT, Kind.NUMBER)
         val symbols = bank.filter { it.kind == Kind.TRACE }.map { it.value }
         val familiar = symbols.filter { symbol ->
-            recognition.any { (records["$it:$symbol"]?.independent ?: 0) > 0 }
+            if (trail == Trail.MATH) checks.any { (records["$it:$symbol"]?.independent ?: 0) > 0 }
+            else progress.recognizes(symbol.single())
         }
         val open = familiar + symbols.filterNot { it in familiar }.take(3)
         // If writing was skipped or two different shapes needed help, space
@@ -309,8 +322,8 @@ object Coach {
             (writing.first().lastSupport == Support.LATER || writing.size == 2 && writing.all { it.strength == 0 })
         return bank.filter { item ->
             val motor = item.kind == Kind.TRACE || item.kind == Kind.COPY
-            val introduction = item.kind in recognition || motor
-            !(motor && restHand) && (!introduction || item.value in open || item.id in records) && ready(item, records)
+            val introduction = item.kind in checks || motor
+            !(motor && restHand) && (!introduction || item.value in open || item.id in records) && ready(item, progress)
         }
     }
 
@@ -335,7 +348,11 @@ object Coach {
     private fun plan(trail: Trail, progress: Progress, focus: Topic?): Plan {
         val records = progress.records
         // A grown-up can open any topic without unlocking it for regular reviews.
-        val bank = if (focus == null) available(trail, progress) else Curriculum.topic(focus, progress.language)
+        val bank = when (focus) {
+            null -> available(trail, progress)
+            Topic.LETTERS -> Curriculum.topic(focus, progress.language).filter { ready(it, progress) }
+            else -> Curriculum.topic(focus, progress.language)
+        }
         val seen = bank.filter { it.id in records }
         val fresh = bank.firstOrNull { it.id !in records }
         fun score(item: Exercise) = records.getValue(item.id)
@@ -354,6 +371,16 @@ object Coach {
         // Insert a supported retry after a different task. Keep introducing new
         // material even when fine motor work is harder than sound recognition.
         if (revisit != null && score(revisit).strength == 0 && progress.steps % 3 != 0) return Plan(revisit)
+        // A second encounter while the shape or sound is still familiar takes
+        // priority over introducing another letter, even across short sessions.
+        if (trail == Trail.READING) {
+            // Older profiles could have a first trace scheduled 30 turns out.
+            val repeat = seen.filter {
+                (it.kind in recognition || it.kind == Kind.TRACE) &&
+                    score(it).strength == 1 && progress.steps - score(it).last >= FIRST_LETTER_GAP
+            }.minByOrNull { score(it).last }
+            if (repeat != null) return Plan(repeat)
+        }
         if (fresh != null && (revisit == null || progress.steps % 4 != 3)) return Plan(fresh)
         return Plan(revisit ?: seen.minBy { score(it).due })
     }
@@ -370,23 +397,30 @@ object Coach {
             .mapNotNull { progress.records[it.id] }.sortedByDescending { it.last }.take(3)
         val adjustment = if (recent.isEmpty()) 0 else recent.takeWhile { it.strength > 0 }.size - 1
         val base = if (age >= 5) 1 else 0
-        return (base + adjustment + (record?.strength ?: 0)).coerceIn(0, 3)
+        val strength = record?.strength ?: 0
+        // Success on other letters alone shouldn't remove this letter's clues.
+        val ceiling = if (item.kind in recognition || item.topic == Topic.LETTERS) strength else 3
+        return (base + adjustment + strength).coerceIn(0, ceiling)
     }
 
     private fun turn(child: Child, progress: Progress, plan: Plan): Turn {
         val item = plan.item
         val difficulty = if (plan.modelAgain) 0 else level(child.age, item, progress)
-        val review = !plan.modelAgain && (progress.records[item.id]?.strength ?: 0) > 0
+        val strength = progress.records[item.id]?.strength
+        val review = !plan.modelAgain && (strength ?: 0) > 0
         // Usually the tracing success screen already taught the symbol. Give
         // a child who skipped drawing the same introduction before the quiz.
         fun met(kind: Kind) = (progress.records["$kind:${item.value}"]?.independent ?: 0) > 0
-        val model = !met(item.kind) && !met(Kind.TRACE) && when (item.kind) {
+        val remind = item.kind in recognition && strength == 0
+        val model = remind || !met(item.kind) && !met(Kind.TRACE) && when (item.kind) {
             Kind.SOUND, Kind.NUMBER -> true
             Kind.MATCH -> !met(Kind.SOUND)
             Kind.BLEND, Kind.BUILD -> progress.records.keys.none { it.startsWith("${item.kind}:") }
             else -> false
         }
-        return Turn(item, child.id.hashCode() + progress.steps * 31, difficulty, review, choiceVersion = 2, modeling = model)
+        val outline = item.topic == Topic.LETTERS && item.kind == Kind.TRACE && review && strength == 1
+        return Turn(item, child.id.hashCode() + progress.steps * 31, difficulty, review,
+            choiceVersion = 2, modeling = model, outline = outline)
     }
 
     fun begin(child: Child, trail: Trail, focus: Topic? = null, first: Exercise? = null, lang: Language = Language.EN): Progress {
@@ -430,11 +464,18 @@ object Coach {
             else -> null
         }
         val clean = support == null
-        val strength = if (clean) (old.strength + 1).coerceAtMost(3) else 0
+        val strength = when {
+            !clean -> 0
+            // Two sessions can both have a full guide open. Completing the
+            // second one still leaves the outline to try before a blank copy.
+            turn.item.kind == Kind.TRACE && turn.item.topic == Topic.LETTERS && !turn.outline && old.strength == 1 -> 1
+            else -> (old.strength + 1).coerceAtMost(3)
+        }
         val step = progress.steps + 1
         val interval = when {
             !clean -> if (old.attempts > 0 || deferred) 3 else 1
-            turn.item.kind == Kind.TRACE -> 30 // Prefer recall (COPY) over another full guide.
+            strength == 1 && (turn.item.kind in recognition || turn.item.topic == Topic.LETTERS) -> FIRST_LETTER_GAP
+            turn.item.kind == Kind.TRACE -> 30
             else -> listOf(0, 6, 18, 40)[strength]
         }
         val record = Record(old.attempts + 1, old.independent + if (clean) 1 else 0, strength, step + interval, step, support)

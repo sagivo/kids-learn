@@ -111,7 +111,7 @@ def exercise(d, apk, previous):
     d.line(sheet, (18, 12), (82, 12))
     d.click("Next")
     key = "Write A here"
-    sheet = d.view(key, "Check", "Undo", save="copy")[key]
+    sheet = d.view(key, "Follow the pale lines.", "Check", "Undo", save="outline")[key]
     d.line(sheet, (50, 12), (18, 88))
     d.line(sheet, (50, 12), (82, 88))
     d.rotate(0)

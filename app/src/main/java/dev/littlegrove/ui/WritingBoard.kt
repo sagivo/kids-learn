@@ -117,21 +117,25 @@ fun WritingBoard(play: Play) {
     val copying = play.copying
     val solved = play.solved
     val hints = play.turn.hints
+    val misses = play.turn.misses
+    val letter = play.item.topic == Topic.LETTERS
     var reset by remember { mutableIntStateOf(0) }
-    val guide = remember(reset) {
+    val extraHelp = letter && play.turn.supported
+    val guide = remember(reset, extraHelp) {
         val forgiveness = if (play.age <= 4) 13f else 11f
-        Guide(glyph, forgiveness - play.turn.level * .8f, play.turn.trace)
+        Guide(glyph, if (extraHelp) forgiveness + 2f else forgiveness - play.turn.level * .8f, play.turn.trace)
     }
     val drawings = play.copyStrokes
     var drawing by remember { mutableStateOf<Line>(emptyList()) }
     var revision by remember { mutableIntStateOf(0) }
     val demo = remember { Animatable(-1f) }
+    val demoRequest = hints + if (letter) misses else 0
     var lastTouch by remember { mutableIntStateOf(-1) }
-    LaunchedEffect(hints) {
+    LaunchedEffect(demoRequest) {
         if (solved || copying) return@LaunchedEffect
-        if (hints == 0) {
-            // Show how a finger follows the dot once on each introductory board.
-            if (calm || play.turn.review || play.turn.trace != null || symbol !in listOf("A", "א", "А", "1")) {
+        if (demoRequest == 0) {
+            // Demonstrate each new letter, then let the child start at any time.
+            if (calm || play.turn.review || play.turn.trace != null || !letter && symbol != "1") {
                 return@LaunchedEffect
             }
             delay(550)
@@ -157,7 +161,7 @@ fun WritingBoard(play: Play) {
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false)
                     down.consume()
-                    lastTouch = play.turn.hints
+                    lastTouch = play.turn.hints + if (letter) play.turn.misses else 0
                     play.resetFeedback()
                     val paper = Paper(size.toSize())
                     val p = paper.point(down.position)
@@ -197,6 +201,10 @@ fun WritingBoard(play: Play) {
             val paper = Paper(size)
             ruled(paper, play.item.language == Language.HE)
             if (copying && (!solved || drawings.isNotEmpty())) {
+                if (!solved && play.turn.showOutline) {
+                    val stroke = Stroke(9f * paper.u, cap = StrokeCap.Round, join = StrokeJoin.Round)
+                    glyph.forEach { drawPath(paper.path(it), accent.copy(alpha = .23f), style = stroke) }
+                }
                 (drawings + listOf(drawing)).forEach { line ->
                     val ink = if (solved) Teal else accent
                     if (line.size == 1) drawCircle(ink, 2.8f * paper.u, paper.pixel(line.first()))
@@ -208,7 +216,7 @@ fun WritingBoard(play: Play) {
             } else {
                 // Guide is a pure geometry object. Invalidate only the drawing phase on touch.
                 @Suppress("UNUSED_VARIABLE") val frame = revision
-                drawGuide(guide, solved, accent, if (lastTouch == hints) -1f else demo.value, paper)
+                drawGuide(guide, solved, accent, if (lastTouch == demoRequest) -1f else demo.value, paper)
             }
         }
         Row(

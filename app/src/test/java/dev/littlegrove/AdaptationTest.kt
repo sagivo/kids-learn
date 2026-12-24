@@ -53,9 +53,103 @@ class AdaptationTest {
         assertEquals(1, Coach.level(6, plus, retry))
         assertEquals(0, Coach.level(6, Exercise(Kind.COUNT, "3"), retry))
         val letters = Progress(records = mapOf("SOUND:T" to known(1), "SOUND:C" to known(2), "COPY:A" to Record(1, last = 3)))
-        assertEquals(2, Coach.level(5, Exercise(Kind.SOUND, "B"), letters))
+        assertEquals(0, Coach.level(5, Exercise(Kind.SOUND, "B"), letters))
+        assertEquals(2, Coach.level(5, Exercise(Kind.SOUND, "T"), letters))
         assertEquals(0, Coach.level(5, Exercise(Kind.COPY, "T"), letters))
-        assertEquals(1, Coach.level(5, Exercise(Kind.MATCH, "B"), letters))
+        assertEquals(0, Coach.level(5, Exercise(Kind.MATCH, "B"), letters))
+    }
+
+    @Test fun tracingFadesToAnOutlineBeforeBlankWritingInEachAlphabet() {
+        for (lang in Language.entries) {
+            val trail = Trail.READING
+            var kid = beginner.copy(age = 6)
+            val first = Curriculum.trail(trail, lang).first().value
+            val stages = mutableListOf<Turn>()
+            for (i in 1..20) {
+                val p = Coach.begin(kid, trail, lang = lang)
+                val turn = p.session!!.turn
+                if (turn.item.topic == Topic.LETTERS && turn.item.value == first) {
+                    stages.add(turn)
+                    if (turn.item.kind == Kind.COPY) break
+                    if (turn.outline) {
+                        assertTrue(p.steps - p.records.getValue(turn.item.id).last >= 3)
+                        val restored = Json.decodeFromString<Progress>(Json.encodeToString(p))
+                        assertTrue(restored.session!!.turn.showOutline)
+                        assertFalse(turn.copy(hints = 1).freehand)
+                    }
+                }
+                val done = Coach.finish(p.updateTurn(false) { it.prepareAnswer() }, false)
+                kid = kid.update(trail, Coach.next(kid.update(trail, done), trail, false, lang = lang))
+            }
+            assertEquals(listOf(Kind.TRACE, Kind.TRACE, Kind.COPY), stages.map { it.item.kind })
+            assertEquals(listOf(false, true, true), stages.map { it.freehand })
+            assertEquals(listOf(false, true, false), stages.map { it.showOutline })
+            assertTrue(stages.last().copy(misses = 1).showOutline)
+            assertNull(kid.progress(trail, lang).records["COPY:$first"])
+        }
+    }
+
+    @Test fun anOutlineThatNeededHelpReturnsToTheMovingGuide() {
+        val trail = Trail.READING
+        var kid = beginner
+        repeat(4) { kid = kid.play(trail) }
+        assertTrue(Coach.begin(kid, trail).session!!.turn.outline)
+        kid = kid.play(trail, Support.HINT)
+        assertEquals(0, kid.reading.records.getValue("TRACE:A").strength)
+        for (i in 1..10) {
+            val turn = Coach.begin(kid, trail).session!!.turn
+            assertNotEquals("COPY:A", turn.item.id)
+            if (turn.item.id == "TRACE:A") {
+                assertTrue(i >= 4)
+                assertFalse(turn.freehand)
+                return
+            }
+            kid = kid.play(trail)
+        }
+        fail("The guided A did not return")
+    }
+
+    @Test fun twoOpenGuidesDoNotSkipOutlinePractice() {
+        val trail = Trail.READING
+        val lesson = Coach.begin(beginner, trail)
+        val both = Coach.begin(beginner.copy(reading = lesson), trail, Topic.LETTERS)
+        assertEquals(lesson.session!!.turn.item, both.practice!!.turn.item)
+        val done = Coach.finish(Coach.finish(both, true), false)
+        assertEquals(1, done.records.getValue("TRACE:A").strength)
+        assertNotEquals("COPY:A", Coach.recommend(trail, done, Topic.LETTERS).id)
+    }
+
+    @Test fun aForgottenLetterIsTaughtAgainBeforeAnotherSpacedCheck() {
+        val trail = Trail.READING
+        var kid = beginner
+        repeat(5) { kid = kid.play(trail) }
+        val recall = Coach.begin(kid, trail).session!!.turn
+        assertEquals("SOUND:A", recall.item.id)
+        assertTrue(recall.review)
+        assertFalse(recall.modeling)
+        assertTrue(recall.level <= 1)
+        val missed = kid.play(trail, Support.RETRY)
+        val record = missed.reading.records.getValue(recall.item.id)
+        assertEquals(1, record.independent)
+        assertEquals(0, record.strength)
+        assertTrue(record.due < kid.play(trail).reading.records.getValue(recall.item.id).due)
+        kid = missed
+        val reviews = mutableListOf<Turn>()
+        for (i in 1..20) {
+            val turn = Coach.begin(kid, trail).session!!.turn
+            if (turn.item == recall.item) {
+                assertTrue(kid.reading.steps - kid.reading.records.getValue(turn.item.id).last >= 3)
+                reviews.add(turn)
+                if (reviews.size == 2) break
+            }
+            assertNotEquals(Kind.BLEND, turn.item.kind)
+            kid = kid.play(trail)
+        }
+        assertEquals(2, reviews.size)
+        assertTrue(reviews.first().modeling)
+        assertEquals(2, reviews.first().options().size)
+        assertFalse(reviews.last().modeling)
+        assertTrue(reviews.last().review)
     }
 
     @Test fun aChildWhoAlwaysNeedsHelpGetsAFewFamiliarSymbolsAndCanRecover() {
@@ -200,8 +294,8 @@ class AdaptationTest {
             }
             assertEquals(bank.size, kid.progress(trail).records.size)
             if (!mixed && trail == Trail.READING) {
-                assertTrue(met.getValue(Kind.BLEND) <= 14)
-                assertTrue(met.getValue(Kind.STORY) <= 60)
+                assertTrue(met.getValue(Kind.BLEND) <= 26)
+                assertTrue(met.getValue(Kind.STORY) <= 90)
             }
             if (!mixed && trail == Trail.MATH) {
                 assertTrue(met.getValue(Kind.ADD) <= 18)

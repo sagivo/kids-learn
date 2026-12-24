@@ -166,7 +166,7 @@ def writing_and_profiles(d):
 
         d.stroke(*pixel(*start), *pixel(*end))
 
-    sheet = d.view("Write A", "Write A here", "Check", "Undo")["Write A here"]
+    sheet = d.view("Write A", "Follow the pale lines.", "Write A here", "Check", "Undo", save="outline")["Write A here"]
     draw(sheet, (50, 12), (50, 88))
     d.click("Check")
     d.view("Check your lines. Add or undo one.", save="retry")

@@ -34,7 +34,7 @@ Profiles stay on the device where they were created. Installing on a second devi
 
 Choose **Reading** to start with the first letter or **Math** to start with 1. Watch the guide, touch the yellow dot and follow the path. Lift a finger between strokes. The dot shows where to start again.
 
-Later, the child can [write on a blank board](docs/screenshots/writing.png) and tap **Check**. If the guide suggests [checking the lines](docs/screenshots/retry.png), the child can add a stroke or tap **Undo** to remove the last one. The circular arrow clears the board. **Show me** brings back the guided path.
+After tracing a letter, the child comes back to draw over pale lines in their own handwriting. Tap **Check** to see how it went. Once that feels familiar, the child can [write on a blank board](docs/screenshots/writing.png). If the letter needs another try, the pale lines reappear under the child's drawing. Add a stroke or tap **Undo** to remove the last one. The circular arrow clears the board. **Show me** brings back the guided path.
 
 | Reading | Numbers and math |
 | --- | --- |
@@ -56,7 +56,7 @@ For a quick look at a later skill, open **Grown-ups** on the home screen, answer
 
 **Numbers and math · 157 activities.** Draw and identify numerals 0–10, touch each apple once, recognize small groups at a glance, make sets and compare quantities. Work out the number [just before or after](docs/screenshots/order.png) another number. [Join groups](docs/screenshots/adding.png), [take objects away](docs/screenshots/subtract.png), or [fill a frame](docs/screenshots/frame.png) and decide how many dots were added. The bank includes 18 additions, 18 subtractions, 21 activities about the parts of a number and 12 everyday problems within 10. Try acting out a problem with real objects and asking, “What changed?”
 
-The game adjusts each skill separately. Independent answers can lead to more choices, fewer clues and longer gaps between reviews. A child who misses a harder question can work through it again with individual sounds or countable objects. Skipping a drawing does not prevent a child from learning the sound or quantity.
+New letter questions start with two choices. The guide brings the letter back after a few other activities, shows the example again if the child needed help, and checks each sound and letter pair twice before using them in a word. Independent answers can lead to more choices, fewer clues and longer gaps between reviews. A child can keep learning to read even while drawing still takes practice.
 
 ## Thinking games
 

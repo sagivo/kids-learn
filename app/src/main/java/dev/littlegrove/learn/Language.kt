@@ -1,6 +1,6 @@
 package dev.littlegrove.learn
 
-/** Display text only. Exercise IDs, English reading material and saved answers never change language. */
+/** UI and guide language. Exercise IDs, English reading material and saved answers stay the same. */
 enum class Language(val tag: String, val nativeName: String) {
     EN("en", "English"), HE("he", "עברית"), RU("ru", "Русский");
 
@@ -117,8 +117,8 @@ enum class Language(val tag: String, val nativeName: String) {
     )
     val guideHelp get() = text(
         "The guide uses prerecorded synthetic speech. Try the sounds and stories together. Drawing checks are approximate; use Show me or Try later if needed.",
-        "לשמיעת ההוראות בעברית נדרש קול עברי לא מקוון במכשיר. אחרת יושמעו הקלטות באנגלית. תרגלו יחד צלילים וסיפורים באנגלית. בדיקת הכתיבה משוערת. אפשר לבחור ב״הדגמה״ או ב״אחר כך״.",
-        "Для озвучки на русском нужен установленный офлайн-голос. Иначе звучат записи на английском. Слушайте английские звуки и рассказы вместе. Проверка письма приблизительная. Можно нажать «Покажи» или «Позже».",
+        "ההדרכה בעברית הוקלטה מראש בקול שנוצר בבינה מלאכותית. תרגלו יחד צלילים וסיפורים באנגלית. בדיקת הכתיבה משוערת. אפשר לבחור ב״הדגמה״ או ב״אחר כך״.",
+        "Подсказки на русском заранее озвучены с помощью ИИ. Слушайте английские звуки и рассказы вместе. Проверка письма приблизительная. Можно нажать «Покажи» или «Позже».",
     )
     val reduceMotion get() = text("Reduce motion", "הפחתת תנועה", "Меньше анимации")
     val next get() = text("Next", "הבא", "Дальше")

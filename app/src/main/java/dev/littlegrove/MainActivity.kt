@@ -45,11 +45,6 @@ class MainActivity : ComponentActivity() {
         super.onPause()
     }
 
-    override fun onDestroy() {
-        voice.close()
-        super.onDestroy()
-    }
-
     override fun onResume() {
         super.onResume()
         systemCalm = !ValueAnimator.areAnimatorsEnabled()

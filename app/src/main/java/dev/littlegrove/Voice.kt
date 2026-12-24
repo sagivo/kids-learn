@@ -9,18 +9,14 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import dev.littlegrove.learn.Language
-import dev.littlegrove.learn.letterNameAfter
-import dev.littlegrove.learn.narration
+import dev.littlegrove.learn.recordings
 
 /** One interruptible stream for the child's guide. An @ prefix means an isolated sound. */
 class Voice(context: Context) {
-    private data class Clip(val key: String, val position: Int = -1)
+    private data class Clip(val file: String, val position: Int)
 
-    private val app = context.applicationContext
     private val assets = context.assets
     private var language = Language.EN
-    private var guide: OfflineGuide? = null
-    private var narrating = false
     private val queue = ArrayDeque<Clip>()
     private var playing: MediaPlayer? = null
     private var playingPhoneme = false
@@ -45,14 +41,12 @@ class Voice(context: Context) {
 
     fun use(next: Language) {
         if (next == language) return
-        close()
+        stop()
         language = next
     }
 
-    fun close() {
-        stop()
-        guide?.close()
-        guide = null
+    private fun enqueue(key: String, position: Int = -1) {
+        language.recordings(key).forEach { queue.add(Clip(it, position)) }
     }
 
     fun say(vararg clips: String) = say(clips.toList())
@@ -64,27 +58,25 @@ class Voice(context: Context) {
     fun follow(parts: List<String>, then: List<String> = emptyList(), before: List<String> = emptyList()) {
         stop()
         if (!enabled || !foreground) return
-        before.forEach { queue.add(Clip(it)) }
-        parts.forEachIndexed { index, key -> queue.add(Clip(key, index)) }
+        before.forEach { enqueue(it) }
+        parts.forEachIndexed { index, key -> enqueue(key, index) }
         append(*then.toTypedArray())
     }
 
     /** Rapid successive taps should still sound out the entire word in order. */
     fun phoneme(letter: Char, follows: Boolean) {
-        if (!follows || !playingPhoneme || queue.any { !it.key.startsWith('@') }) stop()
+        if (!follows || !playingPhoneme || queue.any { !it.file.startsWith("phoneme/") }) stop()
         append("@$letter")
     }
 
     fun append(vararg clips: String) {
         if (!enabled || !foreground) return
-        clips.forEach { queue.add(Clip(it)) }
-        if (playing == null && !narrating) next()
+        clips.forEach { enqueue(it) }
+        if (playing == null) next()
     }
 
     fun stop() {
         queue.clear()
-        guide?.stop()
-        narrating = false
         playing?.release()
         playing = null
         playingPhoneme = false
@@ -102,30 +94,8 @@ class Voice(context: Context) {
             speaking = false
             return
         }
-        val text = language.narration(clip.key)
-        if (text == null) {
-            recording(clip)
-            return
-        }
-        playingPhoneme = false
-        narrating = true
-        val speaker = guide ?: OfflineGuide(app, language).also { guide = it }
-        speaker.speak(text, onStart = {
-            position = clip.position
-            speaking = true
-        }) { success ->
-            narrating = false
-            if (success) {
-                letterNameAfter(clip.key)?.let { queue.addFirst(Clip(it)) }
-                next()
-            } else recording(clip)
-        }
-    }
-
-    private fun recording(clip: Clip) {
-        val key = clip.key
-        playingPhoneme = key.startsWith('@')
-        val file = if (playingPhoneme) "phoneme/${key.drop(1)}.wav" else "voice/$key.ogg"
+        val file = clip.file
+        playingPhoneme = file.startsWith("phoneme/")
         val player = MediaPlayer()
         playing = player
         try {

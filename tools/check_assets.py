@@ -1,6 +1,7 @@
 """Decode Little Grove's local media. Optionally check the APK against its source."""
 
 import argparse
+import csv
 import io
 import os
 from pathlib import Path
@@ -53,8 +54,16 @@ def check(apk=None):
         require(len(matches) == 1, f"Missing or duplicate APK resource: {key}")
         return apk.read(matches[0])
 
+    with Path(__file__).with_name("guide.tsv").open(encoding="utf-8") as script:
+        prompts = list(csv.DictReader(script, delimiter="\t"))
+    localized = {f"{row['key']}.ogg" for row in prompts}
+    require(len(prompts) == len(localized) > 0, "Duplicate or missing guide keys")
+    for row in prompts:
+        require(re.search("[א-ת]", row["he"]) and re.search("[а-яА-Я]", row["ru"]), f"Missing translation: {row['key']}")
     for name, format_, subtype, names in [
         ("voice", "OGG", "VORBIS", {f"{key}.ogg" for key in lines}),
+        ("voice-he", "OGG", "VORBIS", localized),
+        ("voice-ru", "OGG", "VORBIS", localized),
         ("phoneme", "WAV", "PCM_16", {f"{c}.wav" for c in ascii_lowercase}),
     ]:
         folder = MAIN / "assets" / name
@@ -67,6 +76,11 @@ def check(apk=None):
         for filename in sorted(files):
             src = folder / filename
             data = src.read_bytes()
+            if name.startswith("voice-"):
+                for other in ("voice", "voice-he", "voice-ru"):
+                    reference = MAIN / "assets" / other / filename
+                    if name != other and reference.exists():
+                        require(data != reference.read_bytes(), f"Reused another language's clip: {src}")
             if apk:
                 key = src.relative_to(MAIN).as_posix()
                 require(apk.getinfo(key).compress_type == ZIP_STORED, f"Can't open with AssetManager.openFd: {key}")
@@ -77,6 +91,12 @@ def check(apk=None):
                 samples = clip.read(dtype="float32")
                 require(len(samples) == clip.frames and clip.frames > 1200, f"Incomplete audio: {src}")
                 require(np.isfinite(samples).all() and np.max(np.abs(samples)) > .01, f"Invalid or silent audio: {src}")
+                if re.fullmatch(r"(?:n\d+|plus|minus|equals)\.ogg", filename):
+                    # These are queued one after another for counting and arithmetic.
+                    active = np.flatnonzero(np.abs(samples) > .008)
+                    require(.25 < clip.frames / clip.samplerate < 1.35 and len(active) > 1 and
+                            np.max(np.diff(active)) < .4 * clip.samplerate,
+                            f"Check the pace and listen for extra words in {src}")
                 seconds += len(samples) / clip.samplerate
         print(f"{name}: {len(files)} complete mono clips, {seconds:.1f} seconds at 24 kHz")
 

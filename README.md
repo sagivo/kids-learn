@@ -1,4 +1,4 @@
-# Little Grove 1.3
+# Little Grove 1.4
 
 Little Grove is available under the [MIT license](LICENSE). Third-party assets retain their [original licenses](docs/ASSETS.md).
 
@@ -22,7 +22,7 @@ Tap the **globe** on the buddy, profile or home screen to choose **English**, **
 
 The interface, family guidance, directions, comprehension questions and math stories follow your choice. Hebrew uses a right-to-left layout. Reading teaches **English** in all three modes, so the letters, phonics, words and read-along passages stay in English. Math expressions and English spelling keep their left-to-right order.
 
-For spoken directions in Hebrew or Russian, install an offline voice for that language in Android’s text-to-speech settings. Availability varies by device and speech engine. If the voice is unavailable, Little Grove plays the included English recordings. Only fixed lesson phrases go to the speech engine. Names and profile data stay private.
+The guide speaks the selected language, including math, hints and feedback. All three voices are generated in advance and included with the game. They work offline, even on devices without a speech engine. The guide never reads profile names aloud.
 
 ### Playing on a phone
 
@@ -79,7 +79,7 @@ The app uses no accounts, network or microphone permissions, advertising, analyt
 
 Creating, editing or deleting a profile keeps the form open until Android confirms the save. During a lesson the app writes changes in order in the background. Guided tracing saves the position on the model after a finger lift. Letter placements, counted objects, dots in a frame and solved turns can also resume. Freehand strokes stay in memory through rotation and are discarded when the child leaves the activity or the process ends.
 
-Drawing checks are approximate. A child may need help with a perfectly reasonable stroke or an unfamiliar picture. The app cannot evaluate spoken reading. The prerecorded US English narration and phonemes are synthetic. Listen together, especially for vowel sounds. The reading path covers introductory letter sounds and short texts. Use it alongside conversation, paper, real objects and shared books.
+Drawing checks are approximate. A child may need help with a perfectly reasonable stroke or an unfamiliar picture. The app cannot evaluate spoken reading. The prerecorded narration and US English phonemes are synthetic. Listen together, especially for vowel sounds. The reading path covers introductory letter sounds and short texts. Use it alongside conversation, paper, real objects and shared books.
 
 ## Build from source
 
@@ -101,6 +101,8 @@ On Windows, use `gradlew.bat`. The package is `dev.littlegrove`. The preview and
 - [JVM tests](app/src/test/java/dev/littlegrove/) — curriculum reachability, independent and supported practice, handwriting, letter placement, counting, interruptions, serialization and asset coverage.
 
 ### Verification
+
+Version 1.4 passed 68 JVM tests and Android lint in each of the debug and preview variants. Both APKs passed the media checks for 955 clips, including 251 Hebrew and 251 Russian guide recordings. The preview passed signature and 16 KB alignment checks. On a fresh Android 15 tablet emulator, the update from 1.3 kept a profile and its partly traced A. With the device speech engine disabled, Android reported playback durations matching Hebrew and Russian prompts and the shared English letter name. Mute and language choices survived restarts. The [speech notes](docs/ASSETS.md#hebrew-and-russian) describe automated review and its limits.
 
 Version 1.3 includes four [language tests](app/src/test/java/dev/littlegrove/LanguageTest.kt) covering locale codes, quantities, activity descriptions, feedback, pictures and the choice of local speech or recorded English audio. On an Android 15 tablet emulator, switching languages kept a new profile and its partly traced A through a restart. Hebrew spelling tiles and the grown-up keypad retained their left-to-right order. The checks also covered Russian math stories and a 320 × 568 dp display in both orientations.
 
@@ -126,6 +128,6 @@ python3 tools/test_tablet.py --serial emulator-5554 --apk app/build/outputs/apk/
 
 The script refuses to run if Little Grove is already installed. It creates Mia and Sam, switches between their lessons and checks that unfinished work survives a restart. It also creates Jo, undoes an incorrect stroke, finishes a handwritten A after rotating the tablet, changes Jo's age and buddy, then cancels and confirms removal in separate attempts. Mia and Sam remain for inspection.
 
-To test a tablet update, use another empty emulator, pass `--upgrade-from` with the path of the old APK and use a **1.3 APK signed by the same key** for `--apk`. The supplied previews share a key.
+To test a tablet update, use another empty emulator, pass `--upgrade-from` with the path of the old APK and use a **1.4 APK signed by the same key** for `--apk`. The supplied previews share a key.
 
 The emulators ran without audible output. Playback callbacks and file checks cannot establish pronunciation or clarity. Physical device ergonomics, assistive technology and learning outcomes still need [human review](docs/RESEARCH.md#what-to-check-with-a-child).

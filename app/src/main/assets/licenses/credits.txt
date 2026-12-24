@@ -12,11 +12,16 @@ Letter sounds: Open Letter Sounds by Purple Computer, US English (marin).
 https://github.com/purplecomputerorg/openlettersounds
 CC0 1.0 Universal, see openlettersounds.txt. Synthetic audio.
 
-Directions, letter names, words and stories: synthetic speech rendered
+English directions, letter names, words and stories: synthetic speech rendered
 offline with Kokoro-82M v1.0 (af_heart). The model is licensed under
 Apache License 2.0. The app contains audio clips only.
 https://huggingface.co/hexgrad/Kokoro-82M
 https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX
+
+Hebrew and Russian guides: original synthetic voices rendered offline with
+VoxCPM2 (Apache License 2.0). Only the recordings are included in the app.
+https://huggingface.co/openbmb/VoxCPM2
+https://huggingface.co/mlx-community/VoxCPM2-bf16
 
 Fonts: Fredoka (The Fredoka Project Authors), Nunito (The Nunito Project
 Authors) and Andika (SIL International). SIL Open Font License 1.1.

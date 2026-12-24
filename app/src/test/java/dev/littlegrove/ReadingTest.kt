@@ -9,11 +9,15 @@ class ReadingTest {
         val first = Curriculum.reading.first { it.kind == Kind.BLEND }
         assertEquals("cat", first.value)
         assertTrue(Curriculum.reading.indexOf(first) < 12)
-        val print = "ATC".flatMap { listOf("MATCH:$it", "SOUND:$it") }.associateWith { Record(strength = 1) }
+        val print = "ATC".flatMap { listOf("MATCH:$it", "SOUND:$it") }.associateWith { Record(strength = 2) }
         val earlier = Curriculum.reading.takeWhile { it != first }.filter { it.kind == Kind.TRACE }
             .associate { it.id to Record(attempts = 1, due = 50) }
         val progress = Progress(records = earlier + print)
         assertEquals(first, Coach.recommend(Trail.READING, progress))
+        for (kind in listOf(Kind.SOUND, Kind.MATCH)) {
+            val once = progress.copy(records = progress.records + ("$kind:C" to Record(strength = 1)))
+            assertNotEquals(first, Coach.recommend(Trail.READING, once))
+        }
         assertNotEquals(first, Coach.recommend(Trail.READING, progress.copy(records = progress.records - "MATCH:C")))
     }
 

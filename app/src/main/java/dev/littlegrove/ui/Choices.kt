@@ -145,7 +145,7 @@ fun Options(play: Play, modifier: Modifier) {
                         AnswerTile(option, play, Modifier.size(width, height)) {
                             if (usePictures) Picture(option, Modifier.size(height * .74f))
                             else {
-                                val pair = kind == Kind.SOUND && !play.turn.review && play.lang != Language.HE
+                                val pair = kind == Kind.SOUND && (!play.turn.review || play.turn.supported) && play.lang != Language.HE
                                 val text = when {
                                     pair -> option + option.lowercase()
                                     kind == Kind.SOUND || kind == Kind.MATCH || kind == Kind.GAP -> option.lowercase()

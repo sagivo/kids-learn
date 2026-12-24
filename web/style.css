@@ -379,6 +379,35 @@ html:has(dialog[open]) { overflow: hidden }
   .guides figcaption { font-size: 17px }
   .languages button { padding: 10px 15px; flex-direction: column }
 }
+@media (prefers-reduced-motion: no-preference) {
+  .butterfly {
+    animation: butterfly-flight 3.6s ease-in-out,
+               wing-flutter .45s ease-in-out 8;
+  }
+  @keyframes butterfly-flight {
+    30% { transform: translate(9%, -10%) rotate(3deg) }
+    55% { transform: translate(14%, -3%) rotate(-5deg) }
+    80% { transform: translate(5%, -7%) rotate(-14deg) }
+  }
+  @keyframes wing-flutter {
+    50% { scale: .88 1 }
+  }
+
+  .age svg { animation: wiggle .8s ease-in-out .45s }
+  .languages button[aria-pressed="true"] svg { animation: wiggle .7s ease-in-out 2 }
+  @keyframes wiggle {
+    30% { transform: rotate(-12deg) scale(1.1) }
+    65% { transform: rotate(8deg) scale(1.05) }
+  }
+
+  .examples article { animation: hop .4s ease-out backwards }
+  .examples article:nth-child(2) { animation-delay: .06s }
+  .examples article:nth-child(3) { animation-delay: .12s }
+  @keyframes hop {
+    from { transform: translateY(7px) scale(.98) }
+    60% { transform: translateY(-3px) }
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   :root { scroll-behavior: auto }
   *, *::after { transition: none !important }

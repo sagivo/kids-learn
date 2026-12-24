@@ -24,10 +24,7 @@ def practice(device, adults, topic):
     equation = next(label for label in keypad if " + " in label)
     for digit in str(sum(map(int, re.findall(r"\d+", equation)))):
         device.tap(keypad[digit])
-    topics = device.view()
-    if topic not in topics or topics[topic][3] - topics[topic][1] < 30:
-        device.shell("input", "swipe", 1220, 1410, 1220, 260, 450)
-    device.click(topic)
+    device.open_topic(topic, device.view())
 
 
 def prepare_upgrade(device):

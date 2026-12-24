@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import dev.littlegrove.R
 import dev.littlegrove.learn.Kind
 import dev.littlegrove.learn.Language
+import dev.littlegrove.learn.digraphs
 import dev.littlegrove.learn.primer
 import dev.littlegrove.learn.picture
 
@@ -53,6 +54,11 @@ private val art = mapOf(
     "pine" to R.drawable.pic_pine, "hedgehog" to R.drawable.pic_hedgehog, "needle" to R.drawable.pic_needle,
     "yogurt" to R.drawable.pic_yogurt, "cake" to R.drawable.pic_cake, "duck" to R.drawable.pic_duck,
     "bread" to R.drawable.pic_bread, "brush" to R.drawable.pic_brush, "camera" to R.drawable.pic_camera,
+    "ship" to R.drawable.pic_ship, "sheep" to R.drawable.pic_sheep, "sock" to R.drawable.pic_sock,
+    "rock" to R.drawable.pic_rock, "lock" to R.drawable.pic_lock, "chick" to R.drawable.pic_chick,
+    "thumb" to R.drawable.pic_thumb, "bath" to R.drawable.pic_bath, "frog" to R.drawable.pic_frog,
+    "drum" to R.drawable.pic_drum, "sled" to R.drawable.pic_sled, "plug" to R.drawable.pic_plug,
+    "hand" to R.drawable.pic_hand, "milk" to R.drawable.pic_milk, "gift" to R.drawable.pic_gift,
     "horse" to R.drawable.pic_horse, "screen" to R.drawable.pic_screen, "top" to R.drawable.pic_top,
 )
 
@@ -130,7 +136,7 @@ fun Options(play: Play, modifier: Modifier) {
     val s = LocalStage.current
     val options = play.options
     val kind = play.item.kind
-    val usePictures = kind == Kind.BLEND || kind == Kind.STORY
+    val usePictures = kind == Kind.BLEND || kind == Kind.HEAR || kind == Kind.STORY
     BoxWithConstraints(modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
         val gap = s.unit(18)
         val cols = if (options.size == 4 && maxHeight > maxWidth * .47f) 2 else options.size
@@ -145,13 +151,13 @@ fun Options(play: Play, modifier: Modifier) {
                         AnswerTile(option, play, Modifier.size(width, height)) {
                             if (usePictures) Picture(option, Modifier.size(height * .74f))
                             else {
-                                val pair = kind == Kind.SOUND && (!play.turn.review || play.turn.supported) && play.lang != Language.HE
+                                val pair = kind == Kind.SOUND && (!play.turn.review || play.turn.supported) && play.lang != Language.HE && play.item.value !in digraphs
                                 val text = when {
                                     pair -> option + option.lowercase()
-                                    kind == Kind.SOUND || kind == Kind.MATCH || kind == Kind.GAP -> option.lowercase()
+                                    kind == Kind.SOUND || kind == Kind.MATCH || kind == Kind.GAP || kind == Kind.SWAP -> option.lowercase()
                                     else -> option
                                 }
-                                val font = if (pair) minOf(width * .48f, height * .6f) else height * .64f
+                                val font = if (pair) minOf(width * .48f, height * .6f) else height * if (text.length > 1) .5f else .64f
                                 Words(
                                     text, with(LocalDensity.current) { font.toSp() },
                                     color = if (play.solved && option == play.turn.answer) DarkTeal else Ink,

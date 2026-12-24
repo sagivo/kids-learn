@@ -130,6 +130,13 @@ fun ParentView(model: GroveModel) {
                 for (trail in Trail.entries) ProgressCard(model, kid, trail, Modifier.weight(1f))
             }
         } else for (trail in Trail.entries) ProgressCard(model, kid, trail, Modifier.fillMaxWidth())
+        Column(
+            Modifier.fillMaxWidth().raised(s.unit(32)).padding(s.unit(22).coerceAtLeast(14.dp)),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Words(strings.bookTitle, 22.sp, color = Trail.READING.dark, face = Display, align = TextAlign.Start, lines = 2)
+            Words(strings.bookHelp, 16.sp, align = TextAlign.Start, lines = Int.MAX_VALUE)
+        }
         Words(
             strings.guideHelp,
             15.sp, Modifier.fillMaxWidth().background(Cream, RoundedCornerShape(24.dp)).padding(18.dp),
@@ -234,7 +241,8 @@ private fun ProgressCard(model: GroveModel, kid: Child, trail: Trail, modifier: 
         }
         Spacer(Modifier.height(3.dp))
         Topic.entries.filter { it.trail == trail }.forEach { topic ->
-            val bank = Curriculum.topic(topic, lang)
+            // Tricky words belong to English spelling.
+            val bank = Curriculum.topic(topic, lang).ifEmpty { return@forEach }
             val independent = bank.count { (progress.records[it.id]?.independent ?: 0) > 0 }
             HorizontalDivider(color = Color(0xFFE3E6DA))
             Row(

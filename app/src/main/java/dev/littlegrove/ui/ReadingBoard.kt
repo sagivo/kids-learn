@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.littlegrove.learn.Kind
 import dev.littlegrove.learn.Language
+import dev.littlegrove.learn.soundClip
 import dev.littlegrove.learn.wordClip
 import dev.littlegrove.learn.Trail
 import dev.littlegrove.learn.WordExample
@@ -80,7 +81,7 @@ fun ReadingBoard(play: Play) {
             s.wide -> 1.23f
             else -> 1f
         }).fillMaxWidth()
-        if (play.item.kind == Kind.BUILD) {
+        if (play.item.spelled) {
             val space by animateFloatAsState(
                 if (play.solved) .02f else 1f, tween(if (LocalCalm.current) 0 else 400), label = "rack space",
             )
@@ -92,7 +93,8 @@ fun ReadingBoard(play: Play) {
         }
         when (play.item.kind) {
             Kind.SOUND -> KeyPicture(play, upper)
-            Kind.MATCH, Kind.GAP -> MissingLetter(play, upper)
+            Kind.HEAR -> SoundBoxes(play, upper)
+            Kind.MATCH, Kind.GAP, Kind.SWAP -> MissingLetter(play, upper)
             Kind.BLEND -> LetterLine(play, upper)
             Kind.STORY -> StoryPage(play, upper)
             else -> Unit
@@ -112,9 +114,65 @@ fun ReadingBoard(play: Play) {
                     if (i < parts.lastIndex) Box(Modifier.width(s.unit(95)).height(4.dp).background(Color(0xFFDED2F3)))
                 }
             }
+        } else if (play.turn.locating) {
+            // Decide which sound changed before seeing the new letters.
+            Spacer(Modifier.weight(space))
         } else Pop(Modifier.weight(space), wait = if (play.item.kind == Kind.BLEND && !play.turn.review) 225 else 0) {
             Options(play, Modifier.fillMaxSize().padding(horizontal = s.unit(32) - inset))
         }
+    }
+}
+
+/** One box for each sound, with no letters until the child has heard the
+ * word. Then the letters appear in the boxes that held their sounds. */
+@Composable
+private fun SoundBoxes(play: Play, modifier: Modifier) {
+    val s = LocalStage.current
+    val parts = play.item.listenParts
+    BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
+        val across = maxWidth > maxHeight * 1.6f
+        val side = minOf(maxWidth / (parts.size * 1.13f + if (across) 1.7f else .1f), maxHeight * if (across) .62f else .38f, s.unit(132))
+        val font = with(LocalDensity.current) { (side * .62f).toSp() }
+        // Someone else can say the sounds when the guide is muted.
+        val print = play.solved || !play.voice.enabled
+        val speaker = @Composable {
+            val size = if (across) side * 1.35f else side * 1.22f
+            Box(
+                Modifier.size(size).background(Trail.READING.wash, CircleShape).hear(strings.hearWord, play::replay),
+                contentAlignment = Alignment.Center,
+            ) {
+                if (play.solved) Picture(play.item.word, Modifier.size(size * .73f))
+                else Icon(if (play.voice.enabled) Mark.SOUND else Mark.MUTE, size * .5f, Purple)
+            }
+        }
+        val boxes = @Composable {
+            Row(horizontalArrangement = Arrangement.spacedBy(side * .13f)) {
+                parts.forEachIndexed { index, part ->
+                    // A stretched word plays as one recording through every box.
+                    val speaking = play.voice.position == index || play.voice.position == 0 && play.listeningSmoothly
+                    val color = when {
+                        speaking -> Butter
+                        play.solved -> Teal
+                        else -> Color.White
+                    }
+                    val edge = if (play.solved) DarkTeal else Purple
+                    Box(
+                        Modifier.size(side, side * 1.08f).raised(side * .2f, color, edge, side * .045f)
+                            .border(3.dp, edge, RoundedCornerShape(side * .2f)),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        if (print) Words(part, font, color = if (play.solved && !speaking) Color.White else Ink, face = Print, fit = true)
+                        else Box(Modifier.size(side * .2f).background(if (speaking) Ink else Color(0xFFDED2F3), CircleShape))
+                    }
+                }
+            }
+        }
+        if (across) Row(
+            horizontalArrangement = Arrangement.spacedBy(side * .3f), verticalAlignment = Alignment.CenterVertically,
+        ) { speaker(); boxes() }
+        else Column(
+            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(side * .18f),
+        ) { speaker(); boxes() }
     }
 }
 
@@ -123,11 +181,17 @@ private fun MissingLetter(play: Play, modifier: Modifier) {
     val s = LocalStage.current
     val item = play.item
     val pair = item.kind == Kind.MATCH
+    // The old letter stays in place until the child finds a new one.
+    val change = item.kind == Kind.SWAP
     val picture = if (pair) item.example else item.word
     val reveal = play.solved || if (pair) play.turn.hints > 0 else play.showAnswer
     BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
         val across = maxWidth > maxHeight * 1.6f
-        val text = if (pair) listOf(item.pairStart, item.value.lowercase()) else item.letters
+        val text = when {
+            pair -> listOf(item.pairStart, item.value.lowercase())
+            change && !reveal -> item.fromLetters
+            else -> item.letters
+        }
         val side = minOf(
             maxWidth / (maxOf(3, text.size) * 1.1f + if (across) 1.65f else .1f),
             if (across) maxHeight * .72f else maxHeight * .43f,
@@ -157,8 +221,8 @@ private fun MissingLetter(play: Play, modifier: Modifier) {
             ) {
                 for ((index, letter) in text.withIndex()) {
                     if (pair && index == 1) Icon(Mark.ARROW, side * .44f, Purple)
-                    val missing = index == if (pair) 1 else item.gap
-                    val hidden = missing && !reveal
+                    val missing = !play.turn.locating && index == if (pair) 1 else item.gap
+                    val hidden = missing && !reveal && !change
                     val speaking = play.voice.position == index
                     val color = when {
                         speaking -> Butter
@@ -171,7 +235,8 @@ private fun MissingLetter(play: Play, modifier: Modifier) {
                     val listen = when {
                         hidden -> Modifier.semantics { contentDescription = play.lang.text("Missing letter", "אות חסרה", "Пропущенная буква") }
                         pair -> Modifier.hear(strings.hear(letter)) { play.voice.say("name_${letter.lowercase()}") }
-                        else -> Modifier.hear(strings.hear(letter)) { play.voice.say(item.letterClip(item.word[index])) }
+                        play.turn.locating -> Modifier.tap(strings.text("Change $letter", "החלפת $letter", "Заменить $letter")) { play.locate(index) }
+                        else -> Modifier.hear(strings.hear(letter)) { play.voice.say(item.letterClip(letter.filter(Char::isLetter))) }
                     }
                     Box(
                         Modifier.size(side, side * 1.08f).then(listen)
@@ -203,14 +268,15 @@ private fun MissingLetter(play: Play, modifier: Modifier) {
 
 @Composable
 private fun KeyPicture(play: Play, modifier: Modifier) {
-    val building = play.item.kind == Kind.BUILD
+    val building = play.item.spelled
     val picture = if (building) play.item.value else play.item.example
-    val hearOnly = play.soundOnly
+    val tricky = play.item.kind == Kind.HEART
+    val hearOnly = play.soundOnly || tricky
     BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
         val side = minOf(maxWidth, maxHeight)
         Box(
             Modifier.size(side).hear(if (building || play.lang != Language.EN) strings.hearWord else "Hear the sound") {
-                val phoneme = "@${play.item.value.lowercase()}"
+                val phoneme = soundClip(play.item.value.lowercase())
                 when {
                     building -> play.voice.say("word_$picture")
                     play.lang != Language.EN -> play.voice.say(wordClip(picture))
@@ -220,7 +286,10 @@ private fun KeyPicture(play: Play, modifier: Modifier) {
             }.background(Trail.READING.wash, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
-            if (hearOnly) Icon(Mark.SOUND, side * .48f, Purple)
+            // There's no picture of "was". Look at the word, then cover it.
+            if (tricky && (!play.voice.enabled || play.showAnswer)) {
+                Words(play.item.value, with(LocalDensity.current) { (side * .34f).toSp() }, color = Purple, face = Print, fit = true)
+            } else if (hearOnly) Icon(Mark.SOUND, side * .48f, Purple)
             else Picture(picture, Modifier.size(side * .73f))
             if (!hearOnly && play.voice.enabled) {
                 Box(

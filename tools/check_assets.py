@@ -17,7 +17,7 @@ from PIL import Image, ImageFont
 import soundfile
 
 from movie_voice import LANGUAGES, SECONDS, STORIES
-from narration import MAIN, lines
+from narration import MAIN, clips, digraphs, lines
 from primer import reading_lines
 
 
@@ -98,12 +98,12 @@ def check(apk=None):
     for row in prompts:
         require(re.search("[א-ת]", row["he"]) and re.search("[а-яА-Я]", row["ru"]), f"Missing translation: {row['key']}")
     for name, format_, subtype, names in [
-        ("voice", "OGG", "VORBIS", {f"{key}.ogg" for key in lines}),
+        ("voice", "OGG", "VORBIS", {f"{key}.ogg" for key in clips}),
         ("voice-he", "OGG", "VORBIS", localized),
         ("voice-ru", "OGG", "VORBIS", localized),
         ("reading-he", "OGG", "VORBIS", {f"{key}.ogg" for key in reading_lines("he")}),
         ("reading-ru", "OGG", "VORBIS", {f"{key}.ogg" for key in reading_lines("ru")}),
-        ("phoneme", "WAV", "PCM_16", {f"{c}.wav" for c in ascii_lowercase}),
+        ("phoneme", "WAV", "PCM_16", {f"{c}.wav" for c in [*ascii_lowercase, *digraphs]}),
     ]:
         folder = MAIN / "assets" / name
         files = {p.name for p in folder.iterdir() if p.is_file() and not p.name.startswith(".")}

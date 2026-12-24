@@ -76,6 +76,7 @@ data class Turn(
     val trace: TracePosition? = null,
     // Old saves have no version. Keep their sound choices and movable letters
     // in the same places even after changing the introductory letter order.
+    // Version 2 began with A, T and C.
     val choiceVersion: Int = 1,
     val operationChosen: Boolean = false,
     val partChecked: Boolean = false,
@@ -89,8 +90,8 @@ data class Turn(
     val showOutline get() = freehand && item.topic == Topic.LETTERS && (outline || misses > 0)
     val choices get() = (2 + level).coerceAtMost(4)
     val answer get() = when (item.kind) {
-        Kind.TRACE, Kind.COPY, Kind.MATCH, Kind.SOUND, Kind.BLEND, Kind.BUILD -> item.value
-        Kind.GAP -> item.word[item.gap].uppercase()
+        Kind.TRACE, Kind.COPY, Kind.MATCH, Kind.SOUND, Kind.HEAR, Kind.BLEND, Kind.BUILD, Kind.HEART -> item.value
+        Kind.GAP, Kind.SWAP -> item.symbols[item.gap].uppercase()
         Kind.STORY -> item.story.answer
         else -> item.result.toString()
     }
@@ -98,29 +99,42 @@ data class Turn(
     // A turn keeps the same alternatives and positions through a retry or restart.
     fun options(): List<String> {
         val random = Random(seed)
-        val foils = item.language.primer?.alternatives(item, answer, random) ?: when (item.kind) {
-            Kind.TRACE, Kind.COPY, Kind.BUILD, Kind.MAKE -> return emptyList()
-            Kind.SOUND, Kind.MATCH -> {
-                val letters = if (choiceVersion == 1 && item.kind == Kind.SOUND) originalOrder.map { "$it" }
-                    else Curriculum.reading.filter { it.kind == Kind.SOUND }.map { it.value }
+        val foils = item.language.primer?.alternatives(item, answer, random, sameStart = choiceVersion > 2) ?: when (item.kind) {
+            Kind.TRACE, Kind.COPY, Kind.BUILD, Kind.HEART, Kind.MAKE -> return emptyList()
+            Kind.SOUND, Kind.MATCH -> if (item.value in digraphs) digraphFoils(answer).shuffled(random) else {
+                val letters = when {
+                    choiceVersion == 1 && item.kind == Kind.SOUND -> originalOrder.map { "$it" }
+                    choiceVersion <= 2 -> secondOrder.map { "$it" }
+                    else -> Curriculum.reading.filter { it.kind == Kind.MATCH }.map { it.value }
+                }
                 val bank = letters.take(maxOf(5, letters.indexOf(answer) + 2))
                 // Both letters can represent /k/; don't ask the child to distinguish them by ear.
                 bank.filterNot { it == answer || setOf(it, answer) == setOf("C", "K") }.shuffled(random)
             }
-            Kind.GAP -> {
+            Kind.GAP, Kind.SWAP -> {
                 // Middle sounds contrast short vowels; the other positions
                 // contrast consonants. Never offer K as an alternative to C.
-                val pool = when (item.gap) {
-                    0 -> "TCBSNPMDGHLRFWVJZ"
-                    1 -> "AIOEU"
-                    else -> "TBNPGDLSM"
+                val pool = when {
+                    answer in digraphs -> digraphFoils(answer)
+                    item.gapPosition == 1 -> "AIOEU".map { "$it" }
+                    item.gapPosition == 0 -> "TCBSNPMDGHLRFWVJZ".map { "$it" }
+                    else -> "TBNPGDLSM".map { "$it" }
                 }
                 val taught = Curriculum.reading.takeWhile { it != item }
-                    .filter { it.kind == Kind.SOUND }.map { it.value.single() }
-                pool.filter { it != answer.single() }.toList().shuffled(random)
-                    .sortedBy { it !in taught }.map { "$it" }
+                    .filter { it.kind == Kind.SOUND }.map { it.value }
+                pool.filter { it != answer }.shuffled(random).sortedBy { it !in taught }
             }
-            Kind.BLEND -> pictures.getValue(answer)
+            Kind.HEAR -> {
+                // Start with words that sound different. Later choices share
+                // more of the word, so every sound in it matters.
+                val near = pictures.getValue(answer)
+                if (level >= 2) near.shuffled(random).sortedByDescending { alike(it) }
+                else listeningWords.filterNot { it == answer || it in near }.shuffled(random).sortedBy { alike(it) }
+            }
+            Kind.BLEND -> if (choiceVersion <= 2) pictures.getValue(answer)
+                // Beginners often read the first letter and guess. Offer a
+                // picture that starts the same way whenever there is one.
+                else pictures.getValue(answer).shuffled(random).sortedByDescending { alike(it) }
             Kind.STORY -> listOf(item.story.other)
             Kind.MORE, Kind.FEWER -> listOf("${item.a + item.b - item.result}")
             Kind.TENS, Kind.BRIDGE_ADD, Kind.BRIDGE_SUBTRACT, Kind.GROUPS, Kind.SHARE -> {
@@ -147,29 +161,45 @@ data class Turn(
                 (start..10).filter { it != n }.shuffled(random).sortedBy { kotlin.math.abs(it - n) }.map { "$it" }
             }
         }
-        return (foils.take(choices - 1) + answer).shuffled(random)
+        // Leaving the word unchanged isn't an answer to "change one letter".
+        val old = if (item.kind == Kind.SWAP) item.fromLetters[item.gap].filter(Char::isLetter).uppercase() else null
+        return (foils.filterNot { it == old }.take(choices - 1) + answer).shuffled(random)
+    }
+
+    private fun alike(other: String): Int {
+        val word = item.symbols
+        val sounds = other.graphemes()
+        return word.indices.count { word[it] == sounds.getOrNull(it) } + if (word.first() == sounds.first()) 2 else 0
     }
 
     /** An extra tile, when present, comes from a previously introduced letter. */
-    fun tiles(): List<Char> {
-        if (item.kind != Kind.BUILD) return emptyList()
+    fun tiles(): List<String> {
+        if (!item.spelled) return emptyList()
         val random = Random(seed)
-        val letters = item.value.toMutableList()
+        val letters = item.symbols.toMutableList()
         if (level >= 2 && letters.size < 4) {
-            val available = if (choiceVersion == 1 && item.language == Language.EN) originalOrder.take(originalLetterCount(item.value)).toList()
-                else Curriculum.trail(Trail.READING, item.language).takeWhile { it != item }.filter { it.kind == Kind.SOUND }.map { it.value.single() }
-            val pool = available.map { it.lowercaseChar() }
-                .filterNot { it in letters || it in "qk" }
+            val available = when {
+                choiceVersion > 2 || item.language != Language.EN -> Curriculum.trail(Trail.READING, item.language)
+                    .takeWhile { it != item }.filter { it.kind == Kind.SOUND }.map { it.value }
+                choiceVersion == 1 -> originalOrder.take(originalLetterCount(item.value)).map { "$it" }
+                else -> secondOrder.take(originalLetterCount(item.value).let { if (it <= 10) it - 1 else it }).map { "$it" }
+            }
+            // An extra k beside c, or h beside sh, could also look right.
+            val pool = available.map { it.lowercase() }
+                .filterNot { it in letters || it in listOf("q", "k", "ck") || letters.any { sound -> it in sound || sound in it } }
             pool.randomOrNull(random)?.let { letters.add(it) }
         }
         letters.shuffle(random)
         // A shuffled rack should never display the solution in reading order.
-        if (letters.filter { it in item.value } == item.value.toList()) letters.reverse()
+        if (letters.filter { it in item.symbols } == item.symbols) letters.reverse()
         return letters
     }
 
     private companion object {
         const val originalOrder = "ABCDTMSPINGOLEHRUFKXWVJYZQ"
+        const val secondOrder = "ATCBSINPMOGDLEHRUFKXWVJYZQ"
+        fun digraphFoils(answer: String) = (digraphs.keys + listOf("S", "H", "T", "P"))
+            .filterNot { it == answer }
         fun originalLetterCount(word: String) = when (word) {
             "cat", "bat", "cab" -> 5
             "cap", "map", "ant", "pin" -> 10
@@ -201,8 +231,11 @@ data class Turn(
     }
     val blending get() = item.kind == Kind.BLEND && !modeling && !solved && (!review || misses > 0) &&
         hints == 0 && letterCount < item.blendParts.size
-    val canAnswer get() = !solved && !modeling && !choosingOperation && !counting && !composing && !blending &&
-        (item.kind != Kind.BUILD || letterCount == item.value.length)
+    // At first the letter to change is marked. Later the child compares the
+    // two words and finds it before choosing its replacement.
+    val locating get() = item.kind == Kind.SWAP && !modeling && !solved && level >= 2 && !supported && letterCount == 0
+    val canAnswer get() = !solved && !modeling && !choosingOperation && !counting && !composing && !blending && !locating &&
+        (!item.spelled || letterCount == item.symbols.size)
     val slots get() = when (item.operation) {
         Kind.MAKE -> if (item.a < 5) 5 else 10
         Kind.PART -> if (item.total <= 5) 5 else 10
@@ -237,6 +270,12 @@ data class Turn(
         if (item.kind == Kind.SHARE && index != picked.size) return this
         if (index in picked) return if (reversible) copy(picked = picked - index) else this
         return copy(picked = picked + index)
+    }
+
+    fun locate(index: Int): Turn = when {
+        !locating -> this
+        index == item.gap -> copy(letterCount = 1)
+        else -> copy(misses = misses + 1)
     }
 
     fun chooseOperation(choice: Kind): Turn {
@@ -302,22 +341,32 @@ object Coach {
     private const val FIRST_LETTER_GAP = 3
     private val recognition = setOf(Kind.SOUND, Kind.MATCH)
 
-    private fun Progress.recognizes(letter: Char): Boolean {
+    private fun Progress.recognizes(letter: String): Boolean {
         val symbol = letter.uppercase()
-        val hasPair = language != Language.HE || letter in finals
+        val hasPair = symbol !in digraphs && (language != Language.HE || letter.single() in finals)
         return (records["SOUND:$symbol"]?.strength ?: 0) >= 2 &&
             (!hasPair || (records["MATCH:$symbol"]?.strength ?: 0) >= 2)
     }
 
     private fun ready(item: Exercise, progress: Progress): Boolean {
         fun known(kind: Kind, value: String, needed: Int = 1) = (progress.records["$kind:$value"]?.strength ?: 0) >= needed
-        fun sounds(text: String) = text.all { !it.isLetter() || progress.recognizes(it) }
+        fun sounds(letters: List<String>) = letters.all { progress.recognizes(it) }
+        fun reads(text: String) = text.split(" ").all { token ->
+            val word = token.filter(Char::isLetter).lowercase()
+            when {
+                item.language != Language.EN -> sounds(word.map { "$it" })
+                word in trickyWords -> known(Kind.HEART, word)
+                else -> sounds(word.graphemes())
+            }
+        }
         return when (item.kind) {
+            Kind.SOUND -> item.value !in digraphs || sounds(item.value.map { "$it" })
             Kind.COPY -> known(Kind.TRACE, item.value, if (item.topic == Topic.LETTERS) 2 else 1)
-            Kind.BLEND -> sounds(item.value)
-            Kind.BUILD, Kind.GAP -> known(Kind.BLEND, item.word) && sounds(item.word)
+            Kind.BLEND, Kind.HEART -> sounds(item.symbols)
+            Kind.BUILD, Kind.GAP -> known(Kind.BLEND, item.word) && sounds(item.symbols)
+            Kind.SWAP -> known(Kind.BLEND, item.word) && known(Kind.BLEND, item.from) && sounds(item.symbols)
             Kind.STORY -> known(Kind.BLEND, item.story.answer) && known(Kind.BLEND, item.story.other) &&
-                sounds(item.story.first) && sounds(item.story.second)
+                reads(item.story.first) && reads(item.story.second)
             Kind.QUICK, Kind.MAKE -> known(Kind.COUNT, item.value)
             Kind.BEFORE, Kind.AFTER -> listOf(item.a, item.result).all { known(Kind.COUNT, "$it") }
             Kind.ADD, Kind.SUBTRACT -> listOf(item.a, item.b, item.result).all { known(Kind.COUNT, "$it") }
@@ -342,11 +391,17 @@ object Coach {
             .filter { it.mathStage <= stage && records[it.id]?.strength == 0 }
             .groupingBy { it.kind }.eachCount().filterValues { it >= 2 }.keys
         val checks = if (trail == Trail.READING) recognition else setOf(Kind.COUNT, Kind.NUMBER)
-        val symbols = bank.filter { it.kind == Kind.TRACE }.map { it.value }
+        // Digraphs come after the letters they are made from.
+        val symbols = bank.filter { it.kind == Kind.TRACE || it.kind == Kind.SOUND }.map { it.value }.distinct()
         val familiar = symbols.filter { symbol ->
             if (trail == Trail.MATH) checks.any { (records["$it:$symbol"]?.independent ?: 0) > 0 }
-            else progress.recognizes(symbol.single())
+            else progress.recognizes(symbol)
         }
+        // Listening needs no letters, so it can continue beside them. Hold
+        // back further words while two are still hard to hear.
+        val words = bank.filter { it.kind == Kind.HEAR }
+        val heard = words.filter { (records[it.id]?.strength ?: 0) > 0 }
+        val listening = heard + words.filterNot { it in heard }.take(2)
         val open = familiar + symbols.filterNot { it in familiar }.take(3)
         // If writing was skipped or two different shapes needed help, space
         // all writing tasks apart, even when several other traces are due.
@@ -359,6 +414,7 @@ object Coach {
             val motor = item.kind == Kind.TRACE || item.kind == Kind.COPY
             if (!motor && item.kind !in checks && item.kind in pauseNew && item.id !in records) return@filter false
             val introduction = item.kind in checks || motor
+            if (item.kind == Kind.HEAR) return@filter item in listening || item.id in records
             !(motor && restHand) && (!introduction || item.value in open || item.id in records) && ready(item, progress)
         }
     }
@@ -367,8 +423,9 @@ object Coach {
     // before a retry. Never force a child straight back into a skipped task.
     private fun simplerExample(item: Exercise): List<Exercise> = when (item.kind) {
         Kind.COPY -> listOf(Exercise(Kind.TRACE, item.value))
-        Kind.BLEND -> item.word.map { Exercise(Kind.SOUND, it.uppercase()) }
-        Kind.GAP -> listOf(Exercise(Kind.SOUND, item.word[item.gap].uppercase()), Exercise(Kind.BLEND, item.word))
+        Kind.BLEND, Kind.HEART -> item.symbols.map { Exercise(Kind.SOUND, it.uppercase()) }
+        Kind.GAP -> listOf(Exercise(Kind.SOUND, item.symbols[item.gap].uppercase()), Exercise(Kind.BLEND, item.word))
+        Kind.SWAP -> listOf(item.word, item.from).map { Exercise(Kind.BLEND, it) }
         Kind.BUILD -> listOf(Exercise(Kind.BLEND, item.word))
         Kind.STORY -> listOf(item.story.answer, item.story.other).map { Exercise(Kind.BLEND, it) }
         Kind.QUICK, Kind.MAKE -> listOf(Exercise(Kind.COUNT, item.value))
@@ -449,16 +506,16 @@ object Coach {
         // Usually the tracing success screen already taught the symbol. Give
         // a child who skipped drawing the same introduction before the quiz.
         fun met(kind: Kind) = (progress.records["$kind:${item.value}"]?.independent ?: 0) > 0
-        val remind = (item.kind in recognition || item.kind == Kind.NUMBER) && strength == 0
+        val remind = (item.kind in recognition || item.kind == Kind.NUMBER || item.kind == Kind.HEART) && strength == 0
         val model = remind || !met(item.kind) && !met(Kind.TRACE) && when (item.kind) {
-            Kind.SOUND, Kind.NUMBER -> true
+            Kind.SOUND, Kind.NUMBER, Kind.HEART -> true
             Kind.MATCH -> !met(Kind.SOUND)
             Kind.BLEND, Kind.BUILD -> progress.records.keys.none { it.startsWith("${item.kind}:") }
             else -> false
         }
         val outline = item.topic == Topic.LETTERS && item.kind == Kind.TRACE && review && strength == 1
         return Turn(item, child.id.hashCode() + progress.steps * 31, difficulty, review,
-            choiceVersion = 2, modeling = model, outline = outline)
+            choiceVersion = 3, modeling = model, outline = outline)
     }
 
     fun begin(child: Child, trail: Trail, focus: Topic? = null, first: Exercise? = null, lang: Language = Language.EN): Progress {
@@ -477,10 +534,10 @@ object Coach {
         return progress.withSession(focus != null, Session(length, turn(child, progress, start), focus = focus))
     }
 
-    fun placeLetter(progress: Progress, focused: Boolean, letter: Char): Progress {
+    fun placeLetter(progress: Progress, focused: Boolean, letter: String): Progress {
         val turn = progress.active(focused)?.turn ?: return progress
-        if (turn.solved || turn.modeling || turn.item.kind != Kind.BUILD || letter !in turn.tiles()) return progress
-        val word = turn.item.value
+        if (turn.solved || turn.modeling || !turn.item.spelled || letter !in turn.tiles()) return progress
+        val word = turn.item.symbols
         if (letter in word.take(turn.letterCount)) return progress
         if (letter != word[turn.letterCount]) {
             return progress.updateTurn(focused) { it.copy(misses = it.misses + 1) }

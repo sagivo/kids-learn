@@ -15,9 +15,9 @@ class LearningTest {
         val focused = focus != null
         val attempted = if (support) p.updateTurn(focused) { it.copy(hints = 1) } else p
         val task = attempted.active(focused)!!.turn.item
-        val solved = if (task.kind == Kind.BUILD) {
+        val solved = if (task.spelled) {
             val ready = attempted.updateTurn(focused) { it.prepareAnswer() }
-            task.value.fold(ready) { current, letter -> Coach.placeLetter(current, focused, letter) }
+            task.symbols.fold(ready) { current, letter -> Coach.placeLetter(current, focused, letter) }
         } else Coach.finish(attempted.updateTurn(focused) { it.prepareAnswer() }, focused)
         assertTrue(solved.active(focused)!!.turn.solved)
         assertEquals(solved, Coach.finish(solved, focused))
@@ -31,20 +31,25 @@ class LearningTest {
             var player = child
             repeat(bank.size * 3) {
                 val turn = Coach.begin(player, trail).session!!.turn
-                if (turn.item.kind !in setOf(Kind.TRACE, Kind.COPY, Kind.MAKE, Kind.BUILD)) {
+                if (turn.item.kind !in setOf(Kind.TRACE, Kind.COPY, Kind.MAKE, Kind.BUILD, Kind.HEART)) {
                     val options = turn.options()
                     assertTrue(turn.item.label, options.size in 2..4)
                     assertEquals(options.distinct(), options)
                     assertEquals(1, options.count { it == turn.answer })
                 }
-                if (turn.item.kind in setOf(Kind.BLEND, Kind.GAP, Kind.BUILD)) {
-                    assertTrue(turn.item.word.uppercase().all {
+                if (turn.item.kind in setOf(Kind.BLEND, Kind.GAP, Kind.BUILD, Kind.SWAP, Kind.HEART)) {
+                    assertTrue(turn.item.symbols.map { it.uppercase() }.all {
                         player.reading.records.getValue("SOUND:$it").strength > 0 &&
-                            player.reading.records.getValue("MATCH:$it").strength > 0
+                            (it in digraphs || player.reading.records.getValue("MATCH:$it").strength > 0)
                     })
                 }
-                if (turn.item.kind == Kind.BUILD || turn.item.kind == Kind.GAP) {
+                if (turn.item.kind in setOf(Kind.BUILD, Kind.GAP, Kind.SWAP)) {
                     assertTrue(player.reading.records.getValue("BLEND:${turn.item.word}").strength > 0)
+                }
+                if (turn.item.kind == Kind.SWAP) assertTrue(player.reading.records.getValue("BLEND:${turn.item.from}").strength > 0)
+                if (turn.item.kind == Kind.STORY) {
+                    val words = turn.item.story.words.map { word -> word.filter(Char::isLetter).lowercase() }
+                    assertTrue(words.filter { it in trickyWords }.all { player.reading.records.getValue("HEART:$it").strength > 0 })
                 }
                 if (turn.item.kind in setOf(Kind.ADD, Kind.SUBTRACT, Kind.PROBLEM)) {
                     for (n in listOf(turn.item.a, turn.item.b, turn.item.result)) {
@@ -67,7 +72,7 @@ class LearningTest {
 
     @Test fun earlyTasksAndAgeAppropriateLengths() {
         val firstSessions = mapOf(
-            Trail.READING to listOf("TRACE:A", "SOUND:A", "MATCH:A", "TRACE:T"),
+            Trail.READING to listOf("TRACE:A", "SOUND:A", "HEAR:sun", "MATCH:A"),
             Trail.MATH to listOf("TRACE:1", "NUMBER:1", "TRACE:2", "COUNT:2"),
         )
         for ((trail, expected) in firstSessions) {
@@ -121,7 +126,10 @@ class LearningTest {
         val numbers = (0..10).map { "$it" }.toSet()
         val letters = ('A'..'Z').map { "$it" }.toSet()
         fun bank(trail: Trail, kind: Kind) = Curriculum.trail(trail).filter { it.kind == kind }.map { it.value }.toSet()
-        for (kind in listOf(Kind.TRACE, Kind.COPY, Kind.MATCH, Kind.SOUND)) assertEquals(letters, bank(Trail.READING, kind))
+        for (kind in listOf(Kind.TRACE, Kind.COPY, Kind.MATCH)) assertEquals(letters, bank(Trail.READING, kind))
+        assertEquals(letters + digraphs.keys, bank(Trail.READING, Kind.SOUND))
+        assertEquals(trickyWords.keys, bank(Trail.READING, Kind.HEART))
+        assertEquals(listeningWords.toSet(), bank(Trail.READING, Kind.HEAR))
         for (kind in listOf(Kind.TRACE, Kind.COPY, Kind.NUMBER, Kind.COUNT, Kind.MAKE)) {
             assertEquals(numbers, bank(Trail.MATH, kind))
         }
@@ -171,11 +179,19 @@ class LearningTest {
         for (n in 0..10) {
             clip("n$n"); clip("find_$n"); clip("make_$n"); clip("take_$n"); clip("meet_$n")
         }
+        for ((pair, value) in digraphs) {
+            clip("${pair.lowercase()}_pair")
+            clip("word_$value")
+            assertTrue(File(base, "${soundClip(pair.lowercase()).replace("@", "assets/phoneme/")}.wav").length() > 1000)
+        }
+        for (word in pictures.keys + "am") clip("slow_$word")
+        for (word in trickyWords.keys) clip("word_$word")
+        for (key in listOf("hear", "this_says", "swap", "swap_find", "letters_sound", "end_sound", "tricky", "spell", "rest_spell")) clip(key)
         for (key in listOf("build", "tiles", "next_tile", "bulb", "fix_lines", "put_back", "pick_more", "more_than", "less_than",
             "gap_0", "gap_1", "gap_2", "match", "pair")) clip(key)
         for ((key, story) in stories) {
             clip("ask_$key"); clip("story_$key")
-            for (word in "${story.first} ${story.second}".split(" ")) clip("word_${word.trim('.').lowercase()}")
+            for (word in "${story.first} ${story.second}".split(" ")) clip(wordClip(word))
         }
         for (key in listOf("join_touch", "story_left", "operation", "more_join", "some_leave", "count_objects",
             "start_at", "fill_hint", "need_more", "too_many", "added", "add_model", "remove_model",
@@ -186,7 +202,7 @@ class LearningTest {
             if (n > 1) clip("fill_$n")
         }
         for (key in numberStories.keys) clip("problem_$key")
-        for (picture in pictures.keys + pictures.values.flatten() + examples.values + numberStories.values.map { it.picture }) {
+        for (picture in pictures.keys + pictures.values.flatten() + examples.values + digraphs.values + numberStories.values.map { it.picture }) {
             clip("word_$picture")
             assertTrue(picture, File(base, "res/drawable-nodpi/pic_${picture.replace('-', '_')}.png").exists())
         }

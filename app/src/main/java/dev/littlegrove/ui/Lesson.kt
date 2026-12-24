@@ -5,6 +5,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
@@ -246,11 +247,40 @@ private fun Board(play: Play, modifier: Modifier) {
         ) {
             val example = play.turn.wordExample
             if (example != null) WordDemonstration(play, example)
+            else if (play.turn.modeling && play.item.kind == Kind.HEART) MeetWord(play)
             else if (play.turn.modeling) MeetSymbol(play)
             else when (play.item.kind) {
                 Kind.TRACE, Kind.COPY -> WritingBoard(play)
-                Kind.SOUND, Kind.MATCH, Kind.BLEND, Kind.GAP, Kind.BUILD, Kind.STORY -> ReadingBoard(play)
+                Kind.SOUND, Kind.MATCH, Kind.HEAR, Kind.BLEND, Kind.GAP, Kind.BUILD, Kind.SWAP, Kind.HEART, Kind.STORY -> ReadingBoard(play)
                 else -> MathBoard(play)
+            }
+        }
+    }
+}
+
+/** Point out which letters to remember. The others keep their usual sounds. */
+@Composable
+private fun MeetWord(play: Play) {
+    val s = LocalStage.current
+    val word = play.item.value
+    val tricky = trickyWords.getValue(word)
+    BoxWithConstraints(
+        Modifier.fillMaxSize().padding(s.unit(32)).hear(strings.text("Hear the example", "שמיעת הדוגמה", "Послушать пример"), play::replay),
+        contentAlignment = Alignment.Center,
+    ) {
+        val side = minOf(maxWidth / (word.length * .8f + .4f), maxHeight * .5f, s.unit(220))
+        Row(horizontalArrangement = Arrangement.spacedBy(side * .04f)) {
+            word.forEachIndexed { index, letter ->
+                val mark = index in tricky
+                val speaking = play.voice.position == index
+                Column(
+                    Modifier.background(if (speaking) Butter else Color.Transparent, RoundedCornerShape(side * .14f))
+                        .padding(horizontal = side * .05f),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Words("$letter", with(LocalDensity.current) { (side * .8f).toSp() }, face = Print, color = if (mark) Orange else Trail.READING.dark)
+                    Box(Modifier.size(side * .42f, side * .055f).background(if (mark) Orange else Color.Transparent, CircleShape))
+                }
             }
         }
     }
@@ -293,13 +323,14 @@ fun Rest(model: GroveModel, item: Exercise) {
     val voice = LocalVoice.current
     val number = item.topic.trail == Trail.MATH
     val (activity, line) = when (item.topic) {
-        Topic.LETTERS, Topic.SOUNDS, Topic.CASES -> "rest_letters" to strings.text("Can you write ${item.value} in the air?", "אפשר לכתוב ${item.value} באוויר?", "Попробуй написать ${item.value} в воздухе!")
-        Topic.WORDS, Topic.SEGMENTING, Topic.SPELLING, Topic.STORIES -> "rest_words" to strings.restWords
+        Topic.LETTERS, Topic.SOUNDS, Topic.CASES -> "rest_letters" to strings.text("Can you write ${if (item.value in digraphs) item.value.lowercase() else item.value} in the air?", "אפשר לכתוב ${item.value} באוויר?", "Попробуй написать ${item.value} в воздухе!")
+        Topic.TRICKY -> "rest_spell" to "Can you write “${item.value}” in the air?"
+        Topic.LISTENING, Topic.WORDS, Topic.SEGMENTING, Topic.SPELLING, Topic.CHANGING, Topic.STORIES -> "rest_words" to strings.restWords
         Topic.NUMERALS, Topic.COUNTING, Topic.ORDER -> "rest_numbers" to strings.text("Can you show ${item.value} with your fingers?", "אפשר להראות ${item.value} באצבעות?", "Покажи ${item.value} на пальцах!")
         else -> "rest_math" to strings.restMath
     }
     val picture = when (item.kind) {
-        Kind.BLEND, Kind.BUILD, Kind.GAP -> item.word
+        Kind.HEAR, Kind.BLEND, Kind.BUILD, Kind.GAP, Kind.SWAP -> item.word
         Kind.STORY -> item.story.answer
         else -> null
     }

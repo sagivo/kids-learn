@@ -21,6 +21,9 @@ objects = {
     "wolf": "🐺", "mushroom": "🍄", "pine": "🌲", "hedgehog": "🦔", "needle": "🪡",
     "yogurt": "🥣", "cake": "🎂", "duck": "🦆", "bread": "🍞", "brush": "🪥",
     "camera": "🎥", "horse": "🐎", "screen": "🖥",
+    "ship": "🚢", "sheep": "🐑", "sock": "🧦", "rock": "🪨", "lock": "🔒", "chick": "🐤",
+    "thumb": "👍", "bath": "🛁", "frog": "🐸", "drum": "🥁", "sled": "🛷", "plug": "🔌",
+    "hand": "✋", "milk": "🥛", "gift": "🎁",
 }
 dest = Path(__file__).resolve().parents[1] / "app/src/main/res/drawable-nodpi"
 dest.mkdir(exist_ok=True)
@@ -43,3 +46,26 @@ if __name__ == "__main__":
     for x, y, size in [(-42, 34, 325), (229, 34, 325), (60, 117, 392)]:
         forest.alpha_composite(tree.resize((size, size), Image.Resampling.LANCZOS), (x, y))
     forest.save(dest / "pic_forest.png")
+    # The emoji is a pair. Keep one so that the picture says "sock", not "socks".
+    pair = Image.open(dest / "pic_sock.png").convert("RGBA")
+    todo = {(x, y) for x in range(512) for y in range(512) if pair.getpixel((x, y))[3] > 20}
+    first = max(todo, key=lambda at: -at[0])
+    sock, edge = {first}, [first]
+    todo.discard(first)
+    while edge:
+        x, y = edge.pop()
+        for at in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+            if at in todo:
+                todo.discard(at)
+                sock.add(at)
+                edge.append(at)
+    if todo:
+        single = Image.new("RGBA", (512, 512))
+        for at in sock:
+            single.putpixel(at, pair.getpixel(at))
+        single = single.crop(single.getbbox())
+        size = 470 / max(single.size)
+        single = single.resize((round(single.width * size), round(single.height * size)), Image.Resampling.LANCZOS)
+        square = Image.new("RGBA", (512, 512))
+        square.alpha_composite(single, ((512 - single.width) // 2, (512 - single.height) // 2))
+        square.save(dest / "pic_sock.png")

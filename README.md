@@ -39,7 +39,7 @@ After tracing a letter, the child comes back to draw over pale lines in their ow
 | Reading | Numbers and math |
 | --- | --- |
 | ![Pip helping a child trace the next stroke of A](docs/screenshots/tracing.png) | ![Tracing 2 beside two dots](docs/screenshots/numeral.png) |
-| ![Joining the sounds of a and t to make at](docs/screenshots/model.png) | ![Counting two apples and choosing a numeral](docs/screenshots/counting.png) |
+| ![Joining the sounds of a and m to make am](docs/screenshots/model.png) | ![Counting two apples and choosing a numeral](docs/screenshots/counting.png) |
 | ![Putting letters in order to build a word](docs/screenshots/building.png) | ![Choosing what happens to the balls in a math story](docs/screenshots/math-story.png) |
 
 Give the child time to try. Tap the animal or speech bubble to hear the directions again. **Show me** helps with the current step. After a hint or two unsuccessful tries, **Try later** moves on and schedules another opportunity. The house returns home. After four activities at ages 3–4 or five at ages 5–6, the guide suggests an [off-screen activity](docs/screenshots/break.png). There is no automatic next lesson, timer, streak, leaderboard or reward shop.
@@ -54,11 +54,18 @@ The button appears on relevant activities. During independent reviews or when a 
 
 ## What children practice
 
-**Reading.** Every language has 16 [short stories](docs/screenshots/story.png). Tap a word to hear it or follow the highlight with **Read along**. Each story ends with a question about meaning.
+This describes the current source. The 1.5.1 download has an earlier English path without listening, letter-changing or tricky-word activities.
 
-- **Hebrew · 162 activities.** Trace and copy all 22 print letters and the five final forms. Match כ to ך and the other final pairs. Read pointed words such as דָּג, find missing letters and build 20 words from right to left. Vowel marks stay with their letters.
-- **Russian · 208 activities.** Trace and copy all 33 Cyrillic capitals, match them with lowercase letters, and explore examples including ёж, съёмка and конь. Practice reading, completing and spelling 20 words such as кот and луна.
-- **English · 206 activities.** Trace and copy capitals A–Z, [match uppercase and lowercase](docs/screenshots/case.png), and connect letters with pictures and sounds. The guide puts *a* and *t* together to make *at*. The child then [sounds out *cat*](docs/screenshots/blending.png) and chooses a picture. Across 28 three-letter words, children practice both decoding and [building words with tiles](docs/screenshots/building-portrait.png). Another 30 activities ask about a [missing first, middle or final sound](docs/screenshots/missing.png).
+**Reading.** English has 26 [short stories](docs/screenshots/story.png); Hebrew and Russian have 16 each. Tap a word to hear it or follow the highlight with **Read along**. Each story ends with a question about meaning.
+
+- **Hebrew · 175 activities.** Trace and copy all 22 print letters and the five final forms. Match כ to ך and the other final pairs. Read pointed words such as דָּג, find missing letters and build 20 words from right to left. Vowel marks stay with their letters. Listen to the start of a word to find its picture, then change one letter to turn עֵץ into עֵט.
+- **Russian · 222 activities.** Trace and copy all 33 Cyrillic capitals, match them with lowercase letters, and explore examples including ёж, съёмка and конь. Practice reading, completing and spelling 20 words such as кот and луна. Listen for the start of a word, then change one letter to turn кот into кит.
+- **English · 310 activities.** Trace and copy capitals A–Z, [match uppercase and lowercase](docs/screenshots/case.png), and connect letters with pictures and sounds. The first three letters, A, M and P, already make a word. Then the lessons mix:
+  - **Listening.** [Hear “mmmaaap”](docs/screenshots/listening.png) and find the map before seeing any letters.
+  - **Reading and spelling.** The guide joins *a* and *m* to make *am*. The child [sounds out a word](docs/screenshots/blending.png), chooses its picture and later [builds it with tiles](docs/screenshots/building-portrait.png). There are 46 words, from *map* to *frog* and *nest*. Another 48 activities ask about a [missing sound](docs/screenshots/missing.png).
+  - **Changing a letter.** Make *cap* [from *map*](docs/screenshots/changing.png), then *cat* from *cap*.
+  - **Two letters, one sound.** Meet *sh*, *ck*, *ch* and *th* after the single letters.
+  - **Tricky words.** Learn [which part of a word](docs/screenshots/tricky.png) such as *is* or *said* doesn't make its usual sound, then spell it.
 
 **Numbers and math · 215 activities.** The seven stages start with 1, 2 and 3, then introduce zero and numbers to 5, numbers to 10, numbers to 20, arithmetic across ten, equal groups and sharing.
 
@@ -90,7 +97,7 @@ Settings and daily use stay with each profile on this device. The app reserves u
 - Scroll down and tap a skill such as **Building words** or **Taking away** to practice it together. Each subject keeps a separate place for its regular lesson, every practice topic and the suggested single activity. Use **Grown-ups** to return to a topic. Practice contributes to the child's learning history.
 - **Edit profile** changes the name, age or buddy. **Remove profile** asks for confirmation and erases that child's local progress. Sound and **Reduce motion** are shared across profiles. The game also respects Android's disabled animation setting.
 
-See [the learning design and research](docs/RESEARCH.md) for examples, evidence, review rules and limitations. [Asset notes](docs/ASSETS.md) cover the artwork, audio, licenses and optional authoring tools.
+See [the learning design and research](docs/RESEARCH.md) for the studies behind the reading lessons, examples, evidence, review rules and limitations. [Asset notes](docs/ASSETS.md) cover the artwork, audio, licenses and optional authoring tools.
 
 ## Privacy and limits
 
@@ -122,6 +129,8 @@ On Windows, use `gradlew.bat`. The package is `dev.littlegrove`. The preview and
 
 ### Verification
 
+The reading update after 1.5.1 passed 92 JVM tests in each of the debug and preview variants, Android lint (four notices about newer libraries, no errors) and the media checks for 1,335 audio clips, 114 images and 24 story videos. On an Android 15 tablet emulator, the tablet test passed on a new install and on an update from 1.5.1 with a partly spelled *cat*. The multilingual and compact phone (320 × 568 dp) tests passed too. A speech recognizer checked the new recordings; see the [speech notes](docs/ASSETS.md#speech).
+
 The 1.5.1 preview passed 83 JVM tests, Android lint (three warnings, no errors), APK signature and 16 KB alignment checks, and the bundled media checks for 1,211 audio clips and 99 images. The Android package ID remains `dev.littlegrove` so existing installations can update in place. Earlier owl and rabbit profiles now use Pip and Maple respectively.
 
 Version 1.4 passed 68 JVM tests and Android lint in each of the debug and preview variants. Both APKs passed the media checks for 955 clips, including 251 Hebrew and 251 Russian guide recordings. The preview passed signature and 16 KB alignment checks. On a fresh Android 15 tablet emulator, the update from 1.3 kept a profile and its partly traced A. With the device speech engine disabled, Android reported playback durations matching Hebrew and Russian prompts and the shared English letter name. Mute and language choices survived restarts. The [speech notes](docs/ASSETS.md#hebrew-and-russian) describe automated review and its limits.
@@ -132,7 +141,7 @@ The 1.2 build passed all 52 JVM tests in each of the debug and preview variants.
 
 The signed APK passed a fresh install on a compact Android 15 phone emulator (320 × 568 dp) and an update from 1.1 on an Android 17 Pixel 10 emulator (1080 × 2424 pixels, density 420). The Pixel resumed a partly traced A after the update. Both phones passed 376 enabled lesson target measurements each, including repeated controls. A separate check of 32 compact lesson views at 200% text found a minimum enabled target of 48 dp. Android 17 logged a null video surface message during audio-only playback. Read-along highlighting advanced and the app reported no playback errors.
 
-The [tablet test](tools/test_tablet.py) checks that Mia can finish a partly traced A, a partly spelled *cat* and a count of two apples. Sam returns to his own question about the numeral 1. The test also checks read-along, addition and subtraction stories, mute, a partially filled frame after a restart, and handwriting in both orientations.
+The [tablet test](tools/test_tablet.py) checks that Mia can finish a partly traced A, a partly spelled *map* and a count of two apples, then change a letter and spell a tricky word. Sam returns to his own question about the numeral 1. The test also checks read-along, addition and subtraction stories, mute, a partially filled frame after a restart, and handwriting in both orientations.
 
 The [phone test](tools/test_phone.py) checks the software keyboard in both orientations, both landscape directions, a partial trace through a restart or update, free writing through rotation, profile editing with 200% text, counting, addition, spelling and read-along. It measures enabled lesson controls against Android's 48 dp touch target recommendation. Use an empty, English-language Pixel 10 emulator with Android 17 and the stock keyboard. With `adb` on `PATH`, substitute the serial from `adb devices`:
 

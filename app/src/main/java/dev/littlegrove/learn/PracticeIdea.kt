@@ -45,7 +45,20 @@ internal fun Exercise.suggestion(lang: Language = Language.EN): String = when (k
         "כתבו $pairStart ו־$value על שני כרטיסים. חפשו בספר את הצורה הרגילה ואת הצורה הסופית.",
         "Напишите $value и ${value.lowercase()} на двух карточках. Предложите ребёнку найти обе буквы в книге.",
     )
+    Kind.HEAR -> lang.text(
+        "Play I Spy with sounds: “I spy a ${letters.joinToString(" … ")}.” Let your child guess the word. Then swap roles.",
+        "אמרו רק את תחילת המילה $printedWord ובקשו להשלים אותה. אחר כך התחלפו.",
+        "Произнесите только начало слова «$word» и попросите закончить его. Потом поменяйтесь ролями.",
+    )
+    Kind.SWAP -> lang.text(
+        "Write “$from”. Ask your child to change one letter to make “$word”. Read both words and ask what changed.",
+        "כתבו ${language.printWord(from)}. בקשו להחליף אות אחת כדי לקבל $printedWord. קראו את שתי המילים ושאלו מה השתנה.",
+        "Напишите «$from». Попросите заменить одну букву, чтобы получилось «$word». Прочитайте оба слова: что изменилось?",
+    )
+    Kind.HEART -> "Write “$word” and circle ${trickyWords.getValue(word).let { word.substring(it) }}, the tricky part. " +
+        "Spell it aloud together. Cover it and write it again."
     Kind.SOUND -> when (value) {
+        in digraphs -> "Write “${value.lowercase()}”. Two letters, one sound! Say “$example” slowly and listen for it. Look for more words with ${value.lowercase()} in a book."
         "X" -> lang.text(
             "Say “fox” slowly. Listen for the two sounds at the end. Point to x as you say them.",
             "אמרו לאט את המילה fox. הקשיבו לשני הצלילים בסוף והצביעו על x כשאתם אומרים אותם.",
@@ -78,7 +91,8 @@ internal fun Exercise.suggestion(lang: Language = Language.EN): String = when (k
         "Сделайте карточки с буквами слова «$word». Перемешайте их. Произнесите слово, а ребёнок пусть его соберёт.",
     )
     Kind.STORY -> {
-        val passage = "${story.first} ${story.second}"
+        // Speech inside a quoted passage takes single quotation marks.
+        val passage = "${story.first} ${story.second}".replace('“', '‘').replace('”', '’')
         val ask = lang.question(value)
         lang.text(
             "Read together: “$passage” $ask Ask your child to point to the clue.",

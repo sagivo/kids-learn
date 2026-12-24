@@ -20,14 +20,14 @@ class InstructionTest {
             val p = Coach.begin(first, Trail.READING, topic)
             val t = p.practice!!.turn
             val example = requireNotNull(t.wordExample)
-            assertEquals("cat", t.item.value)
-            assertEquals(listOf("@a", "@t", "word_at").let {
-                if (topic == Topic.WORDS) it else listOf(it.last()) + it.take(2)
-            }, example.clips)
+            assertEquals("map", t.item.value)
+            // Say the sounds without stopping between them, then the word.
+            assertEquals(if (topic == Topic.WORDS) listOf("@a", "@m", "slow_am") else listOf("word_am", "@a", "@m"), example.clips)
+            assertEquals(if (topic == Topic.WORDS) listOf("word_am") else emptyList<String>(), example.finish)
             assertFalse(example.clips.contains("word_${t.item.value}"))
-            (example.clips + example.prompt).forEach(::checkClip)
+            (example.clips + example.finish + example.prompt).forEach(::checkClip)
             assertFalse(t.blending || t.canAnswer)
-            assertEquals(p, Coach.placeLetter(p, true, 'c'))
+            assertEquals(p, Coach.placeLetter(p, true, "m"))
             assertEquals(p, Coach.finish(p, true))
             val restored = Json.decodeFromString<Progress>(Json.encodeToString(p))
             assertEquals(example, restored.practice!!.turn.wordExample)
@@ -38,7 +38,7 @@ class InstructionTest {
             assertEquals(0, task.letterCount)
             val done = if (topic == Topic.WORDS) {
                 Coach.finish(trying.updateTurn(true) { it.copy(letterCount = 3) }, true)
-            } else "cat".fold(trying) { state, c -> Coach.placeLetter(state, true, c) }
+            } else t.item.symbols.fold(trying) { state, c -> Coach.placeLetter(state, true, c) }
             assertEquals(1, done.records.getValue(t.item.id).independent)
             assertFalse(Coach.next(first.copy(reading = done), Trail.READING, true).practice!!.turn.modeling)
         }
@@ -48,7 +48,7 @@ class InstructionTest {
         val checked = mutableSetOf<String>()
         for (item in Curriculum.reading + Curriculum.math) {
             for (seed in 0..12) {
-                val turn = Turn(item, seed, 3, false, choiceVersion = 2).prepareAnswer()
+                val turn = Turn(item, seed, 3, false, choiceVersion = 3).prepareAnswer()
                 assertNull(turn.correction(turn.answer))
                 for (option in turn.options().filter { it != turn.answer }) {
                     val hint = requireNotNull(turn.correction(option)) { "${item.id} -> $option" }
@@ -70,7 +70,7 @@ class InstructionTest {
                 assertTrue(item.id, item.example in correction.instruction)
                 assertTrue(item.id, "word_${item.example}" in correction.audio)
                 val heard = correction.audio.filter { it.startsWith('@') }
-                assertEquals(listOf("@${choice.lowercase()}", "@${item.value.lowercase()}"), heard)
+                assertEquals(listOf(soundClip(choice.lowercase()), soundClip(item.value.lowercase())), heard)
                 if (item.value == "X") assertTrue("last_sound" in correction.audio)
                 if (item.value == "Q") assertTrue("qu" in correction.audio)
             }

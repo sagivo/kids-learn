@@ -12,7 +12,7 @@ import soundfile as sf
 
 
 TOOLS = Path(__file__).resolve().parent
-ASSETS = TOOLS.parent / "app/src/main/assets"
+ASSETS = TOOLS.parent / "shared/src/commonMain/assets"
 DESIGNS = {
     "he": ("A warm, expressive young female teacher speaking native Israeli Hebrew, clear gentle slow storytelling for little children.",
            "שלום! בואו נשחק ביחד. תסתכלו על התמונה. כמה תפוחים יש כאן? בואו נספור ביחד!"),

@@ -25,7 +25,7 @@ objects = {
     "thumb": "👍", "bath": "🛁", "frog": "🐸", "drum": "🥁", "sled": "🛷", "plug": "🔌",
     "hand": "✋", "milk": "🥛", "gift": "🎁",
 }
-dest = Path(__file__).resolve().parents[1] / "app/src/main/res/drawable-nodpi"
+dest = Path(__file__).resolve().parents[1] / "shared/src/commonMain/composeResources/drawable"
 dest.mkdir(exist_ok=True)
 
 

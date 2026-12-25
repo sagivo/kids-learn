@@ -11,7 +11,7 @@ from PIL import Image
 from resvg_py import svg_to_bytes
 
 
-OUT = Path(__file__).resolve().parents[1] / "app/src/main/res/drawable-nodpi"
+OUT = Path(__file__).resolve().parents[1] / "shared/src/commonMain/composeResources/drawable"
 OUT.mkdir(exist_ok=True)
 
 

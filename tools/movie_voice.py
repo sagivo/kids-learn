@@ -5,7 +5,7 @@ import re
 
 from narration import MAIN, generate
 
-SOURCE = (MAIN / 'java/dev/littlegrove/learn/BuddyStory.kt').read_text()
+SOURCE = (MAIN / 'kotlin/dev/littlegrove/learn/BuddyStory.kt').read_text()
 SECONDS = int(re.search(r'SCENE_MS = (\d+)', SOURCE)[1]) / 1000
 STORIES = dict(re.findall(r'^    ([A-Z]+)\(\n((?:        Scene.*\n)+)', SOURCE, re.M))
 LANGUAGES = ('en', 'he', 'ru')

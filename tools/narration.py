@@ -11,7 +11,7 @@ import sys
 
 from phonics import RATE, level, opening, soften_ending, stretch, trim
 
-MAIN = Path(__file__).resolve().parents[1] / "app/src/main"
+MAIN = Path(__file__).resolve().parents[1] / "shared/src/commonMain"
 lines = {
     "buddy": "Pick a buddy to learn with you!",
     "who": "Who's learning today?",
@@ -157,13 +157,13 @@ for i, number in enumerate(numbers):
     if i >= 2:
         lines[f"fill_{i}"] = f"Tap empty spaces to make {number}."
 
-math_book = (MAIN / "java/dev/littlegrove/learn/NumberStories.kt").read_text()
+math_book = (MAIN / "kotlin/dev/littlegrove/learn/NumberStories.kt").read_text()
 for key, first, second in re.findall(
     r'"(\w+)" to NumberStory\("\w+", \d+, Kind\.\w+, \d+, "([^"]+)", "([^"]+)"\)', math_book
 ):
     lines[f"problem_{key}"] = re.sub(r"\d+", lambda m: numbers[int(m[0])], f"{first} {second}")
 
-book = (MAIN / "java/dev/littlegrove/learn/Curriculum.kt").read_text()
+book = (MAIN / "kotlin/dev/littlegrove/learn/Curriculum.kt").read_text()
 words = set(re.findall(r'"([a-z-]+)"', book.split("val examples")[1].split("@Serializable")[0]))
 for key, first, second, question in re.findall(r'"(\w+)" to Story\("(.+?)", "(.+?)", "(.+?)",', book):
     lines[f"story_{key}"] = f"{first} {second}"

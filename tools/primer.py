@@ -5,7 +5,7 @@ import re
 
 def reading_lines(lang):
     source = (Path(__file__).resolve().parents[1] /
-              "app/src/main/java/dev/littlegrove/learn/Primers.kt").read_text()
+              "shared/src/commonMain/kotlin/dev/littlegrove/learn/Primers.kt").read_text()
     content = source.split(f"Language.{lang.upper()}, \"")[1].split(") }")[0]
     if lang == "he":
         names = dict(zip("אבגדהוזחטיכלמנסעפצקרשת", "אלף בית גימל דלת היי ואו זין חית טית יוד כף למד מם נון סמך עין פה צדי קוף ריש שין תו".split(), strict=True))

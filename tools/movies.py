@@ -9,7 +9,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 from movie_voice import LANGUAGES, MAIN, SECONDS, STORIES
 
-ART = MAIN / 'res/drawable-nodpi'
+ART = MAIN / 'composeResources/drawable'
 OUT = MAIN / 'assets/movies'
 SIZE = (960, 540)
 FPS = 20
@@ -41,7 +41,7 @@ def sprite(name, width):
 
 @lru_cache(None)
 def font(size):
-    return ImageFont.truetype(MAIN / 'res/font/andika.ttf', size)
+    return ImageFont.truetype(MAIN / 'composeResources/font/andika.ttf', size)
 
 
 def frame(story, language, t):

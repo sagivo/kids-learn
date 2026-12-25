@@ -4,10 +4,8 @@ import argparse
 import csv
 import io
 import json
-import os
 from pathlib import Path
 import re
-import shutil
 from string import ascii_lowercase
 import subprocess
 from zipfile import ZIP_STORED, ZipFile
@@ -24,26 +22,6 @@ from primer import reading_lines
 def require(condition, message):
     if not condition:
         raise ValueError(message)
-
-
-def resource_files(apk):
-    """Resolve resource names through the compiled table. Preview builds shorten ZIP paths."""
-    sdk = os.getenv("ANDROID_HOME") or os.getenv("ANDROID_SDK_ROOT")
-    aapt = shutil.which("aapt2")
-    if not aapt and sdk:
-        aapt = shutil.which("aapt2", path=str(Path(sdk) / "build-tools/35.0.0"))
-    require(aapt, "Set ANDROID_HOME to the SDK with Build Tools 35.0.0 or put aapt2 on PATH")
-    table = subprocess.check_output([aapt, "dump", "resources", apk.filename], encoding="utf-8")
-    entries = {}
-    key = None
-    for line in table.splitlines():
-        resource = re.match(r"\s*resource \S+ (\S+)", line)
-        if resource:
-            key = resource[1]
-        file = re.match(r"\s*\((?:nodpi)?\) \(file\) (res/\S+)", line)
-        if key and file:
-            entries.setdefault(key, []).append(file[1])
-    return entries
 
 
 def check_movies(apk):
@@ -78,18 +56,46 @@ def check_movies(apk):
     print(f'movies: {len(movies)} narrated shorts and their reduced-motion illustrations')
 
 
+def check_ios(app):
+    """Verify the Xcode build uses exactly the same set of offline lessons."""
+    media = app / "media"
+    expected = set()
+    for source in (MAIN / "assets").rglob("*"):
+        if not source.is_file() or source.name.startswith("."):
+            continue
+        path = media / source.relative_to(MAIN / "assets")
+        if source.suffix == ".ogg":
+            path = path.with_suffix(".wav")
+            with soundfile.SoundFile(path) as clip:
+                require((clip.format, clip.subtype, clip.channels, clip.samplerate) ==
+                        ("WAV", "PCM_16", 1, 24000), f"Unexpected iOS recording format: {path}")
+                original, _ = soundfile.read(source, dtype="float32")
+                decoded = clip.read(dtype="float32")
+                # Vorbis decoders can differ in how they trim the last packet.
+                size = min(len(original), len(decoded))
+                require(abs(len(original) - len(decoded)) <= 1024 and
+                        np.allclose(original[:size], decoded[:size], atol=.0001), f"Wrong iOS audio: {path}")
+        else:
+            require(path.read_bytes() == source.read_bytes(), f"Wrong iOS media: {path}")
+        expected.add(path)
+    require(expected == {p for p in media.rglob("*") if p.is_file()}, "Unexpected iOS media files")
+    resources = app / "compose-resources/composeResources/dev.littlegrove.resources"
+    for source in (MAIN / "composeResources").glob("*/*"):
+        if source.is_file() and not source.name.startswith("."):
+            path = resources / source.relative_to(MAIN / "composeResources")
+            require(path.read_bytes() == source.read_bytes(), f"Wrong iOS resource: {path}")
+    print("iOS media, licenses, artwork and fonts match the project.")
+
+
 def check(apk=None):
     if apk:
         require(apk.testzip() is None, "An APK entry failed its CRC check")
         require(len(apk.namelist()) == len(set(apk.namelist())), "Duplicate APK entries")
-        resources = resource_files(apk)
 
     check_movies(apk)
 
     def packaged(key):
-        matches = resources.get(key, [])
-        require(len(matches) == 1, f"Missing or duplicate APK resource: {key}")
-        return apk.read(matches[0])
+        return apk.read(f"assets/composeResources/dev.littlegrove.resources/{key}")
 
     with Path(__file__).with_name("guide.tsv").open(encoding="utf-8") as script:
         prompts = list(csv.DictReader(script, delimiter="\t"))
@@ -139,11 +145,11 @@ def check(apk=None):
                 seconds += len(samples) / clip.samplerate
         print(f"{name}: {len(files)} complete mono clips, {seconds:.1f} seconds at 24 kHz")
 
-    artwork = [p for p in (MAIN / "res/drawable-nodpi").iterdir() if p.suffix in (".png", ".webp")]
+    artwork = [p for p in (MAIN / "composeResources/drawable").iterdir() if p.suffix in (".png", ".webp")]
     vocabulary = {p.stem for p in artwork if p.stem.startswith("pic_")}
-    ui = (MAIN / "java/dev/littlegrove/ui/Choices.kt").read_text()
-    mapping = re.findall(r'"([a-z-]+)" to R\.drawable\.(pic_\w+)', ui)
-    primers = (MAIN / "java/dev/littlegrove/learn/Primers.kt").read_text()
+    ui = (MAIN / "kotlin/dev/littlegrove/ui/Choices.kt").read_text()
+    mapping = re.findall(r'"([a-z-]+)" to Res\.drawable\.(pic_\w+)', ui)
+    primers = (MAIN / "kotlin/dev/littlegrove/learn/Primers.kt").read_text()
     local_pictures = set(re.findall(r'ReaderWord\("[^"]+", "(\w+)"', primers))
     require(local_pictures <= dict(mapping).keys(), "Unmapped reading pictures")
     require(len(mapping) == len(vocabulary) == len(dict(mapping)), "Vocabulary and picture counts differ")
@@ -155,23 +161,14 @@ def check(apk=None):
             image = source.convert("RGBA")
             require(image.getbbox() is not None, f"Empty image: {path}")
             if apk:
-                with Image.open(io.BytesIO(packaged(f"drawable/{path.stem}"))) as rendered:
-                    # AAPT2 zeros the RGB of fully transparent pixels in some
-                    # optimized PNGs. Check every alpha and all visible colors.
-                    original = np.asarray(image)
-                    compiled = np.asarray(rendered.convert("RGBA"))
-                    visible = original[:, :, 3] != 0
-                    require(image.size == rendered.size and
-                            np.array_equal(original[:, :, 3], compiled[:, :, 3]) and
-                            np.array_equal(original[visible], compiled[visible]),
-                            f"APK image differs from source: {path.name}")
+                require(packaged(f"drawable/{path.name}") == path.read_bytes(), f"APK image differs: {path}")
     print(f"images: {len(artwork)} decoded, including {len(vocabulary)} vocabulary pictures")
 
     for name in ("andika", "fredoka", "nunito"):
-        key = f"res/font/{name}.ttf"
+        key = f"composeResources/font/{name}.ttf"
         data = (MAIN / key).read_bytes()
         if apk:
-            require(packaged(f"font/{name}") == data, f"APK font differs from source: {key}")
+            require(packaged(f"font/{name}.ttf") == data, f"APK font differs from source: {key}")
         font = ImageFont.truetype(io.BytesIO(data), 36)
         require(font.getlength("Aa 0123456789") > 0, f"Could not render {name}")
     print("fonts: Andika, Fredoka, Nunito")
@@ -185,9 +182,12 @@ def check(apk=None):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("apk", type=Path, nargs="?")
+    parser.add_argument("--ios-app", type=Path, help="Path to a built PipAndMaple.app")
     args = parser.parse_args()
     if args.apk:
         with ZipFile(args.apk) as package:
             check(package)
     else:
         check()
+    if args.ios_app:
+        check_ios(args.ios_app)

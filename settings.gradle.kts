@@ -15,4 +15,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "PipAndMaple"
-include(":app")
+include(":android", ":shared")

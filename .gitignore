@@ -22,3 +22,9 @@ keystore.properties
 google-services.json
 *.apk
 *.aab
+xcuserdata/
+*.xcuserstate
+*.xcarchive
+*.ipa
+DerivedData/
+/ios/build-device/

@@ -2,11 +2,15 @@
 
 [Pip and Maple](https://pipandmaple.com/) is available under the [MIT license](LICENSE). Third-party assets retain their [original licenses](docs/ASSETS.md).
 
-An offline Android game for ages 3–6, designed for tablets and also playable on phones. Children learn to write letters and numerals, sound out words, read short stories and work with quantities up to 20. Each child chooses either Pip the fox or Maple the bear as their profile picture and animated guide. Siblings can pick the same buddy and switch later in **Grown-ups → Edit profile**.
+An offline game for ages 3–6 on Android phones and tablets, iPhone and iPad. Children learn to write letters and numerals, sound out words, read short stories and work with quantities up to 20. Each child chooses either Pip the fox or Maple the bear as their profile picture and animated guide. Siblings can pick the same buddy and switch later in **Grown-ups → Edit profile**.
 
 ![Two animal guides to choose from in Pip and Maple](docs/screenshots/buddies.png)
 
 ## Install on a tablet or phone
+
+**iPhone and iPad:** [Build with Xcode](#ios) for iOS 17.2 or later. The downloadable preview below is Android only.
+
+**Android:**
 
 1. Use **Android 8.0 or later**. [Download the 1.5.1 preview](https://github.com/sagivo/pip-and-maple/releases/download/v1.5.1-preview/Pip-and-Maple-1.5.1-preview.apk). Open the APK in Files. The same APK works on tablets and phones.
 2. If Android asks, allow this file manager to install the app. Tap **Install**, then **Open**. You can turn that permission off again immediately.
@@ -18,7 +22,7 @@ The preview is non-debuggable and signed with a local Android debug key for side
 
 ### Language · שפה · Язык
 
-Tap the **globe** on the buddy, profile or home screen to choose **English**, **עברית**, **Русский** or **Device language**. The default follows the first supported language in Android’s preference list, with English as a fallback. On Android 13 and later, you can also use the system’s app language settings. The choice applies to everyone on this device. Switching languages preserves profiles and unfinished activities.
+Tap the **globe** on the buddy, profile or home screen to choose **English**, **עברית**, **Русский** or **Device language**. The default follows the first supported language in the device’s preference list, with English as a fallback. On Android 13 and later, you can also use the system’s app language settings. The choice applies to everyone on this device. Switching languages preserves profiles and unfinished activities.
 
 **Reading and writing follow the selected language.** Hebrew starts with א and reads from right to left, Russian starts with Cyrillic А and English starts with A. Each child has a separate place in each language, including unfinished practice and reviews. Reading progress from older versions stays with English. Math progress is shared, with directions and stories in the selected language. Equations keep their left-to-right order.
 
@@ -95,36 +99,61 @@ Settings and daily use stay with each profile on this device. The app reserves u
 - Tap the child's portrait on the [home screen](docs/screenshots/home.png) to [switch profiles](docs/screenshots/profiles.png) or choose **Add child**. After restarting, choose the same profile and subject to continue.
 - Open **Grown-ups** and solve the addition question to see [progress and suggestions](docs/screenshots/progress.png). Counts show distinct activities the child has completed at least once without a mistake or hint. Each subject suggests something to try away from the screen and offers **Try this activity** for a single exercise.
 - Scroll down and tap a skill such as **Building words** or **Taking away** to practice it together. Each subject keeps a separate place for its regular lesson, every practice topic and the suggested single activity. Use **Grown-ups** to return to a topic. Practice contributes to the child's learning history.
-- **Edit profile** changes the name, age or buddy. **Remove profile** asks for confirmation and erases that child's local progress. Sound and **Reduce motion** are shared across profiles. The game also respects Android's disabled animation setting.
+- **Edit profile** changes the name, age or buddy. **Remove profile** asks for confirmation and erases that child's local progress. Sound and **Reduce motion** are shared across profiles. The game also respects Android's disabled animation setting and iOS Reduce Motion.
 
 See [the learning design and research](docs/RESEARCH.md) for the studies behind the reading lessons, examples, evidence, review rules and limitations. [Asset notes](docs/ASSETS.md) cover the artwork, audio, licenses and optional authoring tools.
 
 ## Privacy and limits
 
-The app uses no accounts, network or microphone permissions, advertising, analytics, in-app purchases or cloud sync. It stores the nickname, age, avatar, random profile ID, settings, exercise history and current activities in private Android preferences. Android backup is disabled and the preferences are excluded from backup and device transfer. The grown-up question discourages accidental changes; anyone who can answer it can edit profiles.
+The app uses no accounts, network or microphone permissions, advertising, analytics, in-app purchases or cloud sync. It stores the nickname, age, avatar, random profile ID, settings, exercise history and current activities in private Android preferences or an atomic JSON file in iOS Application Support. Android backup and device transfer are disabled. The iOS profile directory is excluded from backup. The grown-up question discourages accidental changes; anyone who can answer it can edit profiles.
 
-Creating, editing or deleting a profile keeps the form open until Android confirms the save. During a lesson the app writes changes in order in the background. Guided tracing saves the position on the model after a finger lift. Letter placements, counted objects, dots in a frame and solved turns can also resume. Freehand strokes stay in memory through rotation and are discarded when the child leaves the activity or the process ends.
+Creating, editing or deleting a profile keeps the form open until the device confirms the save. During a lesson the app writes changes in order in the background. Guided tracing saves the position on the model after a finger lift. Letter placements, counted objects, dots in a frame and solved turns can also resume. Freehand strokes stay in memory through rotation and are discarded when the child leaves the activity or the process ends.
 
 Drawing checks are approximate. A child may need help with a perfectly reasonable stroke or an unfamiliar picture. The app cannot evaluate spoken reading. The prerecorded narration and US English phonemes are synthetic. Listen together, especially for vowel sounds. The reading path covers introductory letter sounds and short texts. Use it alongside conversation, paper, real objects and shared books.
 
 ## Build from source
 
+Both apps run the same Kotlin Multiplatform model and Compose screens, including the curriculum, practice scheduling, game limits and read-along highlighting. Neither app loads the website. Progress is local to each installation; there is no cross-device sync.
+
+### iOS
+
+On an Apple silicon Mac, install Xcode with an iOS simulator runtime, **JDK 17**, **Python 3** and **FFmpeg** (`brew install openjdk@17 ffmpeg`). Select Xcode in Settings → Locations → Command Line Tools. The build script finds Homebrew's JDK or uses `JAVA_HOME`.
+
+Open [PipAndMaple.xcodeproj](ios/PipAndMaple.xcodeproj), select **PipAndMaple** and an iPhone or iPad simulator, and run. For a physical device, choose your signing team and a unique bundle identifier under Signing & Capabilities. The first build downloads Gradle and Kotlin/Native dependencies and converts the shared Ogg recordings to WAV. No CocoaPods or audio generation is required.
+
+```sh
+# From the repository root, with JDK 17 on PATH. Substitute an installed simulator name.
+xcodebuild -project ios/PipAndMaple.xcodeproj -scheme PipAndMaple \
+  -configuration Debug -destination 'platform=iOS Simulator,name=iPhone 17 Pro' build
+
+# Shared Kotlin tests, with one iOS simulator booted:
+./gradlew :shared:linkDebugTestIosSimulatorArm64
+xcrun simctl spawn booted "$PWD/shared/build/bin/iosSimulatorArm64/debugTest/test.kexe"
+```
+
+Use **Product → Test** on a disposable English-language simulator for the [iOS UI test](ios/PipAndMapleUITests/LaunchTests.swift). It creates a profile, opens a reading lesson and a story, checks persistence after a relaunch and switches languages. [project.yml](ios/project.yml) is the XcodeGen source; run `cd ios && xcodegen generate` only when changing the project configuration.
+
+### Android
+
 Open the project root in Android Studio or use the included Gradle wrapper. Install **JDK 17**, **Android SDK Platform 36**, **Build Tools 35.0.0** and **Platform Tools**. Set `JAVA_HOME` and `ANDROID_HOME` or let Android Studio write the local SDK path to `local.properties`. The first build downloads dependencies. All game assets are included.
 
 ```sh
-./gradlew clean assembleDebug assemblePreview testDebugUnitTest testPreviewUnitTest lintDebug lintPreview
-adb install -r app/build/outputs/apk/preview/app-preview.apk
+./gradlew :android:assembleDebug :android:assemblePreview :shared:testDebugUnitTest :shared:testPreviewUnitTest lintDebug lintPreview
+adb install -r android/build/outputs/apk/preview/android-preview.apk
 ```
 
 On Windows, use `gradlew.bat`. The package is `dev.littlegrove`. The preview and debug builds share the package ID. Gradle uses the current machine's debug keystore for both. A build signed with a different key cannot update the supplied preview; test it on a separate device or emulator. The separate `release` build has no publisher signing configuration or private key.
 
 ### Project map
 
-- [Curriculum and teaching rules](app/src/main/java/dev/littlegrove/learn/) — lesson bank, exercise prerequisites, scheduling, progress and stroke geometry.
-- [Compose screens](app/src/main/java/dev/littlegrove/ui/) — profiles, home, guided activities, hints, breaks and grown-up controls.
-- [GroveModel](app/src/main/java/dev/littlegrove/GroveModel.kt) and [FamilyStore](app/src/main/java/dev/littlegrove/FamilyStore.kt) — navigation, profiles and ordered saves. [Voice](app/src/main/java/dev/littlegrove/Voice.kt) — interruptible local audio.
-- [Language picker](app/src/main/java/dev/littlegrove/ui/LanguagePicker.kt), [translations](app/src/main/java/dev/littlegrove/learn/Language.kt), [lesson text](app/src/main/java/dev/littlegrove/learn/LessonText.kt) and [spoken prompts](app/src/main/java/dev/littlegrove/learn/Narration.kt).
-- [JVM tests](app/src/test/java/dev/littlegrove/) — curriculum reachability, independent and supported practice, handwriting, letter placement, counting, interruptions, serialization and asset coverage.
+- [ios/](ios/) — SwiftUI application, Xcode project, icon, offline media packaging and UI test.
+- [android/](android/) — Android application module, activity, manifest, launcher and signing configurations.
+- [shared/src/commonMain/](shared/src/commonMain/) — both apps’ Kotlin code, artwork, fonts, audio and movies. [iosMain](shared/src/iosMain/) and [androidMain](shared/src/androidMain/) provide the platform adapters for storage, language, text boundaries, accessibility settings and native players.
+- [Curriculum and teaching rules](shared/src/commonMain/kotlin/dev/littlegrove/learn/) — lesson bank, exercise prerequisites, scheduling, progress and stroke geometry.
+- [Compose screens](shared/src/commonMain/kotlin/dev/littlegrove/ui/) — profiles, home, guided activities, hints, breaks and grown-up controls.
+- [GroveModel](shared/src/commonMain/kotlin/dev/littlegrove/GroveModel.kt) and [FamilyStore](shared/src/commonMain/kotlin/dev/littlegrove/FamilyStore.kt) — navigation, profiles and ordered saves. [Voice](shared/src/commonMain/kotlin/dev/littlegrove/Voice.kt) — interruptible local audio.
+- [Language picker](shared/src/commonMain/kotlin/dev/littlegrove/ui/LanguagePicker.kt), [translations](shared/src/commonMain/kotlin/dev/littlegrove/learn/Language.kt), [lesson text](shared/src/commonMain/kotlin/dev/littlegrove/learn/LessonText.kt) and [spoken prompts](shared/src/commonMain/kotlin/dev/littlegrove/learn/Narration.kt).
+- [Shared tests](shared/src/commonTest/kotlin/dev/littlegrove/) and [JVM tests](shared/src/androidUnitTest/kotlin/dev/littlegrove/) — curriculum reachability, independent and supported practice, handwriting, letter placement, counting, interruptions, serialization and asset coverage.
 - [Homepage](web/) — Cloudflare Pages publishes this directory from `main` with no build step. The [domain Worker](tools/domain.js) serves the Pages origin on `pipandmaple.com` and redirects `www` to the apex. Run `wrangler deploy --config tools/wrangler.jsonc` only when the Worker or its [domain configuration](tools/wrangler.jsonc) changes. Open `web/index.html` locally to preview it. The [illustration script](tools/homepage.py) uses the same Python dependencies as the game artwork. When publishing a new APK, update both download links and the version and size in `web/index.html` along with this README.
 
 ### Verification
@@ -135,7 +164,7 @@ The 1.5.1 preview passed 83 JVM tests, Android lint (three warnings, no errors),
 
 Version 1.4 passed 68 JVM tests and Android lint in each of the debug and preview variants. Both APKs passed the media checks for 955 clips, including 251 Hebrew and 251 Russian guide recordings. The preview passed signature and 16 KB alignment checks. On a fresh Android 15 tablet emulator, the update from 1.3 kept a profile and its partly traced A. With the device speech engine disabled, Android reported playback durations matching Hebrew and Russian prompts and the shared English letter name. Mute and language choices survived restarts. The [speech notes](docs/ASSETS.md#hebrew-and-russian) describe automated review and its limits.
 
-The [language tests](app/src/test/java/dev/littlegrove/LanguageTest.kt) check the alphabets, stories, speech assets, curriculum progression, and saved lessons for each language. On a fresh Android 15 Pixel Tablet emulator, run `python3 tools/test_reading.py --serial emulator-5554 --apk app/build/outputs/apk/preview/app-preview.apk` with the appropriate serial to check switching languages, spelling, read-along, Hebrew reading direction and resuming after a restart. Add `--upgrade-from dist/Little-Grove-1.4-preview.apk` to start with a partly traced English A, switch the interface to Hebrew and check that each lesson opens in the right language after the update.
+The [language tests](shared/src/androidUnitTest/kotlin/dev/littlegrove/LanguageTest.kt) check the alphabets, stories, speech assets, curriculum progression, and saved lessons for each language. On a fresh Android 15 Pixel Tablet emulator, run `python3 tools/test_reading.py --serial emulator-5554 --apk android/build/outputs/apk/preview/android-preview.apk` with the appropriate serial to check switching languages, spelling, read-along, Hebrew reading direction and resuming after a restart. Add `--upgrade-from dist/Little-Grove-1.4-preview.apk` to start with a partly traced English A, switch the interface to Hebrew and check that each lesson opens in the right language after the update.
 
 The 1.2 build passed all 52 JVM tests in each of the debug and preview variants. Offline Android lint reported no issues in either variant. Simulated paths at ages 3 and 6 reached all 363 activities with independent answers and with a mix of hints, retries and deferrals. Both APKs passed the [asset checks](docs/ASSETS.md#verify-the-bundled-assets): 415 narration clips, 26 isolated letter sounds, 61 images, three fonts and the license texts. The preview also passed signature and 16 KB alignment checks.
 
@@ -146,7 +175,7 @@ The [tablet test](tools/test_tablet.py) checks that Mia can finish a partly trac
 The [phone test](tools/test_phone.py) checks the software keyboard in both orientations, both landscape directions, a partial trace through a restart or update, free writing through rotation, profile editing with 200% text, counting, addition, spelling and read-along. It measures enabled lesson controls against Android's 48 dp touch target recommendation. Use an empty, English-language Pixel 10 emulator with Android 17 and the stock keyboard. With `adb` on `PATH`, substitute the serial from `adb devices`:
 
 ```sh
-python3 tools/test_phone.py --serial emulator-5554 --apk app/build/outputs/apk/preview/app-preview.apk --screenshots phone-captures
+python3 tools/test_phone.py --serial emulator-5554 --apk android/build/outputs/apk/preview/android-preview.apk --screenshots phone-captures
 ```
 
 For an in-place phone update, add `--upgrade-from dist/Little-Grove-1.1-preview.apk`. The test temporarily enables the on-screen keyboard and changes text scale and rotation. It restores these settings on exit.
@@ -154,7 +183,7 @@ For an in-place phone update, add `--upgrade-from dist/Little-Grove-1.1-preview.
 To repeat the [tablet test](tools/test_tablet.py), start an **empty, disposable Android 15 (API 35) Pixel Tablet emulator** in English at 2560 × 1600, density 320 and default font scale. Put `adb` on your `PATH`. Replace `emulator-5554` with its serial from `adb devices`:
 
 ```sh
-python3 tools/test_tablet.py --serial emulator-5554 --apk app/build/outputs/apk/preview/app-preview.apk --screenshots captures
+python3 tools/test_tablet.py --serial emulator-5554 --apk android/build/outputs/apk/preview/android-preview.apk --screenshots captures
 ```
 
 The script refuses to run if Pip and Maple is already installed. It creates Mia and Sam, switches between their lessons and checks that unfinished work survives a restart. It also creates Jo, undoes an incorrect stroke, finishes a handwritten A after rotating the tablet, changes Jo's age and buddy, then cancels and confirms removal in separate attempts. Mia and Sam remain for inspection.

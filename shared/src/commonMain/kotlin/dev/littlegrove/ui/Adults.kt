@@ -167,6 +167,14 @@ fun ParentView(model: GroveModel) {
                 "mailto:$SUPPORT_EMAIL",
                 strings.emailUnavailable,
             )
+            Words(
+                strings.text(
+                    "The app automatically sends usage events to PostHog. A shared installation ID links visits across all profiles. Names, answers and drawings stay on this device.",
+                    "האפליקציה שולחת נתוני שימוש באופן אוטומטי ל־PostHog. מזהה התקנה משותף מקשר בין ביקורים בכל הפרופילים. שמות, תשובות וציורים נשארים במכשיר הזה.",
+                    "Приложение автоматически отправляет данные об использовании в PostHog. Общий идентификатор установки связывает посещения всех профилей. Имена, ответы и рисунки остаются на устройстве.",
+                ),
+                15.sp, color = Muted, align = TextAlign.Start, lines = Int.MAX_VALUE,
+            )
             ExternalLink(strings.privacyLink, "https://pipandmaple.com/privacy")
             ExternalLink(strings.termsLink, "https://pipandmaple.com/terms")
         }

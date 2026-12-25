@@ -17,9 +17,21 @@ private class IosStorage : FamilyStorage {
     private val folder = NSURL.fileURLWithPath(NSHomeDirectory() + "/Library/Application Support/Grove")
     private val path = folder.path + "/children.json"
 
+    private val defaults = NSUserDefaults.standardUserDefaults
+    override val installationId = installationId(defaults.stringForKey("installationId")) { id ->
+        defaults.setObject(id, forKey = "installationId")
+    }
+
+    private val queue = folder.path + "/usage.jsonl"
+    override var pendingUsage: String
+        get() = NSString.stringWithContentsOfFile(queue, NSUTF8StringEncoding, null).orEmpty()
+        set(value) { writeFile(queue, value) }
+
     override fun read(): String? = NSString.stringWithContentsOfFile(path, NSUTF8StringEncoding, null)
 
-    override fun write(json: String): Boolean {
+    override fun write(json: String) = writeFile(path, json)
+
+    private fun writeFile(path: String, json: String): Boolean {
         if (!NSFileManager.defaultManager.createDirectoryAtURL(folder, true, null, null)) return false
         if (!folder.setResourceValue(NSNumber(bool = true), NSURLIsExcludedFromBackupKey, null)) return false
         return NSString.create(string = json).writeToFile(path, true, NSUTF8StringEncoding, null)

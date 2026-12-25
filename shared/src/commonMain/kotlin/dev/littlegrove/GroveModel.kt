@@ -8,6 +8,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.littlegrove.games.*
 import dev.littlegrove.learn.*
+import dev.littlegrove.ui.InstalledApp
 import kotlin.time.TimeSource
 import kotlin.uuid.Uuid
 import kotlinx.coroutines.*
@@ -17,7 +18,7 @@ import kotlinx.serialization.json.Json
 private val origin = TimeSource.Monotonic.markNow()
 private fun elapsedMillis() = origin.elapsedNow().inWholeMilliseconds
 
-internal interface FamilyStorage {
+internal interface FamilyStorage : UsageStorage {
     fun read(): String?
     fun write(json: String): Boolean
 }
@@ -42,7 +43,7 @@ sealed interface Page {
     data class Break(val item: Exercise) : Page
 }
 
-class GroveModel internal constructor(storage: FamilyStorage) : ViewModel() {
+class GroveModel internal constructor(storage: FamilyStorage, app: InstalledApp, language: Language) : ViewModel() {
     private val json = Json { ignoreUnknownKeys = true }
     private val store = FamilyStore(
         storage.read()?.let { json.decodeFromString<Family>(it) } ?: Family(),
@@ -59,19 +60,39 @@ class GroveModel internal constructor(storage: FamilyStorage) : ViewModel() {
     var page by mutableStateOf<Page>(if (family.kids.isEmpty()) Page.Buddies else Page.Profiles)
         private set
 
+    private val delivery = UsageDelivery(viewModelScope, storage)
+    internal val usage = Usage(storage.installationId, app, language, send = delivery::enqueue)
+
+    init {
+        usage.appOpened()
+        usage.entered(page)
+    }
+
     // Preserve an unfinished free copy through rotation without storing a child's
     // handwriting in preferences. Discard the strokes on leaving the exercise.
     internal val copyStrokes = mutableStateListOf<Line>()
 
-    fun toggleSound() = store.save(family.copy(sound = !family.sound))
-    fun toggleMotion() = store.save(family.copy(reduceMotion = !family.reduceMotion))
+    fun toggleSound() {
+        store.save(family.copy(sound = !family.sound))
+        usage.sound(family.sound)
+    }
+    fun toggleMotion() {
+        store.save(family.copy(reduceMotion = !family.reduceMotion))
+        usage.motion(family.reduceMotion)
+    }
 
     fun go(destination: Page) {
+        val from = page
+        if (from is Page.Lesson && destination !is Page.Break) usage.action(UsageAction.LESSON_EXITED)
+        if (from is Page.Playing && !from.board.solved) usage.action(UsageAction.GAME_EXITED)
         stopClock()
         copyStrokes.clear()
         page = destination
+        usage.entered(destination)
     }
     fun select(kid: Child) {
+        if (selected != null && selected != kid.id) usage.reset()
+        usage.action(UsageAction.PROFILE_SELECTED)
         go(Page.Home)
         selected = kid.id
     }
@@ -80,17 +101,25 @@ class GroveModel internal constructor(storage: FamilyStorage) : ViewModel() {
         if (name.isBlank() || age !in 3..6) return
         if (page == Page.Edit) {
             val kid = checkNotNull(current).copy(name = name.trim(), age = age, buddy = buddy)
-            store.changeProfiles(withChild(kid)) { go(Page.Parents) }
+            store.changeProfiles(withChild(kid)) {
+                usage.action(UsageAction.PROFILE_EDITED)
+                go(Page.Parents)
+            }
         } else if (page is Page.Create) {
             val kid = Child(Uuid.random().toString(), name.trim(), age, buddy)
-            store.changeProfiles(family.kids + kid) { select(kid) }
+            store.changeProfiles(family.kids + kid) {
+                usage.action(UsageAction.PROFILE_CREATED)
+                select(kid)
+            }
         }
     }
 
     fun remove() {
         if (page != Page.Edit) return
         store.changeProfiles(family.kids.filterNot { it.id == selected }) {
+            usage.action(UsageAction.PROFILE_REMOVED)
             selected = null
+            usage.reset()
             go(if (family.kids.isEmpty()) Page.Buddies else Page.Profiles)
         }
     }
@@ -107,7 +136,10 @@ class GroveModel internal constructor(storage: FamilyStorage) : ViewModel() {
     fun saveGames() {
         val controls = page as? Page.GameControls ?: return
         val kid = current ?: return
-        store.changeProfiles(withChild(kid.copy(games = controls.draft))) { go(Page.Parents) }
+        store.changeProfiles(withChild(kid.copy(games = controls.draft))) {
+            usage.action(UsageAction.GAME_SETTINGS_SAVED)
+            go(Page.Parents)
+        }
     }
 
     private var window: PlayWindow? = null
@@ -115,6 +147,7 @@ class GroveModel internal constructor(storage: FamilyStorage) : ViewModel() {
     private var foreground = false
 
     fun gameForeground(active: Boolean) {
+        usage.foreground(active)
         foreground = active
         if (active) startClock() else stopClock()
     }
@@ -166,13 +199,20 @@ class GroveModel internal constructor(storage: FamilyStorage) : ViewModel() {
             return
         }
         playing.board = change(playing.board)
-        if (playing.board.solved) stopClock()
+        if (playing.board.solved) {
+            stopClock()
+            usage.action(UsageAction.GAME_FINISHED)
+        }
     }
 
     fun start(trail: Trail, lang: Language, focus: Topic? = null, first: Exercise? = null) {
         val kid = current ?: return
-        replace(kid.update(trail, Coach.begin(kid, trail, focus, first, lang)))
+        val previous = kid.progress(trail, lang)
+        val progress = Coach.begin(kid, trail, focus, first, lang)
+        replace(kid.update(trail, progress))
         go(Page.Lesson(trail, focus != null, lang))
+        val saved = if (focus == null) previous.session else previous.practiceFor(if (first == null) focus else null)
+        progress.active(focus != null)?.let { usage.activity(it, resumed = it === saved) }
     }
 
     private fun interact(update: (Turn) -> Turn) = change { progress, focused -> progress.updateTurn(focused, update) }
@@ -191,7 +231,13 @@ class GroveModel internal constructor(storage: FamilyStorage) : ViewModel() {
     private fun change(update: (Progress, Boolean) -> Progress) {
         val lesson = page as? Page.Lesson ?: return
         val kid = current ?: return
-        replace(kid.update(lesson.trail, update(kid.progress(lesson.trail, lesson.lang), lesson.focused)))
+        val progress = kid.progress(lesson.trail, lesson.lang)
+        val next = update(progress, lesson.focused)
+        replace(kid.update(lesson.trail, next))
+        val before = progress.active(lesson.focused)?.turn ?: return
+        val after = next.active(lesson.focused)?.turn ?: return
+        if (after.misses > before.misses) usage.action(UsageAction.ACTIVITY_RETRY)
+        if (after.solved && !before.solved) usage.action(UsageAction.ACTIVITY_SOLVED)
     }
 
     fun advance(deferred: Boolean = false) {
@@ -203,7 +249,9 @@ class GroveModel internal constructor(storage: FamilyStorage) : ViewModel() {
         if (next == progress) return
         copyStrokes.clear()
         replace(kid.update(lesson.trail, next))
+        if (deferred) usage.action(UsageAction.ACTIVITY_DEFERRED)
         if (session.last) go(Page.Break(session.turn.item))
+        else next.active(lesson.focused)?.let { usage.activity(it) }
     }
 
     val canGoBack get() = when (page) {

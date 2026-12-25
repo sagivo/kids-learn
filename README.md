@@ -1,4 +1,4 @@
-# Pip and Maple 1.5.1
+# Pip and Maple
 
 [Pip and Maple](https://pipandmaple.com/) is available under the [MIT license](LICENSE). Third-party assets retain their [original licenses](docs/ASSETS.md).
 
@@ -16,9 +16,16 @@ An offline game for ages 3–6 on Android phones and tablets, iPhone and iPad. C
 2. If Android asks, allow this file manager to install the app. Tap **Install**, then **Open**. You can turn that permission off again immediately.
 3. Choose a buddy, enter a first name or nickname (up to 16 characters), select an age and tap **Let’s play!** Set the media volume so you can comfortably hear the letter sounds.
 
-**Updating an existing installation?** Use the same signing key and choose **Update** to preserve profiles and lessons.
+### Automatic updates
 
-The preview is non-debuggable and signed with a local Android debug key for sideloading. A store release requires a publisher's key. Android requires the same signing key to update an installed copy in place. Uninstalling or clearing app storage erases **all** local profiles.
+Open **Grown-ups → App updates** to see the installed version, build number and instructions for your copy. The store checks for updates and installs them according to your device settings. The game never interrupts a lesson with an update prompt.
+
+- **App Store:** In Settings, find **App Store** (under **Apps** on newer systems) and turn on [App Updates](https://support.apple.com/en-us/102629).
+- **Google Play:** On the app’s Play Store page, tap **⋮ → [Enable auto update](https://support.google.com/googleplay/answer/113412)**.
+- **TestFlight:** Open Pip and Maple in [TestFlight](https://testflight.apple.com/) and turn on **Automatic Updates** for beta builds.
+- **Android preview APK:** Install a newer preview over the existing app and choose **Update**. The preview uses a local debug signing key, not the Google Play signing key. It cannot automatically switch to the store version. For local Xcode or Android Studio builds, install the next build from the same source.
+
+**Don’t uninstall to update.** Uninstalling or clearing app storage erases all local profiles and progress.
 
 ### Language · שפה · Язык
 
@@ -105,11 +112,21 @@ See [the learning design and research](docs/RESEARCH.md) for the studies behind 
 
 ## Privacy and limits
 
-The app uses no accounts, network or microphone permissions, advertising, analytics, in-app purchases or cloud sync. It stores the nickname, age, avatar, random profile ID, settings, exercise history and current activities in private Android preferences or an atomic JSON file in iOS Application Support. Android backup and device transfer are disabled. The iOS profile directory is excluded from backup. The grown-up question discourages accidental changes; anyone who can answer it can edit profiles.
+The app requires no account and uses no microphone, advertising, in-app purchases or cloud sync. It stores the nickname, age, avatar, random profile ID, settings, exercise history and current activities in private Android preferences or an atomic JSON file in iOS Application Support. Android backup and device transfer are disabled. The iOS profile directory is excluded from backup. The grown-up question discourages accidental changes; anyone who can answer it can edit profiles.
 
 Creating, editing or deleting a profile keeps the form open until the device confirms the save. During a lesson the app writes changes in order in the background. Guided tracing saves the position on the model after a finger lift. Letter placements, counted objects, dots in a frame and solved turns can also resume. Freehand strokes stay in memory through rotation and are discarded when the child leaves the activity or the process ends.
 
 Drawing checks are approximate. A child may need help with a perfectly reasonable stroke or an unfamiliar picture. The app cannot evaluate spoken reading. The prerecorded narration and US English phonemes are synthetic. Listen together, especially for vowel sounds. The reading path covers introductory letter sounds and short texts. Use it alongside conversation, paper, real objects and shared books.
+
+### PostHog product analytics
+
+Starting with 1.5.2, both apps and the live website send unsampled product events directly to PostHog US. [Mobile events](shared/src/commonMain/kotlin/dev/littlegrove/Usage.kt) and [website events](web/usage.js) use an installation or browser `distinct_id` that survives updates and returning visits. It measures installations, **not individual children**. Visits use `$session_id` and ordered `step` values. A new app launch, profile switch, 30 minutes without events or 24 hours starts a new session. Website sessions are per tab. Web and mobile identities are independent.
+
+- **Paths:** start at `home_viewed` and break down `lesson_opened` or `game_started` by `feature`, `platform`, `language` or `$app_version`. Use `channel` to exclude local builds.
+- **Funnels:** try `lesson_opened` → `activity_solved` → `lesson_finished`, or `game_started` → `game_finished`, within a session. `lesson_finished` means reaching the break, not necessarily solving every activity. Look at `activity_retry`, `activity_deferred`, `hint_requested`, `lesson_exited` and `activity_resumed` by `topic` and `activity_type` to find points of friction.
+- **Retention:** use `home_viewed` → `home_viewed` on later days. For the website use `$pageview` → `tour_opened` → `download_clicked`. A download click doesn’t confirm installation.
+
+[Mobile delivery](shared/src/commonMain/kotlin/dev/littlegrove/UsageDelivery.kt) batches up to 50 events, preserving timestamps and event IDs for retries. Up to 1,000 unsent events survive offline use; very long offline periods, failed writes or permanent request errors can lose data. Website delivery is best effort. Both clients use a public project token, not an administrative key. See the [privacy notice](web/privacy.html). Before distribution review the children’s privacy and store requirements, configure PostHog IP discard and retention, and update store data disclosures.
 
 ## Build from source
 
@@ -143,6 +160,12 @@ adb install -r android/build/outputs/apk/preview/android-preview.apk
 ```
 
 On Windows, use `gradlew.bat`. The package is `dev.littlegrove`. The preview and debug builds share the package ID. Gradle uses the current machine's debug keystore for both. A build signed with a different key cannot update the supplied preview; test it on a separate device or emulator. The separate `release` build has no publisher signing configuration or private key.
+
+### Releasing an update
+
+Both Xcode and Gradle read [Version.xcconfig](ios/Version.xcconfig). Increase `CURRENT_PROJECT_VERSION` (iOS build and Android `versionCode`) above the highest build used in either store, including test tracks. Increase `MARKETING_VERSION` (iOS public version and Android `versionName`) for each new public release. Check for any command-line overrides when archiving. No Xcode project regeneration is needed for a version bump.
+
+Keep `dev.littlegrove`, the original store listings and signing identities. Archive in Xcode for App Store Connect and sign the `:android:bundleRelease` AAB with the registered upload key for Play Console. Before rollout, install the previous store build, create a profile and start a lesson, then offer the new build through TestFlight or Play internal testing. Verify the version in **Grown-ups** and resume the lesson without uninstalling. Local installs test data preservation, not store delivery.
 
 ### Project map
 

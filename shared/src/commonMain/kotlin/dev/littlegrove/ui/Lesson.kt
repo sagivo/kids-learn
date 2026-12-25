@@ -19,6 +19,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.littlegrove.GroveModel
+import dev.littlegrove.UsageAction
 import dev.littlegrove.Page
 import dev.littlegrove.learn.*
 import dev.littlegrove.resources.*
@@ -35,10 +36,14 @@ fun Lesson(model: GroveModel, page: Page.Lesson) {
         val story = session.turn.offeredStory
         var watching by rememberSaveable { mutableStateOf(false) }
         if (watching && story != null) {
-            StoryPlayer(model, story) { watching = false }
+            StoryPlayer(model, story) {
+                model.usage.action(UsageAction.STORY_CLOSED)
+                watching = false
+            }
         } else {
             LessonBoard(model, play, session, kid.buddy) {
                 voice.stop()
+                model.usage.action(UsageAction.STORY_OPENED)
                 watching = true
             }
         }

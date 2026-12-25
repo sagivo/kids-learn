@@ -2,6 +2,7 @@ package dev.littlegrove.ui
 
 import androidx.compose.runtime.*
 import dev.littlegrove.GroveModel
+import dev.littlegrove.UsageAction
 import dev.littlegrove.Page
 import dev.littlegrove.Voice
 import dev.littlegrove.learn.*
@@ -285,6 +286,7 @@ class Play(
         readingWord = -1
         if (copying) copyStrokes.clear()
         model.hint()
+        model.usage.action(UsageAction.HINT_REQUESTED)
         val clips = when (item.kind) {
             Kind.TRACE, Kind.COPY -> listOf("watch")
             Kind.MATCH -> listOf("pair", "name_$small", "word_${item.example}")
@@ -390,6 +392,7 @@ class Play(
 
     fun readAlong() {
         if (!voice.enabled) return
+        model.usage.action(UsageAction.READ_ALONG)
         if (!solved && turn.hints == 0) model.hint()
         readingWord = -1
         voice.follow(storyClips, if (solved) emptyList() else listOf("ask_$value"))

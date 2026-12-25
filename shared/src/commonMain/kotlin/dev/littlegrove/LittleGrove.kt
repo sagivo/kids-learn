@@ -22,19 +22,21 @@ internal fun GroveApp(
     audio: () -> GuideAudio,
     reduceMotion: () -> Boolean,
 ) {
-    val model = viewModel { GroveModel(storage()) }
-    val voice = remember { Voice(audio()) }
-    var systemCalm by remember { mutableStateOf(reduceMotion()) }
-    LifecycleResumeEffect(model, voice) {
-        systemCalm = reduceMotion()
-        voice.foreground = true
-        model.gameForeground(true)
-        onPauseOrDispose {
-            model.gameForeground(false)
-            voice.foreground = false
-        }
-    }
     WithLanguage {
+        val app = installedApp()
+        val language = strings
+        val model = viewModel { GroveModel(storage(), app, language) }
+        val voice = remember { Voice(audio()) }
+        var systemCalm by remember { mutableStateOf(reduceMotion()) }
+        LifecycleResumeEffect(model, voice) {
+            systemCalm = reduceMotion()
+            voice.foreground = true
+            model.gameForeground(true)
+            onPauseOrDispose {
+                model.gameForeground(false)
+                voice.foreground = false
+            }
+        }
         GroveFonts { MaterialTheme { LittleGrove(model, voice, systemCalm) } }
     }
 }
@@ -48,6 +50,7 @@ private fun LittleGrove(model: GroveModel, voice: Voice, systemCalm: Boolean) {
     SideEffect {
         voice.enabled = family.sound
         voice.use(language)
+        model.usage.language(language)
     }
     DisposableEffect(page) { onDispose { voice.stop() } }
     // System app-language settings can change while a reading board is open.

@@ -8,11 +8,11 @@ An offline game for ages 3–6 on Android phones and tablets, iPhone and iPad. C
 
 ## Install on a tablet or phone
 
-**iPhone and iPad:** [Build with Xcode](#ios) for iOS 17.2 or later. The downloadable preview below is Android only.
+**iPhone and iPad:** [Build with Xcode](#ios) for iOS 17.2 or later. The APK below is Android only.
 
 **Android:**
 
-1. Use **Android 8.0 or later**. [Download the 1.5.1 preview](https://github.com/sagivo/pip-and-maple/releases/download/v1.5.1-preview/Pip-and-Maple-1.5.1-preview.apk). Open the APK in Files. The same APK works on tablets and phones.
+1. Use **Android 8.0 or later**. [Download the latest APK](https://github.com/sagivo/pip-and-maple/releases/latest/download/PipAndMaple.apk). Open the APK in Files. The same APK works on tablets and phones.
 2. If Android asks, allow this file manager to install the app. Tap **Install**, then **Open**. You can turn that permission off again immediately.
 3. Choose a buddy, enter a first name or nickname (up to 16 characters), select an age and tap **Let’s play!** Set the media volume so you can comfortably hear the letter sounds.
 
@@ -23,7 +23,7 @@ Open **Grown-ups → App updates** to see the installed version, build number an
 - **App Store:** In Settings, find **App Store** (under **Apps** on newer systems) and turn on [App Updates](https://support.apple.com/en-us/102629).
 - **Google Play:** On the app’s Play Store page, tap **⋮ → [Enable auto update](https://support.google.com/googleplay/answer/113412)**.
 - **TestFlight:** Open Pip and Maple in [TestFlight](https://testflight.apple.com/) and turn on **Automatic Updates** for beta builds.
-- **Android preview APK:** Install a newer preview over the existing app and choose **Update**. The preview uses a local debug signing key, not the Google Play signing key. It cannot automatically switch to the store version. For local Xcode or Android Studio builds, install the next build from the same source.
+- **Android APK:** Download the latest Play-signed APK above and choose **Update**. Older debug-signed previews cannot be updated in place with this APK.
 
 **Don’t uninstall to update.** Uninstalling or clearing app storage erases all local profiles and progress.
 
@@ -65,7 +65,7 @@ The button appears on relevant activities. During independent reviews or when a 
 
 ## What children practice
 
-This describes the current source. The 1.5.1 download has an earlier English path without listening, letter-changing or tricky-word activities.
+This describes the current source.
 
 **Reading.** English has 26 [short stories](docs/screenshots/story.png); Hebrew and Russian have 16 each. Tap a word to hear it or follow the highlight with **Read along**. Each story ends with a question about meaning.
 
@@ -155,7 +155,7 @@ Open the project root in Android Studio or use the included Gradle wrapper. Inst
 adb install -r android/build/outputs/apk/preview/android-preview.apk
 ```
 
-On Windows, use `gradlew.bat`. The package is `dev.littlegrove`. The preview and debug builds share the package ID. Gradle uses the current machine's debug keystore for both. A build signed with a different key cannot update the supplied preview; test it on a separate device or emulator. The separate `release` build has no publisher signing configuration or private key.
+On Windows, use `gradlew.bat`. The package is `dev.littlegrove`. The preview and debug builds share the package ID. Gradle uses the current machine's debug keystore for both. A build signed with a different key cannot update a Play-signed installation; test it on a separate device or emulator. The separate `release` build has no publisher signing configuration or private key.
 
 ### Releasing an update
 
@@ -173,7 +173,7 @@ Before rollout, install the previous store build, create a profile and start a l
 - [GroveModel](shared/src/commonMain/kotlin/dev/littlegrove/GroveModel.kt) and [FamilyStore](shared/src/commonMain/kotlin/dev/littlegrove/FamilyStore.kt) — navigation, profiles and ordered saves. [Voice](shared/src/commonMain/kotlin/dev/littlegrove/Voice.kt) — interruptible local audio.
 - [Language picker](shared/src/commonMain/kotlin/dev/littlegrove/ui/LanguagePicker.kt), [translations](shared/src/commonMain/kotlin/dev/littlegrove/learn/Language.kt), [lesson text](shared/src/commonMain/kotlin/dev/littlegrove/learn/LessonText.kt) and [spoken prompts](shared/src/commonMain/kotlin/dev/littlegrove/learn/Narration.kt).
 - [Shared tests](shared/src/commonTest/kotlin/dev/littlegrove/) and [JVM tests](shared/src/androidUnitTest/kotlin/dev/littlegrove/) — curriculum reachability, independent and supported practice, handwriting, letter placement, counting, interruptions, serialization and asset coverage.
-- [Homepage](web/) — Cloudflare Pages publishes this directory from `main` with no build step. The [domain Worker](tools/domain.js) serves the Pages origin on `pipandmaple.com` and redirects `www` to the apex. Run `wrangler deploy --config tools/wrangler.jsonc` only when the Worker or its [domain configuration](tools/wrangler.jsonc) changes. Open `web/index.html` locally to preview it. The [illustration script](tools/homepage.py) uses the same Python dependencies as the game artwork. When publishing a new APK, update both download links and the version and size in `web/index.html` along with this README.
+- [Homepage](web/) — Cloudflare Pages publishes this directory from `main` with no build step. The [domain Worker](tools/domain.js) serves the Pages origin on `pipandmaple.com` and redirects `www` to the apex. Run `wrangler deploy --config tools/wrangler.jsonc` only when the Worker or its [domain configuration](tools/wrangler.jsonc) changes. Open `web/index.html` locally to preview it. The [illustration script](tools/homepage.py) uses the same Python dependencies as the game artwork. The homepage and README automatically link to the latest stable release’s `PipAndMaple.apk`.
 
 ### Verification
 

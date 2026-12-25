@@ -7,6 +7,10 @@
 
 **Run workflow** only tests and builds both platforms without store secrets. Drafts, prereleases, and plain tag pushes never publish. Publishing a prerelease as stable requires a valid final tag. Don't move tags. GitHub builds the release commit, not the working tree. Only trusted maintainers should be able to create `v*` tags or change workflows.
 
+## Homepage APK
+
+Mark the stable release as latest. After Play accepts the bundle, the `apk` job downloads Google’s signed universal APK for that build, verifies its signing certificate, package, version, alignment and privacy checks, then attaches `PipAndMaple.apk` to the tag. Both homepage links and the README use [GitHub’s latest download](https://github.com/sagivo/pip-and-maple/releases/latest/download/PipAndMaple.apk). No website edits are needed. The link may be unavailable between publishing the release and completing this job. If generation times out, rerun the failed job. An existing asset with a different digest is never overwritten automatically.
+
 ## Versions and retries
 
 Use increasing `vMAJOR.MINOR.PATCH` tags with no leading zeros, minor and patch below 1000. CI writes `ios/Version.xcconfig` in the runner checkout only. Both apps use the tag without `v` and the same integer `major × 1,000,000 + minor × 1,000 + patch` (1.5.2 → 1005002). Local builds use the checked-in file. Do not reuse a version or manually upload a different binary with the same build number.

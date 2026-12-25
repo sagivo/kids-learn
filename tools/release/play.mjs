@@ -1,5 +1,5 @@
 import { sign } from 'node:crypto'
-import { readFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 
 const host = 'https://androidpublisher.googleapis.com'
@@ -20,10 +20,20 @@ async function login() {
     const binary = Buffer.isBuffer(data)
     const headers = { Authorization: `Bearer ${access_token}`, 'Content-Type': binary ? 'application/octet-stream' : 'application/json' }
     const r = await fetch(host + (binary ? '/upload' : '') + app + path, { method, headers, body: binary ? data : JSON.stringify(data) })
+    if (r.ok && path.endsWith('?alt=media')) return Buffer.from(await r.arrayBuffer())
     const json = await r.json().catch(() => ({}))
     if (!r.ok) throw Error(`Google Play ${method} ${path} (${r.status}): ${json.error?.message || r.statusText}`)
     return json
   }
+}
+
+export async function universalApk(call, code) {
+  if (!/^\d+$/.test(code)) throw Error('Expected a Play version code')
+  const path = `/generatedApks/${code}`
+  const { generatedApks = [] } = await call('GET', path)
+  const id = generatedApks.find(a => a.generatedUniversalApk)?.generatedUniversalApk.downloadId
+  if (!id) throw Error(`No universal APK available for ${code}`)
+  return call('GET', `${path}/downloads/${encodeURIComponent(id)}:download?alt=media`)
 }
 
 export async function publish(call, version, code, notes, bundle) {
@@ -58,7 +68,9 @@ export async function publish(call, version, code, notes, bundle) {
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const call = await login()
-  if (process.argv[2] === '--check') {
+  if (process.argv[2] === '--apk') {
+    writeFileSync(process.argv[3], await universalApk(call, process.env.BUILD))
+  } else if (process.argv[2] === '--check') {
     const { id } = await call('POST', '/edits', {})
     try {
       const track = await call('GET', `/edits/${id}/tracks/production`)

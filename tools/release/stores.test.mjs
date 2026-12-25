@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { fileURLToPath } from 'node:url'
 import { releaseVersion } from './version.mjs'
-import { publish } from './play.mjs'
+import { publish, universalApk } from './play.mjs'
 
 const bundle = fileURLToPath(import.meta.url)
 test('release tags are ordered, deterministic, and distinct from store build 8', () => {
@@ -48,4 +48,18 @@ test('never commit a mismatched bundle or replace an ongoing or newer release', 
     assert.equal(calls.at(-1).method, 'DELETE')
     assert.ok(!calls.some(c => c.method === 'PUT'))
   }
+})
+
+
+test('download only the universal APK for the requested Play build', async () => {
+  const apk = Buffer.from('apk')
+  const paths = []
+  const call = async (method, path) => {
+    assert.equal(method, 'GET')
+    paths.push(path)
+    return paths.length === 1 ? { generatedApks: [{ generatedUniversalApk: { downloadId: 'a/b' } }] } : apk
+  }
+  assert.equal(await universalApk(call, '1005002'), apk)
+  assert.deepEqual(paths, ['/generatedApks/1005002', '/generatedApks/1005002/downloads/a%2Fb:download?alt=media'])
+  await assert.rejects(universalApk(async () => ({ generatedApks: [{}] }), '1005002'), /No universal APK/)
 })

@@ -19,6 +19,7 @@ private val origin = TimeSource.Monotonic.markNow()
 private fun elapsedMillis() = origin.elapsedNow().inWholeMilliseconds
 
 internal interface FamilyStorage : UsageStorage {
+    var lastAppVersion: String?
     fun read(): String?
     fun write(json: String): Boolean
 }
@@ -64,7 +65,9 @@ class GroveModel internal constructor(storage: FamilyStorage, app: InstalledApp,
     internal val usage = Usage(storage.installationId, app, language, send = delivery::enqueue)
 
     init {
-        usage.appOpened()
+        val previousVersion = storage.lastAppVersion
+        usage.appOpened(previousVersion)
+        if (previousVersion != app.version) storage.lastAppVersion = app.version
         usage.entered(page)
     }
 
@@ -82,9 +85,7 @@ class GroveModel internal constructor(storage: FamilyStorage, app: InstalledApp,
     }
 
     fun go(destination: Page) {
-        val from = page
-        if (from is Page.Lesson && destination !is Page.Break) usage.action(UsageAction.LESSON_EXITED)
-        if (from is Page.Playing && !from.board.solved) usage.action(UsageAction.GAME_EXITED)
+        usage.leaving(page, destination, saveFailed)
         stopClock()
         copyStrokes.clear()
         page = destination

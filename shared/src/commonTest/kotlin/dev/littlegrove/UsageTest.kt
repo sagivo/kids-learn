@@ -65,7 +65,7 @@ class UsageTest {
         usage.foreground(false)
         now += 90_000
         usage.foreground(true)
-        usage.action(UsageAction.HINT_REQUESTED)
+        usage.hint(HintSource.SHOW_ME)
         assertEquals("hint_requested", sent.last().getValue("event").jsonPrimitive.content)
         val props = sent.last().props
         assertEquals("reading", props.getValue("feature").jsonPrimitive.content)

@@ -82,8 +82,10 @@ private fun LittleGrove(model: GroveModel, voice: Voice, systemCalm: Boolean) {
         // Leave keyboard insets to the scrollable profile form.
         val safeArea = WindowInsets.systemBars.union(WindowInsets.displayCutout)
         BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(safeArea)) {
+            val stage = Stage(maxWidth, maxHeight)
+            SideEffect { model.usage.layout(stage) }
             CompositionLocalProvider(
-                LocalStage provides Stage(maxWidth, maxHeight),
+                LocalStage provides stage,
                 LocalVoice provides voice,
                 LocalCalm provides (family.reduceMotion || systemCalm),
             ) {

@@ -1,0 +1,51 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { fileURLToPath } from 'node:url'
+import { releaseVersion } from './version.mjs'
+import { publish } from './play.mjs'
+
+const bundle = fileURLToPath(import.meta.url)
+test('release tags are ordered, deterministic, and distinct from store build 8', () => {
+  assert.deepEqual(releaseVersion('v1.5.2'), { version: '1.5.2', build: 1005002 })
+  assert.ok(releaseVersion('v2.0.0').build > releaseVersion('v1.999.999').build)
+  for (const tag of ['v1.5.1', 'v1.6.0-preview', 'v01.5.2', 'v1.5.1000', 'v2101.0.0', 'v2.0.0; echo']) {
+    assert.throws(() => releaseVersion(tag))
+  }
+})
+
+function fake(releases = [], bundles = [], versionCode = 1005002) {
+  const calls = []
+  const call = async (method, path, body) => {
+    calls.push({ method, path, body })
+    if (path === '/edits') return { id: 'test' }
+    if (path.endsWith('/production')) return { releases }
+    if (path.endsWith('/bundles')) return { bundles }
+    if (path.endsWith('uploadType=media')) return { versionCode }
+    return {}
+  }
+  return { calls, run: () => publish(call, '1.5.2', '1005002', 'New lessons', bundle) }
+}
+
+test('Play commits a completed production release with notes', async () => {
+  const { calls, run } = fake()
+  await run()
+  assert.deepEqual(calls.at(-2).body, { track: 'production', releases: [{ name: '1.5.2', status: 'completed', versionCodes: ['1005002'], releaseNotes: [{ language: 'en-US', text: 'New lessons' }] }] })
+  assert.equal(calls.at(-1).path, '/edits/test:commit')
+})
+
+test('reruns skip completed releases and reuse an uploaded bundle', async () => {
+  const done = fake([{ status: 'completed', versionCodes: ['1005002'] }])
+  await done.run()
+  assert.deepEqual(done.calls.map(c => c.method), ['POST', 'GET', 'DELETE'])
+  const retry = fake([], [{ versionCode: 1005002 }])
+  await retry.run()
+  assert.deepEqual(retry.calls.map(c => c.method), ['POST', 'GET', 'GET', 'PUT', 'POST'])
+})
+
+test('never commit a mismatched bundle or replace an ongoing or newer release', async () => {
+  for (const { calls, run } of [fake([], [], 8), fake([{status:'inProgress'}]), fake([{status:'completed', versionCodes:['2000000']}])]) {
+    await assert.rejects(run)
+    assert.equal(calls.at(-1).method, 'DELETE')
+    assert.ok(!calls.some(c => c.method === 'PUT'))
+  }
+})

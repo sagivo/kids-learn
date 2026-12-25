@@ -163,9 +163,9 @@ On Windows, use `gradlew.bat`. The package is `dev.littlegrove`. The preview and
 
 ### Releasing an update
 
-Both Xcode and Gradle read [Version.xcconfig](ios/Version.xcconfig). Increase `CURRENT_PROJECT_VERSION` (iOS build and Android `versionCode`) above the highest build used in either store, including test tracks. Increase `MARKETING_VERSION` (iOS public version and Android `versionName`) for each new public release. Check for any command-line overrides when archiving. No Xcode project regeneration is needed for a version bump.
+Publish a stable [GitHub release](https://github.com/sagivo/pip-and-maple/releases/new) tagged `vMAJOR.MINOR.PATCH` from `main` to submit both apps to the stores. The tag sets both versions in CI. Drafts and prereleases do not ship. See [Releasing](docs/RELEASING.md) for the privacy checklist, build-only test, signing and retries.
 
-Keep `dev.littlegrove`, the original store listings and signing identities. Archive in Xcode for App Store Connect and sign the `:android:bundleRelease` AAB with the registered upload key for Play Console. Before rollout, install the previous store build, create a profile and start a lesson, then offer the new build through TestFlight or Play internal testing. Verify the version in **Grown-ups** and resume the lesson without uninstalling. Local installs test data preservation, not store delivery.
+Before rollout, install the previous store build, create a profile and start a lesson, then offer the new build through TestFlight or Play internal testing. Verify the version in **Grown-ups** and resume the lesson without uninstalling. Local installs test data preservation, not store delivery.
 
 ### Project map
 

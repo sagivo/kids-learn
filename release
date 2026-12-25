@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# Publish the pushed main commit. Signing and submission run remotely.
+set -euo pipefail
+cd "$(dirname "$0")"
+repo=sagivo/pip-and-maple
+usage='Usage: ./release [--dry-run] [--replace-pending] ["What changed for families"]'
+dry=false
+replace=false
+while [[ ${1:-} == -* ]]; do
+  case $1 in
+    --dry-run) dry=true ;;
+    --replace-pending) replace=true ;;
+    --help|-h) echo "$usage"; exit ;;
+    *) echo "$usage" >&2; exit 2 ;;
+  esac
+  shift
+done
+if (( $# > 1 )) || [[ ${1:-} == *'<!--'* ]]; then echo "$usage" >&2; exit 2; fi
+sha=$(git rev-parse HEAD)
+remote=$(gh api "repos/$repo/commits/main" --jq .sha)
+if [[ $(git branch --show-current) != main || -n $(git status --porcelain) || $sha != "$remote" ]]; then
+  echo 'Start from clean main, committed, pushed and up to date.' >&2; exit 1
+fi
+previous=$(gh release list -R "$repo" --exclude-drafts --exclude-pre-releases -L 1 --json tagName --jq '.[0].tagName')
+latest=$(gh release view -R "$repo" --json tagName --jq .tagName)
+if [[ $previous != "$latest" ]]; then echo "Finish $previous before releasing again." >&2; exit 1; fi
+comparison=$(gh api "repos/$repo/compare/$previous...$sha" --jq .status)
+if [[ $comparison != ahead ]]; then echo "No new main commit ahead of $previous." >&2; exit 1; fi
+tag=$(node --input-type=module - "$previous" <<'JS'
+import { nextPatch } from './tools/release/version.mjs'
+console.log(nextPatch(process.argv[2]))
+JS
+)
+existing=$(git ls-remote --refs origin "refs/tags/$tag")
+if [[ -n $existing ]]; then echo "$tag already exists; check the previous release." >&2; exit 1; fi
+notes=${1:-"Improvements and fixes for Pip and Maple."}
+printf -v body "## What's new\n%s" "$notes"
+if $replace; then body+=$'\n\n'"<!-- replace-pending: $previous -->"; fi
+printf '%s at %s → Google Play, App Store and homepage APK\n%s\n' "$tag" "$sha" "$body"
+if $dry; then exit 0; fi
+gh release create "$tag" -R "$repo" --target "$sha" --latest=false --title "Pip and Maple ${tag#v}" --notes "$body"
+echo "Track submission: https://github.com/$repo/actions/workflows/stores.yml"

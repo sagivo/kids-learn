@@ -11,16 +11,32 @@ export function releaseVersion(tag) {
   return { version: tag.slice(1), build }
 }
 
+export function nextPatch(tag) {
+  const { build } = releaseVersion(tag)
+  const n = build + 1
+  const next = `v${Math.floor(n / 1000000)}.${Math.floor(n / 1000) % 1000}.${n % 1000}`
+  releaseVersion(next)
+  return next
+}
+
+export function replacement(body, tag) {
+  const previous = body.match(/<!-- replace-pending: (v[\d.]+) -->\s*$/)?.[1]
+  if (!previous) return ''
+  if (nextPatch(previous) !== tag) throw Error('Replacement must target the previous patch')
+  return previous.slice(1)
+}
+
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const { release } = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH))
   if (!release || release.draft || release.prerelease || release.tag_name !== process.env.GITHUB_REF_NAME) {
     throw Error('Expected a published stable release matching the checked-out tag.')
   }
   const { version, build } = releaseVersion(release.tag_name)
+  const replace = replacement(release.body || '', release.tag_name)
   const notes = storeNotes(release.body || '') || `Pip and Maple ${version}`
   const path = `${process.env.RUNNER_TEMP}/notes.txt`
   writeFileSync(path, notes)
   writeFileSync('ios/Version.xcconfig', `MARKETING_VERSION = ${version}\nCURRENT_PROJECT_VERSION = ${build}\n`)
-  writeFileSync(process.env.GITHUB_ENV, `VERSION=${version}\nBUILD=${build}\nNOTES_FILE=${path}\n`, { flag: 'a' })
+  writeFileSync(process.env.GITHUB_ENV, `REPLACE_PENDING=${replace}\nVERSION=${version}\nBUILD=${build}\nNOTES_FILE=${path}\n`, { flag: 'a' })
   console.log(`Pip and Maple ${version} (${build})`)
 }

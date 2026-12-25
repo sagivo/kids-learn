@@ -159,7 +159,7 @@ On Windows, use `gradlew.bat`. The package is `dev.littlegrove`. The preview and
 
 ### Releasing an update
 
-Publish a stable [GitHub release](https://github.com/sagivo/pip-and-maple/releases/new) tagged `vMAJOR.MINOR.PATCH` from `main` to submit both apps to the stores. The tag sets both versions in CI. Drafts and prereleases do not ship. See [Releasing](docs/RELEASING.md) for the privacy checklist, build-only test, signing and retries.
+Run `./release "What changed for families"` from clean, pushed `main` to publish the next patch, submit both apps and update the homepage APK automatically. Preview with `./release --dry-run`. Drafts and prereleases do not ship. See [Releasing](docs/RELEASING.md) for the privacy checklist, build-only test, signing and retries.
 
 Before rollout, install the previous store build, create a profile and start a lesson, then offer the new build through TestFlight or Play internal testing. Verify the version in **Grown-ups** and resume the lesson without uninstalling. Local installs test data preservation, not store delivery.
 

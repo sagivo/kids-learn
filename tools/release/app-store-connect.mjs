@@ -17,6 +17,7 @@
 //
 // Environment: ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_PATH (the AuthKey_<id>.p8 file). ASC_API_URL overrides the API
 // address (tests); ASC_POLL_SECONDS the wait between checks of the build (default 30).
+import { nextPatch, releaseVersion } from './version.mjs'
 import { sign } from 'node:crypto'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
@@ -157,10 +158,50 @@ async function waitForBuild(call, appId, version, build, minutes) {
 
 const versionState = (v) => v.attributes.appVersionState ?? v.attributes.appStoreState
 
-async function prepareVersion(call, appId, version) {
+// Only after the replacement build is VALID. A retry may find cancellation already completed.
+async function replaceWaiting(call, appId, old, version) {
+  const prior = `v${old.attributes.versionString}`
+  if (nextPatch(prior) !== `v${version}`) die('Not the next patch version.')
+  const path = `/v1/appStoreVersions/${old.id}`
+  const build = (await call('GET', `${path}/build`)).data
+  if (build?.attributes.version !== String(releaseVersion(prior).build)) die('Unexpected pending Apple build.')
+  if (versionState(old) === 'WAITING_FOR_REVIEW') {
+    const pending = await call('GET', `/v1/reviewSubmissions?${query({
+      'filter[app]': appId, 'filter[platform]': 'IOS', 'filter[state]': 'WAITING_FOR_REVIEW',
+    })}`)
+    if (pending.data.length !== 1 || pending.links?.next) die('Expected one waiting Apple submission.')
+    const id = pending.data[0].id
+    const items = await call('GET', `/v1/reviewSubmissions/${id}/items?include=appStoreVersion&limit=50`)
+    if (items.links?.next || items.data.length !== 1 || items.data[0].relationships?.appStoreVersion?.data?.id !== old.id) {
+      die('Refusing to cancel an unrelated or mixed submission.')
+    }
+    await call('PATCH', `/v1/reviewSubmissions/${id}`, {
+      data: { type: 'reviewSubmissions', id, attributes: { canceled: true } },
+    })
+  }
+  for (let i = 0; i < 40; i++) {
+    const current = (await call('GET', path)).data
+    if (current.attributes.versionString !== old.attributes.versionString) die('Apple version changed during cancellation.')
+    if (versionState(current) === 'DEVELOPER_REJECTED') {
+      return (await call('PATCH', path, {
+        data: { type: 'appStoreVersions', id: old.id, attributes: { versionString: version, releaseType: 'AFTER_APPROVAL' } },
+      })).data
+    }
+    await sleep(Math.min(POLL_SECONDS, 3))
+  }
+  die('Apple cancellation still pending. Retry this job later.')
+}
+
+async function prepareVersion(call, appId, version, replace) {
   const versions = await call('GET', `/v1/apps/${appId}/appStoreVersions?${query({ 'filter[platform]': 'IOS', limit: '200' })}`)
   const same = versions.data.find((v) => v.attributes.versionString === version)
   if (same) return same
+  const waiting = versions.data.find(v => versionState(v) === 'WAITING_FOR_REVIEW')
+  const prior = replace && versions.data.find(v => v.attributes.versionString === replace)
+  if (waiting && waiting !== prior) die('Another iOS version is waiting. Resolve it before submitting.')
+  if (prior && ['WAITING_FOR_REVIEW', 'DEVELOPER_REJECTED'].includes(versionState(prior))) {
+    return replaceWaiting(call, appId, prior, version)
+  }
   if (versions.data.some(v => EDITABLE.has(versionState(v)))) die('Resolve the other pending iOS version before submitting this one.')
   const created = await call('POST', '/v1/appStoreVersions', {
     data: {
@@ -246,7 +287,7 @@ async function submit(options) {
   }
 
   const ready = await waitForBuild(call, app.id, version, build, minutes)
-  const appStoreVersion = existing ?? await prepareVersion(call, app.id, version)
+  const appStoreVersion = existing ?? await prepareVersion(call, app.id, version, options['replace-pending'])
   await call('PATCH', `/v1/appStoreVersions/${appStoreVersion.id}/relationships/build`, { data: { type: 'builds', id: ready.id } })
   console.log(`Attached build ${build} to App Store version ${version}.`)
   if (notes) await setWhatsNew(call, appStoreVersion.id, notes)

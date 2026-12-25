@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { fileURLToPath } from 'node:url'
-import { releaseVersion } from './version.mjs'
+import { nextPatch, releaseVersion, replacement } from './version.mjs'
 import { publish, universalApk } from './play.mjs'
 
 const bundle = fileURLToPath(import.meta.url)
@@ -62,4 +62,14 @@ test('download only the universal APK for the requested Play build', async () =>
   assert.equal(await universalApk(call, '1005002'), apk)
   assert.deepEqual(paths, ['/generatedApks/1005002', '/generatedApks/1005002/downloads/a%2Fb:download?alt=media'])
   await assert.rejects(universalApk(async () => ({ generatedApks: [{}] }), '1005002'), /No universal APK/)
+})
+
+
+test('one-command release increments patch and scopes replacement to its predecessor', () => {
+  assert.equal(nextPatch('v1.5.3'), 'v1.5.4')
+  assert.equal(nextPatch('v1.5.999'), 'v1.6.0')
+  assert.equal(replacement('Normal release', 'v1.5.4'), '')
+  const body = 'New stories\n<!-- replace-pending: v1.5.3 -->'
+  assert.equal(replacement(body, 'v1.5.4'), '1.5.3')
+  assert.throws(() => replacement(body, 'v1.5.5'), /previous patch/)
 })

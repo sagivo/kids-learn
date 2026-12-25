@@ -251,3 +251,39 @@ test('release notes: long text is cut at a line break within the limit', async (
   assert.ok(notes.endsWith(`Change number ${notes.split('\n').length - 1}`))
   assert.equal(storeNotes('x'.repeat(30), 10), `${'x'.repeat(9)}…`)
 })
+
+const submitPatch = ['submit', '--bundle-id', 'dev.littlegrove', '--version', '1.5.4', '--build', '1005004']
+function waitingReview() {
+  const old = { id: 'old', attributes: { versionString: '1.5.3', appVersionState: 'WAITING_FOR_REVIEW' } }
+  routes['GET /v1/apps'] = app
+  routes['GET /v1/apps/app-1/appStoreVersions'] = { data: [old] }
+  routes['GET /v1/builds'] = { data: [{ id: 'new', attributes: { version: '1005004', processingState: 'VALID' } }] }
+  routes['GET /v1/appStoreVersions/old/build'] = { data: { attributes: { version: '1005003' } } }
+  routes['GET /v1/reviewSubmissions'] = c => ({ data: c.query['filter[state]'] === 'WAITING_FOR_REVIEW' ? [{ id: 'waiting' }] : [] })
+  routes['GET /v1/reviewSubmissions/waiting/items'] = { data: [{ relationships: { appStoreVersion: { data: { id: 'old' } } } }] }
+  routes['PATCH /v1/reviewSubmissions/waiting'] = { data: {} }
+  routes['GET /v1/appStoreVersions/old'] = { data: { ...old, attributes: { ...old.attributes, appVersionState: 'DEVELOPER_REJECTED' } } }
+  routes['PATCH /v1/appStoreVersions/old'] = { data: { id: 'old' } }
+  routes['PATCH /v1/appStoreVersions/old/relationships/build'] = [204]
+  routes['POST /v1/reviewSubmissions'] = { data: { id: 'next' } }
+  routes['GET /v1/reviewSubmissions/next/items'] = { data: [] }
+  routes['POST /v1/reviewSubmissionItems'] = { data: {} }
+  routes['PATCH /v1/reviewSubmissions/next'] = { data: {} }
+}
+
+test('replaces only the explicitly selected waiting review after build validation', async () => {
+  waitingReview()
+  await assert.rejects(main(submitPatch), /waiting/)
+  assert.ok(calls.every(c => c.method === 'GET'))
+  await main([...submitPatch, '--replace-pending', '1.5.3'])
+  assert.equal(find('PATCH', '/v1/reviewSubmissions/waiting')[0].body.data.attributes.canceled, true)
+  assert.equal(find('PATCH', '/v1/appStoreVersions/old')[0].body.data.attributes.versionString, '1.5.4')
+  assert.equal(find('PATCH', '/v1/reviewSubmissions/next')[0].body.data.attributes.submitted, true)
+})
+
+test('never cancels a mixed review submission', async () => {
+  waitingReview()
+  routes['GET /v1/reviewSubmissions/waiting/items'].data.push({})
+  await assert.rejects(main([...submitPatch, '--replace-pending', '1.5.3']), /mixed/)
+  assert.ok(calls.every(c => c.method === 'GET'))
+})

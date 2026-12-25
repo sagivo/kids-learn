@@ -91,4 +91,5 @@ PLIST
   ios_keychain_cleanup
   xcrun altool --upload-app -f "$WORK/out/PipAndMaple.ipa" --type ios --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID" --p8-file-path "$ASC_KEY_PATH"
 fi
+if [[ -n ${REPLACE_PENDING:-} ]]; then args+=(--replace-pending "$REPLACE_PENDING"); fi
 asc submit "${args[@]}" --notes-file "$NOTES_FILE" --wait-minutes 60

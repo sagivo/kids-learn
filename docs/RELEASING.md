@@ -1,15 +1,22 @@
 # Publishing Pip and Maple
 
-1. Confirm both stores can accept an update. Resolve earlier reviews first; check privacy, age, export and policy answers against the actual changes. Analytics are website-only. Check that mobile builds remain free of analytics and match the stores’ no-data-collection disclosures. The workflow does not make legal declarations in the consoles.
-2. Open [New GitHub release](https://github.com/sagivo/pip-and-maple/releases/new), create a new tag such as `v1.5.2` on `main`, and write a short user-facing description. A `## What's new` section takes priority. The same plain text, up to 500 characters, is sent to both stores.
-3. Publish the stable release. Alternatively: `gh release create v1.5.2 --target main --title 'Pip and Maple 1.5.2' --notes 'Describe the changes here.'` Use the UI or your own authenticated CLI, not another workflow's default GITHUB_TOKEN (which suppresses downstream runs).
-4. Follow [Mobile store releases](https://github.com/sagivo/pip-and-maple/actions/workflows/stores.yml). After tests pass, Android goes to Google Play production (full rollout) and iOS to App Review with automatic release after approval. Green means submitted or already present, not necessarily live. Wait for both reviews before publishing another version.
+From a clean, pushed `main` with Node 22 and `gh` signed in, run:
+
+```sh
+./release "Describe the changes for families."
+```
+
+`./release` alone uses generic notes. `./release --dry-run` previews without publishing. The script checks for new commits, increments the last stable patch, pins the exact commit and starts [Mobile store releases](https://github.com/sagivo/pip-and-maple/actions/workflows/stores.yml). It returns immediately. CI handles tests, privacy checks, signing, Play production rollout, App Review submission, automatic release after approval, and the homepage APK. Cloudflare Pages already deploys website files from `main`. Success means submitted, not necessarily live.
+
+Normally wait for the previous review. To intentionally supersede the previous patch **while Apple is still waiting for review**, use `./release --replace-pending "What changed"`. This adds an invisible version-specific instruction to the release notes. Only after Apple validates the new build will CI withdraw the matching single-item waiting submission and reuse its version record. It will not withdraw an in-progress review or unrelated items. Cancellation can reset queue position. Stores run independently: if one fails, the other may already be submitted.
+
+Check privacy, age, export and policy answers against the actual changes. The workflow does not make legal declarations. For a minor or major version, publish a stable `vMAJOR.MINOR.PATCH` release from `main` with `gh release create ... --latest=false` using your authenticated CLI. Do not use another workflow’s default `GITHUB_TOKEN` (it suppresses downstream runs).
 
 **Run workflow** only tests and builds both platforms without store secrets. Drafts, prereleases, and plain tag pushes never publish. Publishing a prerelease as stable requires a valid final tag. Don't move tags. GitHub builds the release commit, not the working tree. Only trusted maintainers should be able to create `v*` tags or change workflows.
 
 ## Homepage APK
 
-Mark the stable release as latest. After Play accepts the bundle, the `apk` job downloads Google’s signed universal APK for that build, verifies its signing certificate, package, version, alignment and privacy checks, then attaches `PipAndMaple.apk` to the tag. Both homepage links and the README use [GitHub’s latest download](https://github.com/sagivo/pip-and-maple/releases/latest/download/PipAndMaple.apk). No website edits are needed. The link may be unavailable between publishing the release and completing this job. If generation times out, rerun the failed job. An existing asset with a different digest is never overwritten automatically.
+After Play accepts the bundle, the `apk` job downloads Google’s signed universal APK for that build, verifies its signing certificate, package, version, alignment and privacy checks, then attaches `PipAndMaple.apk` to the tag. Both homepage links and the README use [GitHub’s latest download](https://github.com/sagivo/pip-and-maple/releases/latest/download/PipAndMaple.apk). No website edits are needed. The script keeps the old download active until the verified asset is attached, then CI marks the newest release latest. Avoid manually marking it latest early. If generation times out, rerun the failed job. An existing asset with a different digest is never overwritten automatically.
 
 ## Versions and retries
 

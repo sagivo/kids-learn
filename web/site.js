@@ -51,6 +51,7 @@ function showSlide(n) {
 function openTour(start) {
   showSlide(start);
   dialog.showModal();
+  dialog.dispatchEvent(new Event('tour-opened'));
 }
 if (dialog.showModal) {
   tour.hidden = false;

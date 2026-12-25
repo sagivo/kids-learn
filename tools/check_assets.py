@@ -103,14 +103,19 @@ def check(apk=None):
     require(len(prompts) == len(localized) > 0, "Duplicate or missing guide keys")
     for row in prompts:
         require(re.search("[א-ת]", row["he"]) and re.search("[а-яА-Я]", row["ru"]), f"Missing translation: {row['key']}")
-    for name, format_, subtype, names in [
+    banks = [
         ("voice", "OGG", "VORBIS", {f"{key}.ogg" for key in clips}),
         ("voice-he", "OGG", "VORBIS", localized),
         ("voice-ru", "OGG", "VORBIS", localized),
         ("reading-he", "OGG", "VORBIS", {f"{key}.ogg" for key in reading_lines("he")}),
         ("reading-ru", "OGG", "VORBIS", {f"{key}.ogg" for key in reading_lines("ru")}),
         ("phoneme", "WAV", "PCM_16", {f"{c}.wav" for c in [*ascii_lowercase, *digraphs]}),
-    ]:
+    ]
+    # The two picker cues and two self-introductions are not profile-specific.
+    shared = {"buddy.ogg", "who.ogg", "pip.ogg", "maple.ogg"}
+    pip_banks = [(f"pip/{name}", fmt, codec, files - shared)
+                 for name, fmt, codec, files in banks if fmt == "OGG"]
+    for name, format_, subtype, names in banks + pip_banks:
         folder = MAIN / "assets" / name
         files = {p.name for p in folder.iterdir() if p.is_file() and not p.name.startswith(".")}
         require(names == files, f"{name} inventory mismatch: {names ^ files}")
@@ -121,10 +126,11 @@ def check(apk=None):
         for filename in sorted(files):
             src = folder / filename
             data = src.read_bytes()
-            if name.startswith("voice-"):
+            bank = name.removeprefix("pip/")
+            if bank.startswith("voice-"):
                 for other in ("voice", "voice-he", "voice-ru"):
-                    reference = MAIN / "assets" / other / filename
-                    if name != other and reference.exists():
+                    reference = folder.parent / other / filename
+                    if bank != other and reference.exists():
                         require(data != reference.read_bytes(), f"Reused another language's clip: {src}")
             if apk:
                 key = src.relative_to(MAIN).as_posix()
@@ -136,6 +142,11 @@ def check(apk=None):
                 samples = clip.read(dtype="float32")
                 require(len(samples) == clip.frames and clip.frames > 1200, f"Incomplete audio: {src}")
                 require(np.isfinite(samples).all() and np.max(np.abs(samples)) > .01, f"Invalid or silent audio: {src}")
+                if format_ == "OGG":
+                    require(np.max(np.abs(samples)) < 1, f"Audio would clip during PCM conversion: {src}")
+                if name.startswith("pip/"):
+                    maple, _ = soundfile.read(MAIN / "assets" / bank / filename, dtype="float32")
+                    require(not np.array_equal(samples, maple), f"Identical buddy voices: {src}")
                 if re.fullmatch(r"(?:n\d+|plus|minus|equals)\.ogg", filename):
                     # These are queued one after another for counting and arithmetic.
                     active = np.flatnonzero(np.abs(samples) > .008)

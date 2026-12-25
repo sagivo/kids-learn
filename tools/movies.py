@@ -205,6 +205,11 @@ def render(work, name, lang):
                     image.resize((480, 270), Image.Resampling.LANCZOS).save(OUT / f'{art}-{n//BEAT}.webp', quality=82)
         if proc.returncode:
             raise RuntimeError(video)
+    mux(work, story, lang, video)
+
+
+def mux(work, story, lang, video):
+    """Replace narration without re-encoding the animation or changing the stills."""
     cmd = ['ffmpeg', '-y', '-loglevel', 'error', '-i', str(video)]
     filters = []
     for i in range(3):

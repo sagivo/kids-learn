@@ -8,42 +8,42 @@ class Scene(private val en: String, private val he: String, private val ru: Stri
 
 enum class BuddyStory(vararg val scenes: Scene) {
     PATH(
-        Scene("Pip wants to visit Maple.", "פיפ רוצה לבקר את מייפל.", "Пип идёт в гости к Мейпл."),
+        Scene("Can you help me get to Maple?", "פיפ רוצה לבקר את מייפל.", "Пип идёт в гости к Мейпл."),
         Scene("Start at the yellow dot. Follow the path.", "נתחיל בנקודה הצהובה ונעקוב אחרי הקו.", "Начни с жёлтой точки. Веди по линии."),
         Scene("You drew a path to Maple!", "ציירנו שביל עד למייפל!", "Вот и дорожка к Мейпл!"),
     ),
     TILES(
-        Scene("Pip finds a sign in pieces.", "פיפ מוצא שלט שהתפרק.", "Пип нашёл сломанную вывеску."),
-        Scene("Maple puts the letters in order.", "מייפל מסדרת את האותיות לפי הסדר.", "Мейпл ставит буквы по порядку."),
+        Scene("Oh! I found a sign in pieces.", "פיפ מוצא שלט שהתפרק.", "Пип нашёл сломанную вывеску."),
+        Scene("Let’s put the letters in order.", "מייפל מסדרת את האותיות לפי הסדר.", "Мейпл ставит буквы по порядку."),
         Scene("Cat! Look who lives here!", "דג! תראו מי גר כאן!", "Кот! Вот кто здесь живёт!"),
     ),
     KITE(
-        Scene("Pip spots a kite in a tree.", "פיפ רואה עפיפון על עץ.", "Пип видит на дереве воздушного змея."),
-        Scene("Maple pulls the string. It comes free!", "מייפל מושכת בחוט. העפיפון משתחרר!", "Мейпл тянет за нитку. Змей свободен!"),
+        Scene("Look! A kite is stuck in that tree.", "פיפ רואה עפיפון על עץ.", "Пип видит на дереве воздушного змея."),
+        Scene("I’ll pull the string. It’s free!", "מייפל מושכת בחוט. העפיפון משתחרר!", "Мейпл тянет за нитку. Змей свободен!"),
         Scene("Who got the kite down? Maple!", "מי הוריד את העפיפון? מייפל!", "Кто снял змея? Мейпл!"),
     ),
     APPLES(
-        Scene("Pip picks apples for Maple.", "פיפ קוטף תפוחים בשביל מייפל.", "Пип собирает яблоки для Мейпл."),
+        Scene("I’m picking apples for Maple.", "פיפ קוטף תפוחים בשביל מייפל.", "Пип собирает яблоки для Мейпл."),
         Scene("Count each one. One, two, three!", "נספור יחד. אחת, שתיים, שלוש!", "Считай со мной. Раз, два, три!"),
         Scene("Three apples for Maple!", "שלושה תפוחים למייפל!", "Три яблока для Мейпл!"),
     ),
     BASKETS(
         Scene("Who picked more apples?", "מי קטף יותר תפוחים?", "Кто собрал больше яблок?"),
         Scene("Pair them up. Pip has one extra.", "נסדר בזוגות. לפיפ נשאר עוד אחד.", "Составим пары. У Пипа одно лишнее."),
-        Scene("Pip has more. Maple has fewer.", "לפיפ יש יותר. למייפל יש פחות.", "У Пипа больше. У Мейпл меньше."),
+        Scene("I have more. Maple has fewer.", "לפיפ יש יותר. למייפל יש פחות.", "У Пипа больше. У Мейпл меньше."),
     ),
     BALLS(
-        Scene("Pip has one ball for the game.", "לפיפ יש כדור אחד למשחק.", "У Пипа один мяч для игры."),
-        Scene("Maple rolls two more over to Pip.", "מייפל מגלגלת עוד שני כדורים לפיפ.", "Мейпл катит к Пипу ещё два мяча."),
+        Scene("I’ve got one ball. Want to play?", "לפיפ יש כדור אחד למשחק.", "У Пипа один мяч для игры."),
+        Scene("I’ll roll two more to you, Pip!", "מייפל מגלגלת עוד שני כדורים לפיפ.", "Мейпл катит к Пипу ещё два мяча."),
         Scene("One plus two makes three balls!", "אחד ועוד שניים הם שלושה כדורים!", "Один плюс два. Три мяча!"),
     ),
     LEAVES(
-        Scene("Maple finds four leaves for Pip.", "מייפל מוצאת ארבעה עלים בשביל פיפ.", "Мейпл нашла для Пипа четыре листочка."),
+        Scene("Maple found four leaves for me!", "מייפל מוצאת ארבעה עלים בשביל פיפ.", "Мейпл нашла для Пипа четыре листочка."),
         Scene("Whoosh! One blows away.", "הרוח מעיפה עלה אחד!", "Ветер унёс один листочек!"),
         Scene("Four minus one. Three leaves left!", "ארבע פחות אחת. נשארו שלושה עלים!", "Четыре минус один. Осталось три!"),
     ),
     PICNIC(
-        Scene("Pip and Maple share four nuts.", "פיפ ומייפל חולקים ארבעה אגוזים.", "Пип и Мейпл делят четыре ореха."),
+        Scene("Maple, let’s share these four nuts.", "פיפ ומייפל חולקים ארבעה אגוזים.", "Пип и Мейпл делят четыре ореха."),
         Scene("One each. Then one each again.", "אחד לכל אחד. ועוד אחד לכל אחד.", "Каждому по одному. И ещё по одному."),
         Scene("Two nuts each. Time for a picnic!", "שני אגוזים לכל אחד. זמן לפיקניק!", "Каждому по два ореха. Пора на пикник!"),
     );

@@ -33,7 +33,7 @@ Tap the **globe** on the buddy, profile or home screen to choose **English**, **
 
 **Reading and writing follow the selected language.** Hebrew starts with א and reads from right to left, Russian starts with Cyrillic А and English starts with A. Each child has a separate place in each language, including unfinished practice and reviews. Reading progress from older versions stays with English. Math progress is shared, with directions and stories in the selected language. Equations keep their left-to-right order.
 
-The guide speaks the selected language, including math, hints and feedback. All three voices are generated in advance and included with the game. They work offline, even on devices without a speech engine. The guide never reads profile names aloud.
+Pip and Maple each have their own voice in all three languages. Your child’s buddy narrates reading, math, games, hints and feedback. Both friends speak in the short videos. All audio is prerecorded and works offline, even on devices without a speech engine. The guide never reads profile names aloud.
 
 ### Playing on a phone
 

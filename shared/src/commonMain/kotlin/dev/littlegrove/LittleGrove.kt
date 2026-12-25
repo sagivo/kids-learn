@@ -11,6 +11,7 @@ import androidx.compose.ui.backhandler.BackHandler
 import androidx.compose.ui.layout.ContentScale
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
+import dev.littlegrove.learn.Buddy
 import dev.littlegrove.learn.Trail
 import dev.littlegrove.resources.*
 import dev.littlegrove.ui.*
@@ -45,9 +46,10 @@ private fun LittleGrove(model: GroveModel, voice: Voice, systemCalm: Boolean) {
     val family = model.family
     BackHandler(model.canGoBack) { model.back() }
     val language = strings
+    val guide = model.current?.buddy ?: Buddy.Maple
     SideEffect {
         voice.enabled = family.sound
-        voice.use(language)
+        voice.use(language, guide)
     }
     DisposableEffect(page) { onDispose { voice.stop() } }
     // System app-language settings can change while a reading board is open.

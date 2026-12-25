@@ -4,6 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import dev.littlegrove.learn.Buddy
 import dev.littlegrove.learn.Language
 import dev.littlegrove.learn.recordings
 
@@ -17,6 +18,7 @@ class Voice internal constructor(private val audio: GuideAudio) {
     private data class Clip(val file: String, val position: Int, val readingPart: Boolean)
 
     private var language = Language.EN
+    private var buddy = Buddy.Maple
     private val queue = ArrayDeque<Clip>()
     private var playing: Clip? = null
     private var playingPart = false
@@ -39,14 +41,15 @@ class Voice internal constructor(private val audio: GuideAudio) {
             if (!value) stop()
         }
 
-    fun use(next: Language) {
-        if (next == language) return
+    fun use(next: Language, guide: Buddy = buddy) {
+        if (next == language && guide == buddy) return
         stop()
         language = next
+        buddy = guide
     }
 
     private fun enqueue(key: String, position: Int = -1, readingPart: Boolean = false) {
-        language.recordings(key).forEach { queue.add(Clip(it, position, readingPart)) }
+        language.recordings(key, buddy).forEach { queue.add(Clip(it, position, readingPart)) }
     }
 
     fun say(vararg clips: String) = say(clips.toList())

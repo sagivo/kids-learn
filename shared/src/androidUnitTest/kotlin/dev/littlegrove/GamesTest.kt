@@ -1,7 +1,9 @@
 package dev.littlegrove
 
 import dev.littlegrove.games.*
+import dev.littlegrove.learn.Buddy
 import dev.littlegrove.learn.Language
+import dev.littlegrove.learn.recordings
 import dev.littlegrove.learn.Point
 import dev.littlegrove.learn.picture
 import org.junit.Assert.*
@@ -167,9 +169,12 @@ class GamesTest {
                 assertTrue(lang.offscreen(game).isNotBlank())
             }
         }
-        // LanguageTest checks the localized version of every guide recording.
-        for (cue in cues) assertTrue(cue, File("src/commonMain/assets/voice/$cue.ogg").length() > 1000)
         for (lang in Language.entries) {
+            for (cue in cues + "yes") {
+                val recordings = Buddy.entries.map { lang.recordings(cue, it).single() }
+                assertEquals("$lang: $cue", Buddy.entries.size, recordings.distinct().size)
+                for (path in recordings) assertTrue(path, File("src/commonMain/assets", path).length() > 1000)
+            }
             for (picture in pictures) {
                 assertTrue(lang.picture(picture).isNotBlank())
                 assertTrue(File("src/commonMain/composeResources/drawable/pic_$picture.png").exists())

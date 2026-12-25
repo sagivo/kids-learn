@@ -1,4 +1,4 @@
-// Keep this public PostHog project token and event fields in sync with UsageDelivery.kt.
+// Website only. The mobile apps do not send analytics.
 (() => {
   if (location.origin !== 'https://pipandmaple.com') return;
   const token = 'phc_AFbVaNT753YUMx68BQb4Lrwc3o67ddobXWYySgEQ6ehL';

@@ -9,7 +9,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import dev.littlegrove.GroveModel
-import dev.littlegrove.UsageAction
 import dev.littlegrove.Page
 import dev.littlegrove.games.*
 import dev.littlegrove.learn.correct
@@ -22,10 +21,6 @@ fun GameBoard(model: GroveModel, page: Page.Playing) {
     val voice = LocalVoice.current
     val board = page.board
     var help by remember(board) { mutableStateOf(false) }
-    fun toggleHelp() {
-        help = !help
-        if (help) model.usage.action(UsageAction.GAME_HINT)
-    }
     val hints = if (help) board.hint() else emptySet()
     val speak = {
         if (board.solved) voice.say("yes", page.game.activity) else voice.say(board.cue)
@@ -48,8 +43,8 @@ fun GameBoard(model: GroveModel, page: Page.Playing) {
                     lang.text("All done", "סיימנו", "Готово"),
                     Modifier.widthIn(max = s.w * .38f), icon = Mark.HOME, primary = true,
                 ) { model.back() }
-            } else if (s.small) CircleAction(Mark.LIGHT, show) { toggleHelp() }
-            else Action(show, icon = Mark.LIGHT) { toggleHelp() }
+            } else if (s.small) CircleAction(Mark.LIGHT, show) { help = !help }
+            else Action(show, icon = Mark.LIGHT) { help = !help }
             SoundButton(model, speak)
         }
         val prompt = if (board.solved) lang.offscreen(page.game) else lang.direction(board)

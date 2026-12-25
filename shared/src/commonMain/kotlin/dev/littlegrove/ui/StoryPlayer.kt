@@ -18,7 +18,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
 import dev.littlegrove.GroveModel
-import dev.littlegrove.UsageAction
 import dev.littlegrove.learn.BuddyStory
 import dev.littlegrove.learn.BuddyStory.Companion.SCENE_MS
 import dev.littlegrove.resources.*
@@ -51,13 +50,6 @@ internal fun StoryPlayer(model: GroveModel, story: BuddyStory, close: () -> Unit
     var elapsed by rememberSaveable { mutableIntStateOf(0) }
     val duration = story.scenes.size * SCENE_MS
     val done = elapsed >= duration
-    var reported by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(done) {
-        if (done && !reported) {
-            reported = true
-            model.usage.action(UsageAction.STORY_FINISHED)
-        }
-    }
     val playing = !paused && !done && lifecycle == Lifecycle.State.RESUMED
     val scene = (elapsed / SCENE_MS).coerceAtMost(story.scenes.lastIndex)
     var failed by remember { mutableStateOf(false) }
@@ -94,8 +86,6 @@ internal fun StoryPlayer(model: GroveModel, story: BuddyStory, close: () -> Unit
             SoundButton(model)
             when {
                 done -> CircleAction(Mark.RETRY, lang.text("Watch again", "צפייה חוזרת", "Ещё раз")) {
-                    model.usage.action(UsageAction.STORY_REPLAYED)
-                    reported = false
                     elapsed = 0
                     paused = false
                 }

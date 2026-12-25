@@ -25,7 +25,8 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: 22
-      - run: node --test tools/release/*.test.mjs
+      - run: node --test tools/release/*.test.mjs tools/test_usage.mjs
+      - run: python3 tools/release/check-privacy.py
       - name: Require a stable release from main
         if: github.event_name == 'release'
         run: |
@@ -56,6 +57,7 @@ jobs:
       - if: github.event_name == 'release'
         run: node tools/release/version.mjs
       - run: ./gradlew :android:bundleRelease
+      - run: python3 tools/release/check-privacy.py android/build/outputs/bundle/release/android-release.aab
       - name: Sign and submit to Google Play production
         if: github.event_name == 'release'
         env:

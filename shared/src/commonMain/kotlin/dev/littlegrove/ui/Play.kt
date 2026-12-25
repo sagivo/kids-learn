@@ -2,8 +2,6 @@ package dev.littlegrove.ui
 
 import androidx.compose.runtime.*
 import dev.littlegrove.GroveModel
-import dev.littlegrove.HintSource
-import dev.littlegrove.UsageAction
 import dev.littlegrove.Page
 import dev.littlegrove.Voice
 import dev.littlegrove.learn.*
@@ -287,7 +285,6 @@ class Play(
         readingWord = -1
         if (copying) copyStrokes.clear()
         model.hint()
-        model.usage.hint(HintSource.SHOW_ME)
         val clips = when (item.kind) {
             Kind.TRACE, Kind.COPY -> listOf("watch")
             Kind.MATCH -> listOf("pair", "name_$small", "word_${item.example}")
@@ -354,7 +351,6 @@ class Play(
         if (solved) return replay()
         if (!voice.enabled || item.kind != Kind.BLEND) return
         if (turn.hints == 0) model.hint()
-        model.usage.hint(HintSource.LETTER_SOUNDS)
         voice.follow(sounds, item.smoothClips)
     }
 
@@ -387,21 +383,14 @@ class Play(
     }
 
     fun word(index: Int, word: String) {
-        if (voice.enabled && !solved) {
-            model.usage.hint(HintSource.WORD_AUDIO)
-            if (turn.hints == 0) model.hint()
-        }
+        if (voice.enabled && !solved && turn.hints == 0) model.hint()
         readingWord = index
         voice.say(wordClip(word))
     }
 
     fun readAlong() {
         if (!voice.enabled) return
-        model.usage.action(UsageAction.READ_ALONG)
-        if (!solved) {
-            model.usage.hint(HintSource.READ_ALONG)
-            if (turn.hints == 0) model.hint()
-        }
+        if (!solved && turn.hints == 0) model.hint()
         readingWord = -1
         voice.follow(storyClips, if (solved) emptyList() else listOf("ask_$value"))
     }

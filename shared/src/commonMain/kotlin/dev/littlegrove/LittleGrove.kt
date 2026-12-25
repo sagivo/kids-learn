@@ -22,21 +22,19 @@ internal fun GroveApp(
     audio: () -> GuideAudio,
     reduceMotion: () -> Boolean,
 ) {
-    WithLanguage {
-        val app = installedApp()
-        val language = strings
-        val model = viewModel { GroveModel(storage(), app, language) }
-        val voice = remember { Voice(audio()) }
-        var systemCalm by remember { mutableStateOf(reduceMotion()) }
-        LifecycleResumeEffect(model, voice) {
-            systemCalm = reduceMotion()
-            voice.foreground = true
-            model.gameForeground(true)
-            onPauseOrDispose {
-                model.gameForeground(false)
-                voice.foreground = false
-            }
+    val model = viewModel { GroveModel(storage()) }
+    val voice = remember { Voice(audio()) }
+    var systemCalm by remember { mutableStateOf(reduceMotion()) }
+    LifecycleResumeEffect(model, voice) {
+        systemCalm = reduceMotion()
+        voice.foreground = true
+        model.gameForeground(true)
+        onPauseOrDispose {
+            model.gameForeground(false)
+            voice.foreground = false
         }
+    }
+    WithLanguage {
         GroveFonts { MaterialTheme { LittleGrove(model, voice, systemCalm) } }
     }
 }
@@ -50,7 +48,6 @@ private fun LittleGrove(model: GroveModel, voice: Voice, systemCalm: Boolean) {
     SideEffect {
         voice.enabled = family.sound
         voice.use(language)
-        model.usage.language(language)
     }
     DisposableEffect(page) { onDispose { voice.stop() } }
     // System app-language settings can change while a reading board is open.
@@ -82,10 +79,8 @@ private fun LittleGrove(model: GroveModel, voice: Voice, systemCalm: Boolean) {
         // Leave keyboard insets to the scrollable profile form.
         val safeArea = WindowInsets.systemBars.union(WindowInsets.displayCutout)
         BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(safeArea)) {
-            val stage = Stage(maxWidth, maxHeight)
-            SideEffect { model.usage.layout(stage) }
             CompositionLocalProvider(
-                LocalStage provides stage,
+                LocalStage provides Stage(maxWidth, maxHeight),
                 LocalVoice provides voice,
                 LocalCalm provides (family.reduceMotion || systemCalm),
             ) {
